@@ -29,6 +29,14 @@ assert.deepStrictEqual([v[0].voice,v[1].voice,v[2].voice],["female_mx","male_mx"
 assert.throws(()=>tryLoad(L=>{L.dialogue[0].speaker="Nadie"}),/no "voice" and is not in the speaker table/);
 assert.strictEqual(tryLoad(L=>{L.dialogue[0].speaker="Nadie";L.dialogue[0].voice="male_mx"})[0].dialogue[0].voice,"male_mx","an explicit voice needs no table entry");
 assert.throws(()=>tryLoad(L=>{L.dialogue[0].voice="robot"}),/must be one of/);
+/* recall ids: explicit "id" (sa:Lnn:rnn) is honored; otherwise the position id (pos:true); bad / foreign / duplicate ids fail */
+assert.ok(real.every(L=>L.recall.every((r,i)=>r.id==="sa:"+L.id+":r"+String(i+1).padStart(2,"0")&&r.pos===true)),"v0.1 data has no ids: every recall item gets its position id");
+const rid=tryLoad(L=>{L.recall[0].id="sa:L01:r07";L.recall[1].id="sa:L01:r09"})[0].recall;
+assert.deepStrictEqual(rid.slice(0,3).map(r=>r.id),["sa:L01:r07","sa:L01:r09","sa:L01:r03"]);assert.deepStrictEqual(rid.slice(0,3).map(r=>!!r.pos),[false,false,true]);
+assert.throws(()=>tryLoad(L=>{L.recall[0].id="sa:L02:r01"}),/must look like sa:L01:rnn/);
+assert.throws(()=>tryLoad(L=>{L.recall[0].id="r01"}),/must look like/);
+assert.throws(()=>tryLoad(L=>{L.recall[3].id="sa:L01:r01"}),/already used/,"an explicit id may not collide with a position id");
+assert.throws(()=>tryLoad(L=>{L.recall[0].id="sa:L01:r05";L.recall[1].id="sa:L01:r05"}),/already used/);
 /* the lesson text is inlined and safe inside <script> */
 tryLoad(()=>{});const out=render({curriculumDir:tmp});
 fs.rmSync(tmp,{recursive:true,force:true});
@@ -39,6 +47,6 @@ const o2=render({curriculumDir:tmp2});fs.rmSync(tmp2,{recursive:true,force:true}
 assert.strictEqual((o2.match(/<\/script>/g)||[]).length,1,"lesson text must not be able to close the inline script");
 assert.ok(!o2.includes(" "),"raw U+2028 must be escaped in inlined JSON");
 /* nothing hard-coded: no lesson goal/speaking text appears in the lessons module or the engine */
-const srcAll=fs.readdirSync(path.join(ROOT,"src","js")).filter(f=>f.startsWith("11a-")||f.startsWith("07-")).map(f=>fs.readFileSync(path.join(ROOT,"src","js",f),"utf8")).join("\n");
+const srcAll=fs.readdirSync(path.join(ROOT,"src","js")).filter(f=>/^(06a|07|11a)-/.test(f)).map(f=>fs.readFileSync(path.join(ROOT,"src","js",f),"utf8")).join("\n");
 real.forEach(L=>[L.goal,L.speaking].forEach(t=>assert.ok(!srcAll.includes(t),L.id+" text must not be hard-coded in src/js: "+t.slice(0,40))));
 console.log("PASS: curriculum loader (10 lessons, required fields, voice table, script-safe inlining, no hard-coded text)");

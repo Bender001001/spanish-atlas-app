@@ -2,8 +2,7 @@
    LESSONS is inlined by tools/build.js from curriculum/L<nn>.json (validated there). This file holds NO lesson text.
    Every dialogue line arrives with a resolved "voice" ("male_mx" | "female_mx"): its own, or the build's speaker table.
    Audio goes through speak() with speakerVoice, so a recording plays only when it was recorded in that voice, else device TTS.
-   The only thing saved is S.lessonsDone (ids of lessons marked done). */
-const LESSONS=/*@LESSONS*/[];
+   The only thing saved here is S.lessonsDone (ids of lessons marked done); LESSONS itself is defined in 06a-data-lessons.js. */
 const LESSON_BANNER="AI-drafted, not yet checked by a native speaker.";
 function lessonById(id){return LESSONS.find(l=>l.id===id)}
 function lessonDone(id){return (S.lessonsDone||[]).includes(id)}
@@ -12,7 +11,8 @@ function lessonSay(id,sec,i){const L=lessonById(id);if(!L||!L[sec]||!L[sec][i])r
  else speak(sec==="listening"?it.script:it.es)}
 function lessonToggleDone(id){if(!lessonById(id))return;if(!Array.isArray(S.lessonsDone))S.lessonsDone=[];
  const i=S.lessonsDone.indexOf(id);if(i<0)S.lessonsDone.push(id);else S.lessonsDone.splice(i,1);
- save();renderLesson(id);toast(i<0?"Lección marcada como hecha":"Marca quitada")}
+ save();renderLesson(id);const n=i<0?ATLAS_ALL.filter(c=>c.lesson===id&&!S.cards[c.id]).length:0;
+ toast(i<0?"Lección marcada como hecha"+(n?" · "+n+" tarjetas nuevas en Estudiar":""):"Marca quitada")}
 function lessonBanner(){return '<div class="lesson-banner" role="note">'+esc(LESSON_BANNER)+'</div>'}
 function startLessons(){go("learn");renderLessonList()}
 function renderLessonList(){

@@ -69,6 +69,13 @@ function loadLessons(o){
       if(!Array.isArray(L[k]))throw new Error(f+': "'+k+'" must be an array');
       L[k].forEach((it,i)=>LESSON_ITEMS[k].forEach(q=>{if(!it||!nes(it[q]))throw new Error(f+": "+k+"["+i+']."'+q+'" must be a non-empty string')}))});
     if("think" in L&&!(Array.isArray(L.think)&&L.think.every(t=>t&&nes(t.prompt))))throw new Error(f+': "think" must be an array of {prompt, answer}');
+    /* recall ids (review-scheduler card ids): an optional "id" per item (sa:Lnn:rnn, Lnn = this lesson); else the position id sa:Lnn:r<index+1> (marked pos:true).
+       Ids must be unique, so an explicit id can never collide with a position id and one id never names two items. */
+    const rid=new Set();
+    L.recall.forEach((r,i)=>{
+      if("id" in r){if(typeof r.id!=="string"||!new RegExp("^sa:"+L.id+":r[0-9][0-9]$").test(r.id))throw new Error(f+": recall["+i+'].id "'+r.id+'" must look like sa:'+L.id+":rnn");delete r.pos}
+      else{r.id="sa:"+L.id+":r"+String(i+1).padStart(2,"0");r.pos=true}
+      if(rid.has(r.id))throw new Error(f+": recall["+i+'] id "'+r.id+'" is already used by another recall item');rid.add(r.id)});
     L.dialogue.forEach((ln,i)=>{
       const v=ln.voice!==undefined?ln.voice:table[ln.speaker];
       if(v===undefined)throw new Error(f+": dialogue["+i+'] speaker "'+ln.speaker+'" has no "voice" and is not in the speaker table ('+Object.keys(table).join(", ")+")");

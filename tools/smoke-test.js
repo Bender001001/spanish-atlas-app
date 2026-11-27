@@ -93,6 +93,48 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  renderLesson("nope");
  S.lessonsDone=[];
 })();
+/* --- Atlas cards (lesson recall items) in the review scheduler --- */
+(function(){
+ var sv={w:S.week,c:S.cards,m:S.miss,d:S.lessonsDone,t:S.atlasText,r:S.atlasRetired,days:S.days};
+ S.week=26;S.cards={};S.miss={};S.lessonsDone=[];S.atlasText={};S.atlasRetired=[];S.days={};
+ var l1=ATLAS_ALL.filter(function(c){return c.lesson==="L01"}),n1=LESSONS[0].recall.length;
+ if(!ATLAS_ALL.length||ATLAS_ALL.some(function(c){return c.cat!=="Atlas"||!/^sa:L[0-9][0-9]:r[0-9][0-9]$/.test(c.id)||BYID[c.id]!==c}))throw new Error("Atlas cards: id/category/BYID broken");
+ if(ATLAS_SKIPPED.length+ATLAS_ALL.length!==LESSONS.reduce(function(a,L){return a+L.recall.length},0))throw new Error("every recall item is either an Atlas card or logged as skipped");
+ if(l1.length+ATLAS_SKIPPED.filter(function(s){return /^sa:L01:/.test(s[0])}).length!==n1)throw new Error("L01 recall accounting");
+ /* duplicates of legacy cards are skipped; the rest are kept */
+ if(ATLAS_ALL.some(function(c){return DECK.some(function(d){return atlasNorm(d.es)===atlasNorm(c.es)})}))throw new Error("an Atlas card duplicates a legacy card");
+ if(!ATLAS_SKIPPED.some(function(s){return s[1]==="Hola"&&s[2]==="voc.hola"}))throw new Error("L01 'Hola' must be skipped as the legacy card voc.hola");
+ /* out of every game/heatmap/category path */
+ if(DECK.some(function(c){return c.atlas})||unlocked().some(function(c){return c.atlas})||knownCards().some(function(c){return c.atlas}))throw new Error("Atlas cards must not be in DECK/unlocked/known (games, heatmap, categories)");
+ /* before a lesson is done: nothing */
+ if(newCards().some(function(c){return c.atlas})||dueCards().some(function(c){return c.atlas}))throw new Error("Atlas cards must stay out of the scheduler until the lesson is marked done");
+ lessonToggleDone("L01");
+ var nw=newCards().filter(function(c){return c.atlas});
+ if(nw.length!==l1.length||nw.some(function(c){return c.lesson!=="L01"}))throw new Error("marking L01 done must add exactly L01's Atlas cards to the new pile");
+ /* daily new-card limit still applies, and it counts Atlas cards */
+ S.days={};startNew();if(!(Q.length>0&&Q.length<=15))throw new Error("startNew must respect the 15/day limit");
+ var d0=day();d0.nw=14;startNew();if(Q.length!==1)throw new Error("with 14 new cards taken today only 1 more is allowed");
+ d0.nw=0;
+ Q=[nw[0]];QMODE="new";QI=0;showCard();if(document.querySelector("#view").innerHTML.indexOf("Atlas")<0)throw new Error("review card must show the Atlas category");
+ if(day().nw!==1)throw new Error("an Atlas card must count toward the daily new-card limit");
+ ans(2);var id=nw[0].id;
+ if(!S.cards[id]||S.atlasText[id]!==atlasNorm(nw[0].es))throw new Error("grading an Atlas card must store its state and text");
+ if(newCards().some(function(c){return c.id===id}))throw new Error("a graded Atlas card is no longer new");
+ S.cards[id].due=Date.now()-1;if(!dueCards().some(function(c){return c.id===id}))throw new Error("a due Atlas card must be in the review queue");
+ if(buildReviewCSV(S).indexOf(id+",")<0)throw new Error("Atlas reviews must be exported in the CSV log");
+ renderPanel();renderLearn();renderAnalytics();startRepair();
+ /* un-marking hides the cards but keeps their schedule; re-marking brings it back */
+ lessonToggleDone("L01");if(dueCards().some(function(c){return c.atlas})||newCards().some(function(c){return c.atlas})||!S.cards[id])throw new Error("un-marking must hide Atlas cards and keep their state");
+ lessonToggleDone("L01");if(!dueCards().some(function(c){return c.id===id}))throw new Error("re-marking must restore the Atlas schedule");
+ /* never reuse an id for different content: a position id whose Spanish changed retires its old state */
+ var c0=ATLAS_ALL.find(function(c){return c.id===id}),oes=c0.es;
+ c0.es="Otra cosa";atlasReconcile(S);
+ if(S.cards[id]||S.atlasRetired.length!==1||S.atlasRetired[0].id!==id||S.atlasRetired[0].card.reps!==1)throw new Error("changed content under a position id must retire the old schedule, not reuse it");
+ c0.es=oes;
+ var keep=ATLAS_ALL[1];keep.pos=false;S.cards[keep.id]={e:2.5,iv:3,reps:1,lapses:0,due:0};S.atlasText[keep.id]="viejo";atlasReconcile(S);
+ if(!S.cards[keep.id])throw new Error("an explicit (author-assigned) id is trusted and keeps its schedule");keep.pos=true;
+ S.week=sv.w;S.cards=sv.c;S.miss=sv.m;S.lessonsDone=sv.d;S.atlasText=sv.t;S.atlasRetired=sv.r;S.days=sv.days;Q=[];
+})();
 /* --- S6 Story Mode --- */
 if(ST.length!==6)throw new Error("ST must have exactly 6 stories");
 S.week=3;if(storyUnlocked().length!==0)throw new Error("no story should be unlocked before week 4");
