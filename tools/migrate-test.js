@@ -17,7 +17,7 @@ const old=JSON.parse(fixtureText);
 assert.strictEqual(old.schema,undefined,"fixture must be old-format (no schema)");
 assert.ok(Object.keys(old.cards).every(k=>/^(v|p|s|i|tr)\\d+$/.test(k)),"fixture cards must use positional ids");
 /* 1. load() migrated the old save */
-assert.strictEqual(S.schema,1);
+assert.strictEqual(S.schema,SCHEMA);
 assert.strictEqual(Object.keys(S.cards).length,Object.keys(old.cards).length,"no card lost or duplicated");
 Object.keys(old.cards).forEach(k=>{
  const nid=sid(k);assert.notStrictEqual(nid,k,k+" must map to a stable id");
@@ -40,7 +40,7 @@ assert.ok(!newCards().some(c=>c.id===sid("v12")),"reviewed card must not reappea
 const once=migrate(JSON.parse(fixtureText));assert.deepStrictEqual(migrate(JSON.parse(JSON.stringify(once))),once);
 /* 5. paste/file import of an OLD-format export migrates too */
 global.location={reload(){}};importText(fixtureText);
-assert.strictEqual(S.schema,1);assert.deepStrictEqual(S.cards[sid("p3")],old.cards.p3);assert.ok(!("p3" in S.cards));
+assert.strictEqual(S.schema,SCHEMA);assert.deepStrictEqual(S.cards[sid("p3")],old.cards.p3);assert.ok(!("p3" in S.cards));
 /* 6. stable ids are unique and cover the whole deck table */
 assert.strictEqual(new Set(DECK.map(c=>c.id)).size,DECK.length,"deck ids must be unique");
 assert.strictEqual(DECK.length,Object.keys(LEGACY_IDS).length,"every deck card needs a frozen LEGACY_IDS entry");
@@ -51,6 +51,14 @@ localStorage.setItem("orale_v1",JSON.stringify({xp:1,cards:{v1:{e:2.5,iv:1,reps:
 assert.strictEqual(localStorage.getItem("orale_v1_premigrate"),fixtureText,"backup must never be overwritten");
 localStorage.removeItem("orale_v1_premigrate");localStorage.setItem("orale_v1",JSON.stringify(migrate(JSON.parse(fixtureText))));load();
 assert.strictEqual(localStorage.getItem("orale_v1_premigrate"),null,"no backup when save is already schema 1");
-console.log("PASS: migration (old-format fixture -> schema 1, "+Object.keys(old.cards).length+" cards, miss, log, import path)");
+/* 8. schema 1 -> 2 (lessonsDone): a schema-1 save keeps all progress, gains an empty lessonsDone, and gets no premigrate backup */
+localStorage.removeItem("orale_v1_premigrate");
+const s1={schema:1,xp:55,cards:{"voc.hola":{e:2.5,iv:3,reps:2,lapses:0,due:5}},miss:{},log:[[1,"voc.hola",2]]};
+localStorage.setItem("orale_v1",JSON.stringify(s1));S=load();
+assert.strictEqual(S.schema,2);assert.deepStrictEqual(S.lessonsDone,[]);assert.strictEqual(S.xp,55);assert.deepStrictEqual(S.cards,s1.cards);assert.deepStrictEqual(S.log,s1.log);
+assert.strictEqual(localStorage.getItem("orale_v1_premigrate"),null,"a schema-1 save needs no premigrate backup");
+assert.deepStrictEqual(migrate({schema:2,lessonsDone:["L01"]}).lessonsDone,["L01"],"existing lessonsDone must survive");
+assert.deepStrictEqual(migrate({schema:2,lessonsDone:"bad"}).lessonsDone,[],"a corrupt lessonsDone is reset to []");
+console.log("PASS: migration (old-format fixture -> schema "+SCHEMA+", "+Object.keys(old.cards).length+" cards, miss, log, import path)");
 `;
 try{eval(code+tests)}catch(e){console.error("FAIL:",e.message);process.exit(1)}

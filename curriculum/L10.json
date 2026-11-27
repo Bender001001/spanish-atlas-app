@@ -1,0 +1,55 @@
+{
+  "id": "L10",
+  "level": "A0",
+  "title": "Where is it?",
+  "goal": "Ask where places are, understand simple directions, and use 'estar' for location.",
+  "prerequisites": ["L03", "L05"],
+  "new_language": [
+    {"es": "Disculpe", "en": "Excuse me (to get someone's attention, polite)"},
+    {"es": "¿Dónde está...?", "en": "Where is...?"},
+    {"es": "¿Dónde queda...?", "en": "Where is... located? (very common in Mexico)"},
+    {"es": "Está... / Queda...", "en": "It is... / It is located..."},
+    {"es": "a la derecha", "en": "to the right"},
+    {"es": "a la izquierda", "en": "to the left"},
+    {"es": "todo derecho", "en": "straight ahead"},
+    {"es": "cerca / lejos", "en": "near / far"},
+    {"es": "aquí / allá", "en": "here / over there"},
+    {"es": "en la esquina", "en": "on the corner"},
+    {"es": "el baño", "en": "the bathroom"},
+    {"es": "el banco", "en": "the bank"},
+    {"es": "la farmacia", "en": "the pharmacy"},
+    {"es": "la tienda", "en": "the store"},
+    {"es": "¿Está lejos?", "en": "Is it far?"}
+  ],
+  "think": [
+    {"prompt": "You know 'soy de México' (origin). For where something is, Spanish uses 'estar', not 'ser'. 'Está' means 'it is (located)'. Say 'The bank is on the corner'.", "answer": "El banco está en la esquina."},
+    {"prompt": "'Dónde' is where. Ask where the bathroom is.", "answer": "¿Dónde está el baño?"},
+    {"prompt": "'Lejos' is far and 'cerca' is near. Answer 'Is it far?' with 'No, it's near'.", "answer": "No, está cerca."}
+  ],
+  "dialogue": [
+    {"speaker": "Tom", "es": "Disculpe, ¿dónde está el banco?", "en": "Excuse me, where is the bank?"},
+    {"speaker": "Señora", "es": "Está en la esquina, a la derecha.", "en": "It's on the corner, to the right."},
+    {"speaker": "Tom", "es": "¿Está lejos?", "en": "Is it far?"},
+    {"speaker": "Señora", "es": "No, queda cerca.", "en": "No, it's close."},
+    {"speaker": "Tom", "es": "Muchas gracias.", "en": "Thank you very much."},
+    {"speaker": "Señora", "es": "Con gusto.", "en": "My pleasure."}
+  ],
+  "pronunciation": "'Izquierda' is ees-KYER-da. 'Derecha' is de-RE-cha. 'Farmacia' is far-MA-sia. 'Esquina' is es-KI-na.",
+  "explanation": "'Estar' is for location: está (it is), estoy (I am), estás (you are). 'Ser' is for identity and origin: soy de México. 'Queda' means 'is located' and is a very natural way to ask for directions in Mexico. Use 'disculpe' to politely stop a stranger.",
+  "recall": [
+    {"en": "Where is the bathroom?", "es": "¿Dónde está el baño?"},
+    {"en": "It's on the right.", "es": "Está a la derecha."},
+    {"en": "Is it far?", "es": "¿Está lejos?"},
+    {"en": "Where is the bank?", "es": "¿Dónde queda el banco?"},
+    {"en": "It's near.", "es": "Queda cerca."},
+    {"en": "Excuse me.", "es": "Disculpe."}
+  ],
+  "listening": [
+    {"script": "La farmacia está a la izquierda.", "question": "Which side is the pharmacy?", "answer": "Left."},
+    {"script": "Sigue todo derecho y está en la esquina.", "question": "Which way do you go first?", "answer": "Straight ahead."},
+    {"script": "El baño está allá.", "question": "Is the bathroom here or over there?", "answer": "Over there."}
+  ],
+  "speaking": "Pick 3 places in your room or house. Ask '¿Dónde está...?' and answer yourself with 'a la derecha', 'a la izquierda', 'cerca', or 'lejos'. Record and listen to your stress on está.",
+  "verification": {"status": "unverified", "notes": "AI-drafted. Needs a second-AI check and a native-speaker spot check."},
+  "coworker_check": ["¿Dónde queda...? vs. ¿Dónde está...?", "todo derecho in Mexico", "Disculpe vs. Perdón to get attention"]
+}

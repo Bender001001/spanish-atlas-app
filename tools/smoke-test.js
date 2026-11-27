@@ -54,6 +54,45 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  line(1,mk);if(au.length!==0||tts!==1)throw new Error("Slow toggle must not override the voice check");
  S.slow=oSlow;global.Audio=oA;speechSynthesis.speak=oSp;DLG[0].lines.forEach(function(l,i){l[1]=oL[i]});
 })();
+/* --- Lecciones: list, lesson view, done mark, voices --- */
+(function(){
+ if(LESSONS.length!==10||LESSONS.map(function(l){return l.id}).join()!=="L01,L02,L03,L04,L05,L06,L07,L08,L09,L10")throw new Error("LESSONS must be L01..L10");
+ renderLearn();if(document.querySelector("#view").innerHTML.indexOf("startLessons")<0)throw new Error("Lecciones entry missing from Estudiar menu");
+ startLessons();var v=document.querySelector("#view").innerHTML;
+ LESSONS.forEach(function(L){if(v.indexOf(esc(L.title))<0||v.indexOf(esc(L.goal))<0)throw new Error("lesson list must show title and goal of "+L.id)});
+ if(v.indexOf(LESSON_BANNER)<0)throw new Error("lesson list banner missing");
+ LESSONS.forEach(function(L){
+  renderLesson(L.id);var h=document.querySelector("#view").innerHTML;
+  if(h.indexOf("AI-drafted, not yet checked by a native speaker.")<0)throw new Error(L.id+": banner missing");
+  if(L.think&&L.think.length&&!(h.indexOf("Piensa primero")>=0&&h.indexOf("Piensa primero")<h.indexOf("Lenguaje nuevo")))throw new Error(L.id+": the think prompt must come first");
+  if(h.indexOf(esc(L.title))<0||h.indexOf(esc(L.goal))<0||h.indexOf(esc(L.speaking))<0)throw new Error(L.id+": title/goal/speaking missing");
+  ["new_language","dialogue","listening","recall"].forEach(function(sec){if(h.split("lessonSay('"+L.id+"','"+sec+"',").length-1!==L[sec].length)throw new Error(L.id+": every "+sec+" item must be tap-to-hear")});
+  L.dialogue.forEach(function(x){if(h.indexOf(esc(x.speaker))<0)throw new Error(L.id+": dialogue speaker missing");if(x.voice!=="male_mx"&&x.voice!=="female_mx")throw new Error(L.id+": unresolved dialogue voice")});
+  L.recall.forEach(function(x){if(h.indexOf(esc(x.en))<0)throw new Error(L.id+": recall item missing")});
+  L.listening.forEach(function(x){if(h.indexOf(esc(x.question))<0)throw new Error(L.id+": listening item missing")});
+ });
+ /* the build's speaker table: Tom, Luis, Carlos, Mesero = male; Ana, Señora = female (a line's own voice would win) */
+ var sp={};LESSONS.forEach(function(L){L.dialogue.forEach(function(x){sp[x.speaker]=(sp[x.speaker]||{});sp[x.speaker][x.voice]=1})});
+ ["Tom","Luis","Carlos","Mesero"].forEach(function(n){if(sp[n]&&Object.keys(sp[n]).join()!=="male_mx")throw new Error(n+" must be male_mx")});
+ ["Ana","Señora"].forEach(function(n){if(sp[n]&&Object.keys(sp[n]).join()!=="female_mx")throw new Error(n+" must be female_mx")});
+ /* a lesson dialogue line plays a recording only when its voice matches, else device TTS */
+ var mk=Object.keys(AUDIO_MAP).find(function(k){return AUDIO_VOICE[AUDIO_MAP[k]]==="male"}),oA=global.Audio,oSp=speechSynthesis.speak,au=[],tts=0,L0=LESSONS[0],o0=L0.dialogue[0],oSlow=S.slow;
+ global.Audio=function(u){au.push(u);this.play=function(){};this.pause=function(){}};speechSynthesis.speak=function(){tts++};S.slow=false;
+ L0.dialogue[0]={speaker:"X",es:mk,en:"",voice:"male_mx"};lessonSay("L01","dialogue",0);if(au.join()!==AUDIO_MAP[mk]||tts!==0)throw new Error("lesson line, male voice + male recording must play the recording");
+ au.length=0;tts=0;L0.dialogue[0]={speaker:"X",es:mk,en:"",voice:"female_mx"};lessonSay("L01","dialogue",0);if(au.length!==0||tts!==1)throw new Error("lesson line, female voice + male recording must fall back to device TTS");
+ L0.dialogue[0]=o0;global.Audio=oA;speechSynthesis.speak=oSp;S.slow=oSlow;
+ /* done mark: toggles, is saved in state, shows on list + lesson, and survives a save/load round trip */
+ if(lessonDone("L01"))throw new Error("L01 must start not done");
+ renderLesson("L01");lessonToggleDone("L01");
+ if(!lessonDone("L01")||S.lessonsDone.join()!=="L01")throw new Error("done mark not stored in S.lessonsDone");
+ if(document.querySelector("#view").innerHTML.indexOf("✓ Hecha")<0)throw new Error("lesson view must show the done mark");
+ renderLessonList();if(document.querySelector("#view").innerHTML.indexOf("✓ hecha")<0)throw new Error("list must show the done mark");
+ saveNow();var back=migrate(JSON.parse(localStorage.getItem(KEY)));if(back.lessonsDone.join()!=="L01"||back.schema!==SCHEMA)throw new Error("done mark did not survive save/load");
+ lessonToggleDone("L01");if(lessonDone("L01")||S.lessonsDone.length!==0)throw new Error("done mark must toggle off");
+ lessonToggleDone("L02");lessonToggleDone("L02");lessonToggleDone("nope");if(S.lessonsDone.length!==0)throw new Error("unknown lesson id must be ignored");
+ renderLesson("nope");
+ S.lessonsDone=[];
+})();
 /* --- S6 Story Mode --- */
 if(ST.length!==6)throw new Error("ST must have exactly 6 stories");
 S.week=3;if(storyUnlocked().length!==0)throw new Error("no story should be unlocked before week 4");

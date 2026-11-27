@@ -1,0 +1,54 @@
+{
+  "id": "L07",
+  "level": "A0",
+  "title": "Family",
+  "goal": "Talk about your family: who you have, their names and ages.",
+  "prerequisites": ["L02", "L04"],
+  "new_language": [
+    {"es": "mi familia", "en": "my family"},
+    {"es": "mi esposa / mi esposo", "en": "my wife / my husband"},
+    {"es": "mi hijo / mi hija", "en": "my son / my daughter"},
+    {"es": "mis hijos", "en": "my kids (sons, or sons and daughters)"},
+    {"es": "mi mamá / mi papá", "en": "my mom / my dad"},
+    {"es": "mi hermano / mi hermana", "en": "my brother / my sister"},
+    {"es": "tu / tus", "en": "your (informal)"},
+    {"es": "¿Tienes hijos?", "en": "Do you have kids?"},
+    {"es": "Tengo dos hijos.", "en": "I have two kids."},
+    {"es": "¿Cómo se llama tu hijo?", "en": "What is your son's name?"},
+    {"es": "Mi hija se llama...", "en": "My daughter's name is..."},
+    {"es": "¿Cuántos años tiene?", "en": "How old is he/she?"},
+    {"es": "Tiene... años.", "en": "He/She is... years old."}
+  ],
+  "think": [
+    {"prompt": "'Mi hijo' is one son. With two or more, both words take -s: 'mis hijos'. How do you say 'my daughters'?", "answer": "Mis hijas."},
+    {"prompt": "You know 'me llamo' is 'I call myself'. 'Se llama' is 'he/she calls himself/herself'. How do you say 'My wife is called Sofía'?", "answer": "Mi esposa se llama Sofía."},
+    {"prompt": "'Mi' is my. 'Tu' is your. Turn 'Mi hijo se llama Leo' into the question 'What is your son's name?'", "answer": "¿Cómo se llama tu hijo?"}
+  ],
+  "dialogue": [
+    {"speaker": "Luis", "es": "¿Tienes hijos, Tom?", "en": "Do you have kids, Tom?"},
+    {"speaker": "Tom", "es": "Sí, tengo dos hijos.", "en": "Yes, I have two kids."},
+    {"speaker": "Luis", "es": "¿Cómo se llaman?", "en": "What are their names?"},
+    {"speaker": "Tom", "es": "Mi hijo se llama Leo y mi hija se llama Sofía.", "en": "My son is named Leo and my daughter is named Sofía."},
+    {"speaker": "Luis", "es": "¿Cuántos años tienen?", "en": "How old are they?"},
+    {"speaker": "Tom", "es": "Leo tiene siete años y Sofía tiene nueve.", "en": "Leo is seven and Sofía is nine."},
+    {"speaker": "Luis", "es": "Yo tengo una hija. Tiene cinco años.", "en": "I have a daughter. She is five."}
+  ],
+  "pronunciation": "'Hijo' is EE-ho (silent h, j like a breathy h). 'Hermano' is er-MA-no. 'Mamá' and 'papá' stress the last syllable.",
+  "explanation": "Possessives agree with the thing owned, not the owner: mi hijo, mis hijos. 'Se llama' is for one person; 'se llaman' is for two or more. 'Hijos' can mean 'kids' in general, and also 'sons'.",
+  "recall": [
+    {"en": "my wife", "es": "mi esposa"},
+    {"en": "my kids", "es": "mis hijos"},
+    {"en": "Do you have kids?", "es": "¿Tienes hijos?"},
+    {"en": "I have two daughters.", "es": "Tengo dos hijas."},
+    {"en": "What is your son's name?", "es": "¿Cómo se llama tu hijo?"},
+    {"en": "She is nine years old.", "es": "Tiene nueve años."}
+  ],
+  "listening": [
+    {"script": "Tengo dos hijos y una hija.", "question": "How many children in total?", "answer": "Three."},
+    {"script": "Mi esposa se llama Ana.", "question": "What is the wife's name?", "answer": "Ana."},
+    {"script": "Mi hijo tiene doce años.", "question": "How old is the son?", "answer": "12."}
+  ],
+  "speaking": "Describe your family out loud in 4 sentences using real or invented names and ages: who they are, how many, names, ages. Record it and replay.",
+  "verification": {"status": "unverified", "notes": "AI-drafted. Needs a second-AI check and a native-speaker spot check."},
+  "coworker_check": ["¿Cómo se llama tu hijo? / ¿Cómo se llaman?", "Mis hijos (sons vs kids)", "Natural ways to say 'my wife' in Mexico"]
+}

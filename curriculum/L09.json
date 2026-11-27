@@ -1,0 +1,54 @@
+{
+  "id": "L09",
+  "level": "A0",
+  "title": "Work and where you live",
+  "goal": "Talk about where you work and live, and what languages you speak, using the present tense of -ar and -ir verbs.",
+  "prerequisites": ["L02", "L05"],
+  "new_language": [
+    {"es": "trabajo / trabajas / trabaja", "en": "I work / you work / he-she works"},
+    {"es": "hablo / hablas / habla", "en": "I speak / you speak / he-she speaks"},
+    {"es": "vivo / vives / vive", "en": "I live / you live / he-she lives"},
+    {"es": "¿Dónde trabajas?", "en": "Where do you work?"},
+    {"es": "Trabajo en...", "en": "I work at/in..."},
+    {"es": "¿Dónde vives?", "en": "Where do you live?"},
+    {"es": "Vivo en...", "en": "I live in..."},
+    {"es": "con", "en": "with"},
+    {"es": "una oficina", "en": "an office"},
+    {"es": "el centro", "en": "downtown"},
+    {"es": "mi jefe / mi jefa", "en": "my boss (man / woman)"},
+    {"es": "mi compañero de trabajo / mi compañera de trabajo", "en": "my coworker (man / woman)"},
+    {"es": "mucho / poco", "en": "a lot / a little"},
+    {"es": "todos los días", "en": "every day"}
+  ],
+  "think": [
+    {"prompt": "You know 'hablo, hablas, habla'. Use the same pattern for 'trabajar' (to work): I work, you work, he works.", "answer": "Trabajo, trabajas, trabaja."},
+    {"prompt": "'Vivir' (to live) belongs to a second family. Its 'I' form still ends in -o: vivo. The 'you' form is 'vives' and the 'he/she' form is 'vive'. What changed compared with trabajas / trabaja?", "answer": "The a becomes e: -as/-a becomes -es/-e."},
+    {"prompt": "'Dónde' means where, 'en' means in or at. Ask a coworker where he lives.", "answer": "¿Dónde vives?"}
+  ],
+  "dialogue": [
+    {"speaker": "Luis", "es": "¿Dónde trabajas, Tom?", "en": "Where do you work, Tom?"},
+    {"speaker": "Tom", "es": "Trabajo en una oficina grande. ¿Y tú?", "en": "I work in a big office. And you?"},
+    {"speaker": "Luis", "es": "Trabajo en construcción con mi hermano.", "en": "I work in construction with my brother."},
+    {"speaker": "Tom", "es": "¿Dónde vives?", "en": "Where do you live?"},
+    {"speaker": "Luis", "es": "Vivo en el centro. ¿Hablas español?", "en": "I live downtown. Do you speak Spanish?"},
+    {"speaker": "Tom", "es": "Hablo un poco de español.", "en": "I speak a little Spanish."}
+  ],
+  "pronunciation": "'Trabajo' is tra-BA-ho (j as a breathy h). 'Oficina' is o-fi-SI-na. Stress in 'hablo' falls on HA, and in 'hablas' it stays on HA: HA-blas.",
+  "explanation": "Spanish verb endings tell you who is acting, which is why 'yo' and 'tú' are usually left out. -ar verbs end in -o, -as, -a. -ir verbs end in -o, -es, -e. 'Grande' (big) is the same for men and women. 'Construcción' stresses the last syllable.",
+  "recall": [
+    {"en": "Where do you work?", "es": "¿Dónde trabajas?"},
+    {"en": "I work in an office.", "es": "Trabajo en una oficina."},
+    {"en": "I speak a little Spanish.", "es": "Hablo un poco de español."},
+    {"en": "Where do you live?", "es": "¿Dónde vives?"},
+    {"en": "I live downtown.", "es": "Vivo en el centro."},
+    {"en": "He works with my brother.", "es": "Trabaja con mi hermano."}
+  ],
+  "listening": [
+    {"script": "Trabajo con mi jefe todos los días.", "question": "Who does the speaker work with, and how often?", "answer": "The boss, every day."},
+    {"script": "Ella vive en el centro.", "question": "Where does she live?", "answer": "Downtown."},
+    {"script": "¿Hablas español? ... Un poco.", "question": "How much Spanish does the second person speak?", "answer": "A little."}
+  ],
+  "speaking": "Say 5 sentences about yourself: where you work, with whom, where you live, what you speak, and how often you work. Record and listen for the endings -o, -as, -a.",
+  "verification": {"status": "unverified", "notes": "AI-drafted. Needs a second-AI check and a native-speaker spot check."},
+  "coworker_check": ["compañero de trabajo vs. other terms", "Trabajo en construcción", "¿Hablas español? as a first question"]
+}
