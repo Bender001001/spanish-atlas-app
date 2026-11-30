@@ -8,6 +8,20 @@ const fs=require("fs"),path=require("path"),cp=require("child_process");
 const DIR=path.join(__dirname,"..","app","audio");
 const AUDIO=/\.(mp3|ogg|m4a|wav)$/i;
 const files=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(AUDIO.test(e.name))files.push(p)}})(DIR);
+/* no stale recordings: every manifest key is a current audio_script.csv text, mapped to a file of a row with that text,
+   and every file under app/audio is listed in a manifest. Runs with or without ffprobe. */
+const {audioKey}=require("./build.js");
+const script={}; /* row file name -> normalized text */
+for(const line of fs.readFileSync(path.join(__dirname,"audio","audio_script.csv"),"utf8").split(/\r?\n/).slice(1)){
+ const c=/^([^,]+),[^,]+,(?:"((?:[^"]|"")*)"|([^,]*)),[a-z]+$/.exec(line);
+ if(c)script[c[1]]=audioKey(c[2]!==undefined?c[2].replace(/""/g,'"'):c[3]);else if(line)throw new Error("audio_script.csv: cannot read row "+line)}
+const texts=new Set(Object.values(script)),listed=new Set(),stale=[];
+for(const m of ["manifest.json","manifest-slow.json"])for(const [k,v] of Object.entries(JSON.parse(fs.readFileSync(path.join(DIR,m),"utf8")))){
+ listed.add(v);
+ if(!texts.has(k))stale.push(m+': "'+k+'" is not a text in audio_script.csv');
+ else if(script[path.basename(v)]!==k)stale.push(m+': "'+k+'" -> '+v+" was recorded for a different script row")}
+for(const f of files){const v="audio/"+path.relative(DIR,f).split(path.sep).join("/");if(!listed.has(v))stale.push(v+" is in no manifest")}
+if(stale.length){console.error("FAIL: "+stale.length+" stale recording(s):\n  "+stale.slice(0,12).join("\n  ")+(stale.length>12?"\n  ...":""));process.exit(1)}
 const probe=cp.spawnSync("ffprobe",["-version"],{encoding:"utf8"});
 if(probe.error||probe.status!==0){
  const msg="ffprobe not found on PATH: "+files.length+" files in app/audio NOT decoded (install ffmpeg to run this check)";

@@ -44,8 +44,11 @@ for(const r of rows){
  M[k]="audio/"+r.file;MS[k]="audio/slow/"+r.file;
  meta[k]={file:r.file,kind:r.kind,voice,fallbackVoice:fallback,whisperFlagged:flagged.has(r.stem),verified:false};
 }
+/* remove recordings the new manifests no longer list (text changed, row gone, or now left to TTS) */
+const keepFiles=new Set(Object.values(M).concat(Object.values(MS)));let removed=0;
+for(const sub of ["","slow/"])for(const f of fs.readdirSync(path.join(APP,sub)))if(f.endsWith(".mp3")&&!keepFiles.has("audio/"+sub+f)){fs.unlinkSync(path.join(APP,sub,f));removed++}
 const sort=o=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,o[k]]));
 fs.writeFileSync(path.join(APP,"manifest.json"),JSON.stringify(sort(M),null,1)+"\n");
 fs.writeFileSync(path.join(APP,"manifest-slow.json"),JSON.stringify(sort(MS),null,1)+"\n");
 fs.writeFileSync(path.join(APP,"manifest-meta.json"),JSON.stringify({status:"MACHINE-GENERATED (Piper TTS) and UNVERIFIED: no human has listened to these files. The build reads only each entry's voice (to tell the app which recordings are male/ald and female/claude-high).",voices:{male_mx:"es_MX-ald-medium",female_mx:"es_MX-claude-high",fallback:"es_MX-claude-high (male phrase lines that failed the Whisper screen with ald)"},slowLengthScale:"x1.25",entries:sort(meta),ttsOnly,droppedDuplicates:droppedDup,heldOutDuplicates:held},null,1)+"\n");
-console.log({shipped:Object.keys(M).length,fallback:Object.values(meta).filter(m=>m.fallbackVoice).length,ttsOnly:ttsOnly.length,droppedDuplicates:droppedDup.length,heldOut:held.length});
+console.log({shipped:Object.keys(M).length,fallback:Object.values(meta).filter(m=>m.fallbackVoice).length,ttsOnly:ttsOnly.length,droppedDuplicates:droppedDup.length,heldOut:held.length,removedFiles:removed});

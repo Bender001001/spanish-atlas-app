@@ -4,10 +4,10 @@ Everything in `app/audio/` was synthesized with Piper TTS (`piper-tts` on PyPI).
 
 | File | Purpose |
 |---|---|
-| `audio_script.csv` | Input: `file,voice,text,kind` for all 238 lines (`voice` is `male_mx` or `female_mx`). |
+| `audio_script.csv` | Input: `file,voice,text,kind` for all 250 lines (`voice` is `male_mx` or `female_mx`). |
 | `generate-audio.py` | Piper -> WAV -> loudness-normalised MP3, normal + slow. |
 | `screen-audio.py` | Whisper "screen": transcribes each MP3 and scores it against the script. |
-| `weak-lines.json` | Result of the earlier screen: `"<id>:n"` / `"<id>:s"` entries (normal / slow file) that failed. See *Provenance* below. |
+| `weak-lines.json` | Result of the last screen: `"<id>:n"` / `"<id>:s"` entries (normal / slow file) that failed. Written by `screen-audio.py --weak`. |
 | `assemble-audio.js` | Copies files into `app/audio/` and writes `manifest.json`, `manifest-slow.json`, `manifest-meta.json`. |
 
 ## Settings that produced the shipped files
@@ -40,12 +40,14 @@ python -m venv .audio-venv && .audio-venv/bin/pip install piper-tts==1.8.0 faste
 
 # 1. everything with each line's own voice
 python tools/audio/generate-audio.py --voices-dir voices --out build/audio-normal
-# 2. the male phrase lines that failed the screen, with the fallback voice
+# 2. screen it; --weak writes the failed list
+python tools/audio/screen-audio.py --audio-dir build/audio-normal --model-dir build/whisper --report build/asr.json --weak tools/audio/weak-lines.json
+# 3. the male phrase lines that failed the screen, with the fallback voice
 node -e 'const j=require("./tools/audio/weak-lines.json"),c=require("fs").readFileSync("tools/audio/audio_script.csv","utf8");console.log(JSON.stringify([...new Set(j.map(k=>k.split(":")[0]))].filter(s=>new RegExp("^"+s+"\.mp3,male_mx,.*,phrase$","m").test(c))))' > build/weak-phrases.json
 python tools/audio/generate-audio.py --voices-dir voices --out build/audio-fallback --only build/weak-phrases.json --force-voice es_MX-claude-high
-# 3. (optional) screen the output
-python tools/audio/screen-audio.py --audio-dir build/audio-normal --model-dir build/whisper --report build/asr.json
-# 4. copy into app/audio and write the manifests, then rebuild + test
+# (optional) screen the fallback files too, to see how they did
+python tools/audio/screen-audio.py --audio-dir build/audio-fallback --model-dir build/whisper --only build/weak-phrases.json --report build/asr-fb.json
+# 4. copy into app/audio, write the manifests, remove recordings no manifest lists, then rebuild + test
 node tools/audio/assemble-audio.js --normal build/audio-normal --fallback build/audio-fallback
 npm test
 ```
@@ -54,14 +56,14 @@ npm test
 
 - **Synthesis is not deterministic.** Piper samples noise, so a rerun gives audio of the same quality but not the same bytes. Rerunning replaces the shipped files with new, equally unverified ones; do it deliberately, and re-listen.
 - The Whisper score is a weak proxy (digits, one-word hallucinations). A low score is a reason to listen, not proof of a bad file.
-- **Provenance of `weak-lines.json`:** it is the recorded outcome of the earlier screen (about 95 entries). The exact rule that produced it was not saved, so it is committed as data and cannot be regenerated from `screen-audio.py` alone.
+- **The screen's rule** (`flagged()` in `screen-audio.py`): similarity below 0.6, except a transcript that is digits only. It was recovered from the first run's scores and reproduces that run's 95-entry list exactly.
 - The original generation run may have turned `" / "` into `" , "` instead of `", "` (a regex that lost its backslashes); this script uses the intended `", "`. No text in the script has a letter touching a slash, so the spoken difference is at most a slightly different pause.
-- Duplicate texts (10 of them) are deliberately left out of the manifests until a decision is made; see `docs/AUDIO-SPOTCHECK.md`.
+- A duplicate text with no decision in `duplicates.json` is left out of the manifests (all its rows).
 
 ## Checking the real files
 
-`npm test` runs `tools/audio-files-test.js`, which uses `ffprobe` to confirm every file in `app/audio/` decodes with a duration above zero and that each manifest entry points at a real file. Without `ffprobe` on PATH it prints a SKIP line and passes; set `REQUIRE_FFPROBE=1` to make that a failure. (`tools/audio-test.js` only exercises the small fixture in `tools/fixtures/audio-app`.)
+`npm test` runs `tools/audio-files-test.js`, which checks that every manifest entry is a current `audio_script.csv` text and that no file in `app/audio/` is unlisted, and uses `ffprobe` to confirm every file in `app/audio/` decodes with a duration above zero and that each manifest entry points at a real file. Without `ffprobe` on PATH it prints a SKIP line and passes; set `REQUIRE_FFPROBE=1` to make that a failure. (`tools/audio-test.js` only exercises the small fixture in `tools/fixtures/audio-app`.)
 
 ## Voice per recording (dialogue lines)
 
-`manifest-meta.json` is now read by `tools/build.js` (the two manifests keep their format): each entry's `voice` becomes `AUDIO_VOICE` in the app (recording path -> `male` for ald / `female` for claude-high). `speak(..., speakerVoice)` uses a recording only if it was made in that voice; dialogue lines pass `male` for even lines and `female` for odd lines (the same alternation the device voices already use). The build fails if a manifest entry has no voice in the sidecar, so rerunning `assemble-audio.js` is the way to keep them in step.
+`manifest-meta.json` is read by `tools/build.js` (the two manifests keep their format): each entry's `voice` becomes `AUDIO_VOICE` in the app (recording path -> `male` for ald / `female` for claude-high). `speak(..., speakerVoice)` uses a recording only if it was made in that voice. Lesson dialogue lines pass the voice their line has in `curriculum/`; the app's older dialogues alternate male (even lines) and female (odd lines). The build fails if a manifest entry has no voice in the sidecar, so rerunning `assemble-audio.js` is the way to keep them in step.
