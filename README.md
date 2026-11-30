@@ -10,7 +10,7 @@ No server. No account. No subscription. No tracking. Download `app/orale.html`, 
 
 <!-- LANDING PAGE: an HTML presentation (index.html) will live at the repo root and be served by GitHub Pages. See docs/GITHUB-GUIDE.md §6. -->
 
-## What's inside (v2.0.0)
+## What's inside (v2.1.0)
 
 - **968-card SRS deck** (SM-2 variant) with es-MX text-to-speech: 784 words, 78 phrases, 38 slang terms, 28 idioms, 40 construction/work terms
 - **26-week curriculum** (the Códice) with spoken-first grammar, speaking missions, curated free links, weekly gated exams
