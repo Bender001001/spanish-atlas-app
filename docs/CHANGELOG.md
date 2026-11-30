@@ -2,6 +2,15 @@
 
 All notable changes to ¡ÓRALE! are documented here. Format: [version] - date - model(s). Every merged session MUST append an entry: version bump (minor for features, patch for fixes), bullet list of changes, deck size, and test status.
 
+## [2.1.0] - 2026-11-29 - Claude Sonnet 5.5
+### Added
+- **Lecciones**: curriculum v0.2.0 (L01-L10) inlined at build time; each dialogue line's voice and each recall item's permanent id come from the data. Recall items join the review scheduler as "Atlas" cards once a lesson is marked done (save schema 3).
+### Changed
+- Recordings regenerated from the v0.2.0 `audio_script.csv` (machine-generated, unverified; see `docs/AUDIO-SPOTCHECK.md`). 230 lines ship, each with a normal and a slow file (42 in the fallback voice). The 15 duplicated texts keep one file each (`tools/audio/duplicates.json`). 4 of the 56 lesson dialogue lines have no recording and use device speech.
+- `APP_VERSION` 2.0.0 -> 2.1.0, so the service worker drops the cache holding the old recordings.
+### Tests
+- `npm test`: PASS, including new checks for stale recordings and cache retirement. Legacy deck: 968 cards (unchanged).
+
 ## [2.0.0] - 2026-07-12 - Claude Fable (Session 13, release audit + v2.0 GitHub release)
 ### Fixed
 - **Service worker update pinning** (release blocker, Claude Audit §2.1): `sw.js` served the app shell cache-first, so installed PWA users could never receive a new version — the cached HTML kept re-registering its own old `sw.js?v=`, and the version-aware cache retirement never triggered. The shell (navigations / `orale.html`) is now network-first with cache fallback; static assets remain cache-first. Offline behavior unchanged.

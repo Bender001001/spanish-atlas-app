@@ -36,7 +36,7 @@ function importData(){const i=document.createElement("input");i.type="file";i.ac
 function importPaste(){const t=prompt("Pega tus datos exportados:");if(t)importText(t)}
 function persistStorage(){try{if(typeof navigator!=="undefined"&&navigator.storage&&navigator.storage.persist){const p=navigator.storage.persist();if(p&&p.catch)p.catch(()=>{});return true}}catch(e){}return false}
 /* ================= TUTORIAL (English) ================= */
-const APP_VERSION="2.0.0";
+const APP_VERSION="2.1.0";
 const TUT=[
 ["Welcome to ¡ÓRALE!","This app is your complete Mexican Spanish training system: a 26-week curriculum, a smart flashcard engine, speaking drills, games, tests and a progress dashboard — all in one offline file.<br><br>The interface is deliberately in Spanish (that is part of the immersion), but this tutorial explains every single word and feature in English. You can reopen it any time with the <b>?</b> button in the top bar."],
 ["The top bar (your character sheet)","Think of it as an RPG HUD:<br><br><b>✦ number</b> — your <i>racha</i> (streak): consecutive days with activity. Do not break it.<br><b>$ number</b> — <i>pesos</i>, the in-app currency you earn from achievements and daily chests.<br><b>Nivel X · Title</b> — your level (1-12) and rank, from Peregrino (Pilgrim) to Leyenda del Barrio (Neighborhood Legend).<br><b>XP bar</b> — everything you do earns XP: reviews, games, tests, shadowing."],

@@ -1,0 +1,208 @@
+{
+  "id": "L06",
+  "level": "A0",
+  "title": "Ordering food",
+  "goal": "Order food and drinks at a taquería or small restaurant, ask the price, and ask for the check.",
+  "prerequisites": [
+    "L01",
+    "L04",
+    "L05"
+  ],
+  "new_language": [
+    {
+      "es": "Quiero...",
+      "en": "I want..."
+    },
+    {
+      "es": "Me da..., por favor",
+      "en": "Could I have..., please (very common when ordering in Mexico; said as a statement)"
+    },
+    {
+      "es": "un taco / unos tacos",
+      "en": "a taco / some tacos"
+    },
+    {
+      "es": "una torta",
+      "en": "a Mexican sandwich"
+    },
+    {
+      "es": "un refresco",
+      "en": "a soda"
+    },
+    {
+      "es": "un café",
+      "en": "a coffee"
+    },
+    {
+      "es": "agua",
+      "en": "water"
+    },
+    {
+      "es": "con / sin",
+      "en": "with / without"
+    },
+    {
+      "es": "con queso",
+      "en": "with cheese"
+    },
+    {
+      "es": "sin cebolla",
+      "en": "without onion"
+    },
+    {
+      "es": "¿Cuánto es?",
+      "en": "How much is it?"
+    },
+    {
+      "es": "¿Cuánto cuesta?",
+      "en": "How much does it cost?"
+    },
+    {
+      "es": "La cuenta, por favor",
+      "en": "The check, please"
+    },
+    {
+      "es": "Para llevar",
+      "en": "To go"
+    },
+    {
+      "es": "Tengo hambre / Tengo sed",
+      "en": "I'm hungry / I'm thirsty"
+    },
+    {
+      "es": "¿Algo más?",
+      "en": "Anything else?"
+    },
+    {
+      "es": "Nada más, gracias",
+      "en": "That's all, thanks"
+    },
+    {
+      "es": "¿Qué le sirvo?",
+      "en": "What can I get you? (what you hear from a server)"
+    },
+    {
+      "es": "¿Con todo?",
+      "en": "With everything? (all the usual toppings, often onion and cilantro)"
+    }
+  ],
+  "think": [
+    {
+      "prompt": "'Un taco' is one taco. For more than one, Spanish adds -s: 'dos tacos'. 'Torta' is feminine, so it takes 'una'. How do you say 'two sandwiches'?",
+      "answer": "Dos tortas."
+    },
+    {
+      "prompt": "You know 'tengo' means I have. Spanish says 'I have hunger' for 'I'm hungry'. 'Hambre' is hunger. Say 'I'm hungry'.",
+      "answer": "Tengo hambre."
+    },
+    {
+      "prompt": "'Con' means with and 'sin' means without. You want your taco with cheese but without onion. Say it.",
+      "answer": "Con queso y sin cebolla."
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "Mesera",
+      "es": "Buenas tardes. ¿Qué le sirvo?",
+      "en": "Good afternoon. What can I get you?",
+      "voice": "female_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Me da tres tacos, por favor.",
+      "en": "Could I have three tacos, please?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Mesera",
+      "es": "¿Con todo?",
+      "en": "With everything?",
+      "voice": "female_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Sí, con todo. Y un refresco.",
+      "en": "Yes, with everything. And a soda.",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Mesera",
+      "es": "¿Algo más?",
+      "en": "Anything else?",
+      "voice": "female_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Nada más, gracias. ¿Cuánto es?",
+      "en": "That's all, thanks. How much is it?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Mesera",
+      "es": "Son cincuenta pesos.",
+      "en": "It's fifty pesos.",
+      "voice": "female_mx"
+    }
+  ],
+  "pronunciation": "'Queso' is KEH-soh (the u is silent in que and qui). 'Cebolla' is seh-BOH-yah. 'Torta' is TOR-tah; the r is a quick tap of the tongue, not a long rolled rr. 'Cuesta' is KWES-tah.",
+  "explanation": "In a Mexican taquería you may hear '¿Qué le sirvo?' and '¿Con todo?', meaning with all the usual toppings, often onion and cilantro. 'Me da' is a common polite way to order. It literally means 'you give me' and uses the respectful usted form; add 'por favor' to soften it. 'Quiero' also works but can sound blunt, so soften it with 'por favor'.",
+  "recall": [
+    {
+      "en": "Could I have two tacos, please?",
+      "es": "Me da dos tacos, por favor.",
+      "id": "sa:L06:r01"
+    },
+    {
+      "en": "A soda and a coffee.",
+      "es": "Un refresco y un café.",
+      "id": "sa:L06:r02"
+    },
+    {
+      "en": "How much is it?",
+      "es": "¿Cuánto es?",
+      "id": "sa:L06:r03"
+    },
+    {
+      "en": "The check, please.",
+      "es": "La cuenta, por favor.",
+      "id": "sa:L06:r04"
+    },
+    {
+      "en": "To go.",
+      "es": "Para llevar.",
+      "id": "sa:L06:r05"
+    },
+    {
+      "en": "I'm hungry.",
+      "es": "Tengo hambre.",
+      "id": "sa:L06:r06"
+    }
+  ],
+  "listening": [
+    {
+      "script": "Me da una torta sin cebolla, por favor.",
+      "question": "What is missing from the sandwich?",
+      "answer": "Onion."
+    },
+    {
+      "script": "¿Algo más? ... Nada más, gracias.",
+      "question": "Does the customer want anything else?",
+      "answer": "No."
+    },
+    {
+      "script": "Son cuarenta pesos.",
+      "question": "How much is the total?",
+      "answer": "40 pesos."
+    }
+  ],
+  "speaking": "Role-play ordering out loud: greet, order two things with 'me da', say 'nada más, gracias', ask the price, ask for the check. Do it once with 'con' and once with 'sin'.",
+  "verification": {
+    "status": "unverified",
+    "notes": "AI-drafted. Second-AI check done 2026-11-28 (ChatGPT); accepted fixes applied in v0.2.0. Native-speaker spot check still pending."
+  },
+  "coworker_check": [
+    "Me da dos tacos, por favor (natural?)",
+    "¿Con todo? and ¿Qué le sirvo?",
+    "Is 'Quiero' too blunt?"
+  ]
+}

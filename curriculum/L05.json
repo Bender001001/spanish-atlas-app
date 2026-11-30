@@ -1,0 +1,188 @@
+{
+  "id": "L05",
+  "level": "A0",
+  "title": "Surviving a conversation",
+  "goal": "Be polite and keep a conversation alive when you do not understand: ask someone to repeat, slow down, and explain a word.",
+  "prerequisites": [
+    "L01",
+    "L02"
+  ],
+  "new_language": [
+    {
+      "es": "Por favor",
+      "en": "Please"
+    },
+    {
+      "es": "Gracias / Muchas gracias",
+      "en": "Thanks / Thank you very much"
+    },
+    {
+      "es": "De nada",
+      "en": "You're welcome"
+    },
+    {
+      "es": "Con gusto",
+      "en": "My pleasure / gladly (a common Mexican reply to thanks)"
+    },
+    {
+      "es": "Perdón",
+      "en": "Sorry / Pardon me"
+    },
+    {
+      "es": "Con permiso",
+      "en": "Excuse me (passing by or leaving)"
+    },
+    {
+      "es": "No entiendo",
+      "en": "I don't understand"
+    },
+    {
+      "es": "¿Puedes repetir, por favor?",
+      "en": "Can you repeat that, please?"
+    },
+    {
+      "es": "Más despacio, por favor",
+      "en": "More slowly, please"
+    },
+    {
+      "es": "Hablo un poco de español",
+      "en": "I speak a little Spanish"
+    },
+    {
+      "es": "¿Cómo se dice... en español?",
+      "en": "How do you say... in Spanish?"
+    },
+    {
+      "es": "¿Qué significa...?",
+      "en": "What does... mean?"
+    },
+    {
+      "es": "No sé",
+      "en": "I don't know"
+    },
+    {
+      "es": "¿Mande?",
+      "en": "Pardon? What? (very Mexican; you will hear it a lot, and ¿Perdón? is a safe alternative)"
+    },
+    {
+      "es": "¿Puede repetir, por favor?",
+      "en": "Can you repeat that, please? (formal, with usted)"
+    },
+    {
+      "es": "Oye",
+      "en": "Hey (to get a friend's attention)"
+    },
+    {
+      "es": "venir",
+      "en": "to come"
+    }
+  ],
+  "think": [
+    {
+      "prompt": "'Entiendo' means 'I understand'. Put 'no' in front. What do you get?",
+      "answer": "No entiendo: I don't understand."
+    },
+    {
+      "prompt": "'Hablo' means 'I speak'. 'Un poco de español' is 'a little Spanish'. Say 'I speak a little Spanish'.",
+      "answer": "Hablo un poco de español."
+    },
+    {
+      "prompt": "'Despacio' means slowly. You want someone to speak more slowly and you are being polite. What do you add at the end?",
+      "answer": "Más despacio, por favor."
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "Lucía",
+      "es": "Oye, Tom, ¿puedes venir mañana a las ocho?",
+      "en": "Hey, Tom, can you come tomorrow at eight?",
+      "voice": "female_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Perdón, no entiendo. Más despacio, por favor.",
+      "en": "Sorry, I don't understand. More slowly, please.",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Lucía",
+      "es": "Claro. ¿Puedes... venir... mañana... a las ocho?",
+      "en": "Sure. Can you... come... tomorrow... at eight?",
+      "voice": "female_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Ah, sí. Gracias.",
+      "en": "Ah, yes. Thanks.",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Lucía",
+      "es": "Con gusto.",
+      "en": "My pleasure.",
+      "voice": "female_mx"
+    }
+  ],
+  "pronunciation": "'Perdón' stresses the last syllable: per-DOHN. 'Despacio' is des-PAH-syoh (the c before i sounds like s in Latin America). '¿Mande?' is MAHN-deh.",
+  "explanation": "Use 'por favor' to make requests more polite; your tone and word choice matter too. 'Perdón' apologizes or gets attention. 'Con permiso' is for squeezing past someone or leaving a room. 'Con gusto' is a very common Mexican reply to 'gracias'. '¿Mande?' is a common, polite Mexican way to answer when someone calls you or you did not hear them. Ask a coworker whether they use it; '¿Perdón?' always works.",
+  "recall": [
+    {
+      "en": "Please",
+      "es": "Por favor",
+      "id": "sa:L05:r01"
+    },
+    {
+      "en": "I don't understand.",
+      "es": "No entiendo.",
+      "id": "sa:L05:r02"
+    },
+    {
+      "en": "Can you repeat that, please?",
+      "es": "¿Puedes repetir, por favor?",
+      "id": "sa:L05:r03"
+    },
+    {
+      "en": "More slowly, please.",
+      "es": "Más despacio, por favor.",
+      "id": "sa:L05:r04"
+    },
+    {
+      "en": "I speak a little Spanish.",
+      "es": "Hablo un poco de español.",
+      "id": "sa:L05:r05"
+    },
+    {
+      "en": "How do you say 'water' in Spanish?",
+      "es": "¿Cómo se dice 'water' en español?",
+      "id": "sa:L05:r06"
+    }
+  ],
+  "listening": [
+    {
+      "script": "Gracias. ... Con gusto.",
+      "question": "What did the second person say in reply to thanks?",
+      "answer": "You're welcome / with pleasure."
+    },
+    {
+      "script": "Perdón, no entiendo.",
+      "question": "What does the speaker need?",
+      "answer": "To be understood again; they didn't understand."
+    },
+    {
+      "script": "¿Puedes repetir, por favor?",
+      "question": "What is being asked?",
+      "answer": "To repeat what was said."
+    }
+  ],
+  "speaking": "Play a video or audio of fast Spanish for 10 seconds. Practice saying 'Perdón, no entiendo. Más despacio, por favor.' out loud with a natural tone. Do it three times without reading.",
+  "verification": {
+    "status": "unverified",
+    "notes": "AI-drafted. Second-AI check done 2026-11-28 (ChatGPT); accepted fixes applied in v0.2.0. Native-speaker spot check still pending."
+  },
+  "coworker_check": [
+    "¿Mande? (is it commonly used and polite?)",
+    "Con gusto",
+    "¿Puedes repetir, por favor?",
+    "¿Mande?: usable by a learner, or recognize-only?"
+  ]
+}

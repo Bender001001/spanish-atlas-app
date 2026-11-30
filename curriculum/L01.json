@@ -1,0 +1,150 @@
+{
+  "id": "L01",
+  "level": "A0",
+  "title": "Sounds and first hellos",
+  "goal": "Greet people at different times of day, ask and answer 'how are you', and say the five Spanish vowels cleanly.",
+  "prerequisites": [],
+  "new_language": [
+    {
+      "es": "Hola",
+      "en": "Hello"
+    },
+    {
+      "es": "Buenos días",
+      "en": "Good morning"
+    },
+    {
+      "es": "Buenas tardes",
+      "en": "Good afternoon"
+    },
+    {
+      "es": "Buenas noches",
+      "en": "Good evening / good night"
+    },
+    {
+      "es": "¿Cómo estás?",
+      "en": "How are you? (informal)"
+    },
+    {
+      "es": "Bien, gracias. ¿Y tú?",
+      "en": "Fine, thanks. And you?"
+    },
+    {
+      "es": "Más o menos",
+      "en": "So-so"
+    },
+    {
+      "es": "Hasta luego",
+      "en": "See you later"
+    },
+    {
+      "es": "Hasta mañana",
+      "en": "See you tomorrow"
+    },
+    {
+      "es": "Adiós",
+      "en": "Goodbye"
+    }
+  ],
+  "think": [
+    {
+      "prompt": "Say the vowels out loud, short and pure, with no gliding: a, e, i, o, u. They sound like 'ah, eh, ee, oh, oo'. Now say 'hola'. What do you do with the h?",
+      "answer": "The h is silent: OH-lah."
+    },
+    {
+      "prompt": "'Días' is masculine plural, so we say 'buenos días'. 'Tarde' is feminine, so it takes 'buenas'. What do you think 'good night' is?",
+      "answer": "Buenas noches. Noche is feminine, like tarde."
+    },
+    {
+      "prompt": "'Hasta luego' means 'until later'. Using 'hasta', how would you say 'until tomorrow'?",
+      "answer": "Hasta mañana."
+    }
+  ],
+  "dialogue": [
+    {
+      "speaker": "Carlos",
+      "es": "Buenos días, Ana. ¿Cómo estás?",
+      "en": "Good morning, Ana. How are you?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Ana",
+      "es": "Bien, gracias. ¿Y tú?",
+      "en": "Fine, thanks. And you?",
+      "voice": "female_mx"
+    },
+    {
+      "speaker": "Carlos",
+      "es": "Más o menos. Hasta luego.",
+      "en": "So-so. See you later.",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Ana",
+      "es": "Hasta luego, Carlos.",
+      "en": "See you later, Carlos.",
+      "voice": "female_mx"
+    }
+  ],
+  "pronunciation": "Spanish has five basic vowel sounds: a, e, i, o, u. Keep each one short and clear, without sliding into a second sound. The letter h is normally silent, as in hola. The combination ch has its own sound. The accent mark in 'días' and 'cómo' shows which syllable is stressed: DÍ-as, CÓ-mo. Question marks come at the start (¿) and the end (?).",
+  "explanation": "Greetings change with the time of day. Use 'tú' forms like '¿Cómo estás?' with friends and peers. With older people or in respectful situations you can say '¿Cómo está usted?' (How are you?). You will practice another usted question in lesson 3. In Mexico a quick 'Buenas' on its own is also a common casual greeting.",
+  "recall": [
+    {
+      "en": "Hello",
+      "es": "Hola",
+      "id": "sa:L01:r01"
+    },
+    {
+      "en": "Good morning",
+      "es": "Buenos días",
+      "id": "sa:L01:r02"
+    },
+    {
+      "en": "Good afternoon",
+      "es": "Buenas tardes",
+      "id": "sa:L01:r03"
+    },
+    {
+      "en": "How are you? (informal)",
+      "es": "¿Cómo estás?",
+      "id": "sa:L01:r04"
+    },
+    {
+      "en": "Fine, thanks. And you?",
+      "es": "Bien, gracias. ¿Y tú?",
+      "id": "sa:L01:r05"
+    },
+    {
+      "en": "See you tomorrow",
+      "es": "Hasta mañana",
+      "id": "sa:L01:r06"
+    }
+  ],
+  "listening": [
+    {
+      "script": "Buenas tardes.",
+      "question": "Is this a morning, afternoon, or night greeting?",
+      "answer": "Afternoon."
+    },
+    {
+      "script": "¿Cómo estás? ... Más o menos.",
+      "question": "How is the second speaker feeling?",
+      "answer": "So-so."
+    },
+    {
+      "script": "Hasta mañana, Ana.",
+      "question": "When will they see each other again?",
+      "answer": "Tomorrow."
+    }
+  ],
+  "speaking": "Record yourself greeting someone for morning, afternoon, and night. Then answer '¿Cómo estás?' three ways: bien, más o menos, and one you choose. Play it back and listen for pure vowels and a silent h.",
+  "verification": {
+    "status": "unverified",
+    "notes": "AI-drafted. Second-AI check done 2026-11-28 (ChatGPT); accepted fixes applied in v0.2.0. Native-speaker spot check still pending."
+  },
+  "coworker_check": [
+    "Buenas (as a casual greeting)",
+    "Más o menos",
+    "Hasta luego"
+  ]
+}

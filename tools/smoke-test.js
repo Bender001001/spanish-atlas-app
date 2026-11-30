@@ -54,6 +54,79 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  line(1,mk);if(au.length!==0||tts!==1)throw new Error("Slow toggle must not override the voice check");
  S.slow=oSlow;global.Audio=oA;speechSynthesis.speak=oSp;DLG[0].lines.forEach(function(l,i){l[1]=oL[i]});
 })();
+/* --- Lecciones: list, lesson view, done mark, voices --- */
+(function(){
+ if(LESSONS.length!==10||LESSONS.map(function(l){return l.id}).join()!=="L01,L02,L03,L04,L05,L06,L07,L08,L09,L10")throw new Error("LESSONS must be L01..L10");
+ renderLearn();if(document.querySelector("#view").innerHTML.indexOf("startLessons")<0)throw new Error("Lecciones entry missing from Estudiar menu");
+ startLessons();var v=document.querySelector("#view").innerHTML;
+ LESSONS.forEach(function(L){if(v.indexOf(esc(L.title))<0||v.indexOf(esc(L.goal))<0)throw new Error("lesson list must show title and goal of "+L.id)});
+ if(v.indexOf(LESSON_BANNER)<0)throw new Error("lesson list banner missing");
+ LESSONS.forEach(function(L){
+  renderLesson(L.id);var h=document.querySelector("#view").innerHTML;
+  if(h.indexOf("AI-drafted, not yet checked by a native speaker.")<0)throw new Error(L.id+": banner missing");
+  if(L.think&&L.think.length&&!(h.indexOf("Piensa primero")>=0&&h.indexOf("Piensa primero")<h.indexOf("Lenguaje nuevo")))throw new Error(L.id+": the think prompt must come first");
+  if(h.indexOf(esc(L.title))<0||h.indexOf(esc(L.goal))<0||h.indexOf(esc(L.speaking))<0)throw new Error(L.id+": title/goal/speaking missing");
+  ["new_language","dialogue","listening","recall"].forEach(function(sec){if(h.split("lessonSay('"+L.id+"','"+sec+"',").length-1!==L[sec].length)throw new Error(L.id+": every "+sec+" item must be tap-to-hear")});
+  L.dialogue.forEach(function(x){if(h.indexOf(esc(x.speaker))<0)throw new Error(L.id+": dialogue speaker missing");if(x.voice!=="male_mx"&&x.voice!=="female_mx")throw new Error(L.id+": unresolved dialogue voice")});
+  L.recall.forEach(function(x){if(h.indexOf(esc(x.en))<0)throw new Error(L.id+": recall item missing")});
+  L.listening.forEach(function(x){if(h.indexOf(esc(x.question))<0)throw new Error(L.id+": listening item missing")});
+ });
+/* a lesson dialogue line plays a recording only when its voice matches, else device TTS */
+ var mk=Object.keys(AUDIO_MAP).find(function(k){return AUDIO_VOICE[AUDIO_MAP[k]]==="male"}),oA=global.Audio,oSp=speechSynthesis.speak,au=[],tts=0,L0=LESSONS[0],o0=L0.dialogue[0],oSlow=S.slow;
+ global.Audio=function(u){au.push(u);this.play=function(){};this.pause=function(){}};speechSynthesis.speak=function(){tts++};S.slow=false;
+ L0.dialogue[0]={speaker:"X",es:mk,en:"",voice:"male_mx"};lessonSay("L01","dialogue",0);if(au.join()!==AUDIO_MAP[mk]||tts!==0)throw new Error("lesson line, male voice + male recording must play the recording");
+ au.length=0;tts=0;L0.dialogue[0]={speaker:"X",es:mk,en:"",voice:"female_mx"};lessonSay("L01","dialogue",0);if(au.length!==0||tts!==1)throw new Error("lesson line, female voice + male recording must fall back to device TTS");
+ L0.dialogue[0]=o0;global.Audio=oA;speechSynthesis.speak=oSp;S.slow=oSlow;
+ /* done mark: toggles, is saved in state, shows on list + lesson, and survives a save/load round trip */
+ if(lessonDone("L01"))throw new Error("L01 must start not done");
+ renderLesson("L01");lessonToggleDone("L01");
+ if(!lessonDone("L01")||S.lessonsDone.join()!=="L01")throw new Error("done mark not stored in S.lessonsDone");
+ if(document.querySelector("#view").innerHTML.indexOf("✓ Hecha")<0)throw new Error("lesson view must show the done mark");
+ renderLessonList();if(document.querySelector("#view").innerHTML.indexOf("✓ hecha")<0)throw new Error("list must show the done mark");
+ saveNow();var back=migrate(JSON.parse(localStorage.getItem(KEY)));if(back.lessonsDone.join()!=="L01"||back.schema!==SCHEMA)throw new Error("done mark did not survive save/load");
+ lessonToggleDone("L01");if(lessonDone("L01")||S.lessonsDone.length!==0)throw new Error("done mark must toggle off");
+ lessonToggleDone("L02");lessonToggleDone("L02");lessonToggleDone("nope");if(S.lessonsDone.length!==0)throw new Error("unknown lesson id must be ignored");
+ renderLesson("nope");
+ S.lessonsDone=[];
+})();
+/* --- Atlas cards (lesson recall items) in the review scheduler --- */
+(function(){
+ var sv={w:S.week,c:S.cards,m:S.miss,d:S.lessonsDone,t:S.atlasText,r:S.atlasRetired,days:S.days};
+ S.week=26;S.cards={};S.miss={};S.lessonsDone=[];S.atlasText={};S.atlasRetired=[];S.days={};
+ var l1=ATLAS_ALL.filter(function(c){return c.lesson==="L01"}),n1=LESSONS[0].recall.length;
+ if(!ATLAS_ALL.length||ATLAS_ALL.some(function(c){return c.cat!=="Atlas"||!/^sa:L[0-9][0-9]:r[0-9][0-9]$/.test(c.id)||BYID[c.id]!==c}))throw new Error("Atlas cards: id/category/BYID broken");
+ if(ATLAS_SKIPPED.length+ATLAS_ALL.length!==LESSONS.reduce(function(a,L){return a+L.recall.length},0))throw new Error("every recall item is either an Atlas card or logged as skipped");
+ if(l1.length+ATLAS_SKIPPED.filter(function(s){return /^sa:L01:/.test(s[0])}).length!==n1)throw new Error("L01 recall accounting");
+ /* duplicates of legacy cards are skipped; the rest are kept */
+ if(ATLAS_ALL.some(function(c){return DECK.some(function(d){return atlasNorm(d.es)===atlasNorm(c.es)})}))throw new Error("an Atlas card duplicates a legacy card");
+ if(!ATLAS_SKIPPED.some(function(s){return s[1]==="Hola"&&s[2]==="voc.hola"}))throw new Error("L01 'Hola' must be skipped as the legacy card voc.hola");
+ /* out of every game/heatmap/category path */
+ if(DECK.some(function(c){return c.atlas})||unlocked().some(function(c){return c.atlas})||knownCards().some(function(c){return c.atlas}))throw new Error("Atlas cards must not be in DECK/unlocked/known (games, heatmap, categories)");
+ /* before a lesson is done: nothing */
+ if(newCards().some(function(c){return c.atlas})||dueCards().some(function(c){return c.atlas}))throw new Error("Atlas cards must stay out of the scheduler until the lesson is marked done");
+ lessonToggleDone("L01");
+ var nw=newCards().filter(function(c){return c.atlas});
+ if(nw.length!==l1.length||nw.some(function(c){return c.lesson!=="L01"}))throw new Error("marking L01 done must add exactly L01's Atlas cards to the new pile");
+ /* daily new-card limit still applies, and it counts Atlas cards */
+ S.days={};startNew();if(!(Q.length>0&&Q.length<=15))throw new Error("startNew must respect the 15/day limit");
+ var d0=day();d0.nw=14;startNew();if(Q.length!==1)throw new Error("with 14 new cards taken today only 1 more is allowed");
+ d0.nw=0;
+ Q=[nw[0]];QMODE="new";QI=0;showCard();if(document.querySelector("#view").innerHTML.indexOf("Atlas")<0)throw new Error("review card must show the Atlas category");
+ if(day().nw!==1)throw new Error("an Atlas card must count toward the daily new-card limit");
+ ans(2);var id=nw[0].id;
+ if(!S.cards[id]||S.atlasText[id]!==atlasNorm(nw[0].es))throw new Error("grading an Atlas card must store its state and text");
+ if(newCards().some(function(c){return c.id===id}))throw new Error("a graded Atlas card is no longer new");
+ S.cards[id].due=Date.now()-1;if(!dueCards().some(function(c){return c.id===id}))throw new Error("a due Atlas card must be in the review queue");
+ if(buildReviewCSV(S).indexOf(id+",")<0)throw new Error("Atlas reviews must be exported in the CSV log");
+ renderPanel();renderLearn();renderAnalytics();startRepair();
+ /* un-marking hides the cards but keeps their schedule; re-marking brings it back */
+ lessonToggleDone("L01");if(dueCards().some(function(c){return c.atlas})||newCards().some(function(c){return c.atlas})||!S.cards[id])throw new Error("un-marking must hide Atlas cards and keep their state");
+ lessonToggleDone("L01");if(!dueCards().some(function(c){return c.id===id}))throw new Error("re-marking must restore the Atlas schedule");
+ /* ids are the data's permanent ids: every card id is its recall item's id, and a schedule follows the id (an edited text keeps it) */
+ if(ATLAS_ALL.some(function(c){return !LESSONS.some(function(L){return L.recall.some(function(r){return r.id===c.id&&r.es===c.es})})}))throw new Error("Atlas card ids must be the data's recall ids");
+ if(ATLAS_ALL.some(function(c){return "pos" in c})||typeof atlasReconcile!=="undefined")throw new Error("position-id fallback must be gone");
+ S.week=sv.w;S.cards=sv.c;S.miss=sv.m;S.lessonsDone=sv.d;S.atlasText=sv.t;S.atlasRetired=sv.r;S.days=sv.days;Q=[];
+})();
 /* --- S6 Story Mode --- */
 if(ST.length!==6)throw new Error("ST must have exactly 6 stories");
 S.week=3;if(storyUnlocked().length!==0)throw new Error("no story should be unlocked before week 4");

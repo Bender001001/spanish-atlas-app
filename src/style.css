@@ -208,3 +208,5 @@ body.tts .speak-ico{animation:ttspulse 1s ease infinite;border-color:var(--tala)
 .sktree .node{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--ink3)}
 .sktree .node.on{background:var(--rosa);border-color:var(--rosa);box-shadow:0 0 8px rgba(228,0,124,.5)}
 .sktree .br-sub{font-size:.76rem;line-height:1.4}
+.lesson-banner{background:var(--ink3);border:1px solid var(--sepia2);border-left-width:4px;border-radius:8px;padding:8px 12px;font-size:.85rem;color:var(--sepia2)}
+.lsn-say .es{font-size:1rem}
