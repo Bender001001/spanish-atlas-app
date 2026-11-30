@@ -6,7 +6,7 @@ All notable changes to ¡ÓRALE! are documented here. Format: [version] - date -
 ### Added
 - **Lecciones**: curriculum v0.2.0 (L01-L10) inlined at build time; each dialogue line's voice and each recall item's permanent id come from the data. Recall items join the review scheduler as "Atlas" cards once a lesson is marked done (save schema 3).
 ### Changed
-- Recordings regenerated from the v0.2.0 `audio_script.csv` (machine-generated, unverified; see `docs/AUDIO-SPOTCHECK.md`). Duplicate texts have no recording until a decision is made.
+- Recordings regenerated from the v0.2.0 `audio_script.csv` (machine-generated, unverified; see `docs/AUDIO-SPOTCHECK.md`). 230 lines ship, each with a normal and a slow file (42 in the fallback voice). The 15 duplicated texts keep one file each (`tools/audio/duplicates.json`). 4 of the 56 lesson dialogue lines have no recording and use device speech.
 - `APP_VERSION` 2.0.0 -> 2.1.0, so the service worker drops the cache holding the old recordings.
 ### Tests
 - `npm test`: PASS, including new checks for stale recordings and cache retirement. Legacy deck: 968 cards (unchanged).
