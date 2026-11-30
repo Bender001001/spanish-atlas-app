@@ -68,6 +68,7 @@ function loadLessons(o){
       if(!Array.isArray(L[k]))throw new Error(f+': "'+k+'" must be an array');
       L[k].forEach((it,i)=>LESSON_ITEMS[k].forEach(q=>{if(!it||!nes(it[q]))throw new Error(f+": "+k+"["+i+']."'+q+'" must be a non-empty string')}))});
     if("think" in L&&!(Array.isArray(L.think)&&L.think.every(t=>t&&nes(t.prompt))))throw new Error(f+': "think" must be an array of {prompt, answer}');
+    /* recall ids are permanent: if an item's meaning changes, it gets a new id (the saved review schedule follows the id) */
     const rid=new Set();
     L.recall.forEach((r,i)=>{
       if(typeof r.id!=="string"||!new RegExp("^sa:"+L.id+":r[0-9][0-9]$").test(r.id))throw new Error(f+": recall["+i+'].id "'+r.id+'" must look like sa:'+L.id+":rnn");
