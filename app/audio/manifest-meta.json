@@ -55,6 +55,14 @@
    "whisperFlagged": true,
    "verified": false
   },
+  "bien, gracias. ¿y tú?": {
+   "file": "L01_dialogue_02.mp3",
+   "kind": "dialogue",
+   "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
   "buenas noches": {
    "file": "L01_phrase_04.mp3",
    "kind": "phrase",
@@ -135,6 +143,14 @@
    "whisperFlagged": false,
    "verified": false
   },
+  "cinco, cinco, tres, cero, ocho, nueve, uno, dos, tres, cuatro.": {
+   "file": "L04_dialogue_05.mp3",
+   "kind": "dialogue",
+   "voice": "es_MX-ald-medium",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
   "cincuenta": {
    "file": "L04_phrase_24.mp3",
    "kind": "phrase",
@@ -170,6 +186,14 @@
   "con gusto": {
    "file": "L05_phrase_04.mp3",
    "kind": "phrase",
+   "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
+  "con gusto.": {
+   "file": "L05_dialogue_05.mp3",
+   "kind": "dialogue",
    "voice": "es_MX-claude-high",
    "fallbackVoice": false,
    "whisperFlagged": false,
@@ -1511,10 +1535,34 @@
    "whisperFlagged": true,
    "verified": false
   },
+  "¿algo más?": {
+   "file": "L06_dialogue_05.mp3",
+   "kind": "dialogue",
+   "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
   "¿algo más? ... nada más, gracias.": {
    "file": "L06_listen_02.mp3",
    "kind": "listening",
    "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
+  "¿con todo?": {
+   "file": "L06_dialogue_03.mp3",
+   "kind": "dialogue",
+   "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
+  "¿cuál es tu número de teléfono?": {
+   "file": "L04_dialogue_04.mp3",
+   "kind": "dialogue",
+   "voice": "es_MX-ald-medium",
    "fallbackVoice": false,
    "whisperFlagged": false,
    "verified": false
@@ -1538,6 +1586,14 @@
   "¿cuántos años tiene?": {
    "file": "L07_phrase_12.mp3",
    "kind": "phrase",
+   "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
+  "¿cuántos años tienen?": {
+   "file": "L07_dialogue_05.mp3",
+   "kind": "dialogue",
    "voice": "es_MX-claude-high",
    "fallbackVoice": false,
    "whisperFlagged": false,
@@ -1583,6 +1639,22 @@
    "whisperFlagged": false,
    "verified": false
   },
+  "¿cómo se llaman?": {
+   "file": "L07_dialogue_03.mp3",
+   "kind": "dialogue",
+   "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
+  "¿cómo te llamas?": {
+   "file": "L02_phrase_02.mp3",
+   "kind": "phrase",
+   "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
   "¿de dónde eres, lucía?": {
    "file": "L03_dialogue_01.mp3",
    "kind": "dialogue",
@@ -1594,6 +1666,22 @@
   "¿de dónde eres?": {
    "file": "L03_phrase_01.mp3",
    "kind": "phrase",
+   "voice": "es_MX-ald-medium",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
+  "¿de dónde es usted?": {
+   "file": "L03_phrase_14.mp3",
+   "kind": "phrase",
+   "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
+  "¿de qué parte de méxico?": {
+   "file": "L03_dialogue_03.mp3",
+   "kind": "dialogue",
    "voice": "es_MX-ald-medium",
    "fallbackVoice": false,
    "whisperFlagged": false,
@@ -1631,6 +1719,14 @@
    "whisperFlagged": false,
    "verified": false
   },
+  "¿dónde vives?": {
+   "file": "L09_dialogue_04.mp3",
+   "kind": "dialogue",
+   "voice": "es_MX-ald-medium",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
   "¿eres nuevo?": {
    "file": "L02_dialogue_04.mp3",
    "kind": "dialogue",
@@ -1643,6 +1739,14 @@
    "file": "L02_listen_02.mp3",
    "kind": "listening",
    "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
+  "¿está lejos?": {
+   "file": "L10_dialogue_03.mp3",
+   "kind": "dialogue",
+   "voice": "es_MX-ald-medium",
    "fallbackVoice": false,
    "whisperFlagged": false,
    "verified": false
@@ -1671,12 +1775,28 @@
    "whisperFlagged": false,
    "verified": false
   },
+  "¿puedes repetir, por favor?": {
+   "file": "L05_phrase_08.mp3",
+   "kind": "phrase",
+   "voice": "es_MX-claude-high",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
+   "verified": false
+  },
   "¿qué día es hoy?": {
    "file": "L08_phrase_19.mp3",
    "kind": "phrase",
    "voice": "es_MX-claude-high",
    "fallbackVoice": true,
    "whisperFlagged": true,
+   "verified": false
+  },
+  "¿qué día es mañana?": {
+   "file": "L08_dialogue_03.mp3",
+   "kind": "dialogue",
+   "voice": "es_MX-ald-medium",
+   "fallbackVoice": false,
+   "whisperFlagged": false,
    "verified": false
   },
   "¿qué hora es?": {
@@ -1760,157 +1880,97 @@
    "reason": "ald line failed the Whisper screen; dialogue/listening line left to device TTS"
   }
  ],
- "droppedDuplicates": [],
- "heldOutDuplicates": [
-  {
-   "file": "L01_dialogue_02.mp3",
-   "text": "Bien, gracias. ¿Y tú?",
-   "voice": "female_mx"
-  },
+ "droppedDuplicates": [
   {
    "file": "L01_phrase_06.mp3",
    "text": "Bien, gracias. ¿Y tú?",
-   "voice": "female_mx"
+   "voice": "female_mx",
+   "keptInstead": "L01_dialogue_02.mp3"
   },
   {
    "file": "L02_listen_03.mp3",
    "text": "¿Cómo te llamas?",
-   "voice": "male_mx"
-  },
-  {
-   "file": "L02_phrase_02.mp3",
-   "text": "¿Cómo te llamas?",
-   "voice": "female_mx"
-  },
-  {
-   "file": "L03_dialogue_03.mp3",
-   "text": "¿De qué parte de México?",
-   "voice": "male_mx"
+   "voice": "male_mx",
+   "keptInstead": "L02_phrase_02.mp3"
   },
   {
    "file": "L03_listen_03.mp3",
    "text": "¿De dónde es usted?",
-   "voice": "male_mx"
+   "voice": "male_mx",
+   "keptInstead": "L03_phrase_14.mp3"
   },
   {
    "file": "L03_phrase_07.mp3",
    "text": "¿De qué parte de México?",
-   "voice": "male_mx"
-  },
-  {
-   "file": "L03_phrase_14.mp3",
-   "text": "¿De dónde es usted?",
-   "voice": "female_mx"
-  },
-  {
-   "file": "L04_dialogue_04.mp3",
-   "text": "¿Cuál es tu número de teléfono?",
-   "voice": "male_mx"
-  },
-  {
-   "file": "L04_dialogue_05.mp3",
-   "text": "Cinco, cinco, tres, cero, ocho, nueve, uno, dos, tres, cuatro.",
-   "voice": "male_mx"
+   "voice": "male_mx",
+   "keptInstead": "L03_dialogue_03.mp3"
   },
   {
    "file": "L04_listen_03.mp3",
    "text": "Cinco, cinco, tres, cero, ocho, nueve, uno, dos, tres, cuatro.",
-   "voice": "male_mx"
+   "voice": "male_mx",
+   "keptInstead": "L04_dialogue_05.mp3"
   },
   {
    "file": "L04_phrase_28.mp3",
    "text": "¿Cuál es tu número de teléfono?",
-   "voice": "female_mx"
-  },
-  {
-   "file": "L05_dialogue_05.mp3",
-   "text": "Con gusto.",
-   "voice": "female_mx"
+   "voice": "female_mx",
+   "keptInstead": "L04_dialogue_04.mp3"
   },
   {
    "file": "L05_listen_03.mp3",
    "text": "¿Puedes repetir, por favor?",
-   "voice": "male_mx"
-  },
-  {
-   "file": "L05_phrase_08.mp3",
-   "text": "¿Puedes repetir, por favor?",
-   "voice": "female_mx"
-  },
-  {
-   "file": "L06_dialogue_03.mp3",
-   "text": "¿Con todo?",
-   "voice": "female_mx"
-  },
-  {
-   "file": "L06_dialogue_05.mp3",
-   "text": "¿Algo más?",
-   "voice": "female_mx"
+   "voice": "male_mx",
+   "keptInstead": "L05_phrase_08.mp3"
   },
   {
    "file": "L06_phrase_16.mp3",
    "text": "¿Algo más?",
-   "voice": "female_mx"
+   "voice": "female_mx",
+   "keptInstead": "L06_dialogue_05.mp3"
   },
   {
    "file": "L06_phrase_19.mp3",
    "text": "¿Con todo?",
-   "voice": "male_mx"
-  },
-  {
-   "file": "L07_dialogue_03.mp3",
-   "text": "¿Cómo se llaman?",
-   "voice": "female_mx"
-  },
-  {
-   "file": "L07_dialogue_05.mp3",
-   "text": "¿Cuántos años tienen?",
-   "voice": "female_mx"
+   "voice": "male_mx",
+   "keptInstead": "L06_dialogue_03.mp3"
   },
   {
    "file": "L07_phrase_14.mp3",
    "text": "¿Cómo se llaman?",
-   "voice": "female_mx"
+   "voice": "female_mx",
+   "keptInstead": "L07_dialogue_03.mp3"
   },
   {
    "file": "L07_phrase_15.mp3",
    "text": "¿Cuántos años tienen?",
-   "voice": "male_mx"
-  },
-  {
-   "file": "L08_dialogue_03.mp3",
-   "text": "¿Qué día es mañana?",
-   "voice": "male_mx"
+   "voice": "male_mx",
+   "keptInstead": "L07_dialogue_05.mp3"
   },
   {
    "file": "L08_phrase_20.mp3",
    "text": "¿Qué día es mañana?",
-   "voice": "female_mx"
-  },
-  {
-   "file": "L09_dialogue_04.mp3",
-   "text": "¿Dónde vives?",
-   "voice": "male_mx"
+   "voice": "female_mx",
+   "keptInstead": "L08_dialogue_03.mp3"
   },
   {
    "file": "L09_phrase_06.mp3",
    "text": "¿Dónde vives?",
-   "voice": "female_mx"
-  },
-  {
-   "file": "L10_dialogue_03.mp3",
-   "text": "¿Está lejos?",
-   "voice": "male_mx"
+   "voice": "female_mx",
+   "keptInstead": "L09_dialogue_04.mp3"
   },
   {
    "file": "L10_dialogue_06.mp3",
    "text": "Con gusto.",
-   "voice": "female_mx"
+   "voice": "female_mx",
+   "keptInstead": "L05_dialogue_05.mp3"
   },
   {
    "file": "L10_phrase_15.mp3",
    "text": "¿Está lejos?",
-   "voice": "male_mx"
+   "voice": "male_mx",
+   "keptInstead": "L10_dialogue_03.mp3"
   }
- ]
+ ],
+ "heldOutDuplicates": []
 }
