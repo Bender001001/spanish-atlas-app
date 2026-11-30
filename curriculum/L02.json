@@ -3,46 +3,152 @@
   "level": "A0",
   "title": "Names and 'I am'",
   "goal": "Introduce yourself, ask someone's name, and use 'soy' and 'eres' with simple yes/no answers.",
-  "prerequisites": ["L01"],
+  "prerequisites": [
+    "L01"
+  ],
   "new_language": [
-    {"es": "Me llamo...", "en": "My name is..."},
-    {"es": "¿Cómo te llamas?", "en": "What is your name? (informal)"},
-    {"es": "Mucho gusto", "en": "Nice to meet you"},
-    {"es": "Igualmente", "en": "Likewise"},
-    {"es": "Soy...", "en": "I am..."},
-    {"es": "Eres...", "en": "You are... (informal)"},
-    {"es": "Sí", "en": "Yes"},
-    {"es": "No", "en": "No"},
-    {"es": "nuevo / nueva", "en": "new (man / woman)"}
+    {
+      "es": "Me llamo...",
+      "en": "My name is..."
+    },
+    {
+      "es": "¿Cómo te llamas?",
+      "en": "What is your name? (informal)"
+    },
+    {
+      "es": "Mucho gusto",
+      "en": "Nice to meet you"
+    },
+    {
+      "es": "Igualmente",
+      "en": "Likewise"
+    },
+    {
+      "es": "Soy...",
+      "en": "I am..."
+    },
+    {
+      "es": "Eres...",
+      "en": "You are... (informal)"
+    },
+    {
+      "es": "Sí",
+      "en": "Yes"
+    },
+    {
+      "es": "No",
+      "en": "No"
+    },
+    {
+      "es": "nuevo / nueva",
+      "en": "new (man / woman)"
+    }
   ],
   "think": [
-    {"prompt": "'Me llamo Tom' literally means 'I call myself Tom'. 'Te' means 'you' in this kind of sentence. What do you think '¿Cómo te llamas?' is asking?", "answer": "What do you call yourself? That is, what is your name?"},
-    {"prompt": "'Soy Tom' means 'I am Tom'. Spanish usually drops 'yo' (I) because the verb already tells you who. If 'soy' is I am, what could 'eres' be?", "answer": "You are (informal). 'Eres Ana' means 'You are Ana'."},
-    {"prompt": "'Nuevo' ends in -o for a man and 'nueva' in -a for a woman. A woman says she is new. What does she say?", "answer": "Soy nueva."}
+    {
+      "prompt": "'Me llamo Tom' literally means 'I call myself Tom'. 'Te' means 'you' in this kind of sentence. What do you think '¿Cómo te llamas?' is asking?",
+      "answer": "What do you call yourself? That is, what is your name?"
+    },
+    {
+      "prompt": "'Soy Tom' means 'I am Tom'. Spanish usually drops 'yo' (I) because the verb already tells you who. If 'soy' is I am, what could 'eres' be?",
+      "answer": "You are (informal). 'Eres Ana' means 'You are Ana'."
+    },
+    {
+      "prompt": "'Nuevo' ends in -o for a man and 'nueva' in -a for a woman. A woman says she is new. What does she say?",
+      "answer": "Soy nueva."
+    }
   ],
   "dialogue": [
-    {"speaker": "Tom", "es": "Hola, me llamo Tom. ¿Cómo te llamas?", "en": "Hi, my name is Tom. What is your name?"},
-    {"speaker": "Luis", "es": "Me llamo Luis. Mucho gusto.", "en": "My name is Luis. Nice to meet you."},
-    {"speaker": "Tom", "es": "Igualmente.", "en": "Likewise."},
-    {"speaker": "Luis", "es": "¿Eres nuevo?", "en": "Are you new?"},
-    {"speaker": "Tom", "es": "Sí, soy nuevo.", "en": "Yes, I am new."}
+    {
+      "speaker": "Tom",
+      "es": "Hola, me llamo Tom. ¿Cómo te llamas?",
+      "en": "Hi, my name is Tom. What is your name?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Luis",
+      "es": "Me llamo Luis. Mucho gusto.",
+      "en": "My name is Luis. Nice to meet you.",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Igualmente.",
+      "en": "Likewise.",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Luis",
+      "es": "¿Eres nuevo?",
+      "en": "Are you new?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Sí, soy nuevo.",
+      "en": "Yes, I am new.",
+      "voice": "male_mx"
+    }
   ],
-  "pronunciation": "'Ll' in 'llamo' sounds like the y in 'yes' in most of Mexico: YAH-mo. In most words that end in a vowel, the stress falls on the second-to-last syllable, so 'llamo' is YA-mo and 'gusto' is GUS-to.",
-  "explanation": "'Ser' means 'to be' for identity. Forms so far: soy (I am), eres (you are). Statements and questions use the same words; the question just rises in tone and takes the ¿ ? marks. Adjectives agree with the person: nuevo for a man, nueva for a woman.",
+  "pronunciation": "'Ll' in 'llamo' sounds close to the y in 'yes' in most of Mexico: YAH-moh. Words that end in a vowel usually stress the second-to-last syllable, so 'llamo' is YAH-moh and 'gusto' is GOOS-toh.",
+  "explanation": "'Ser' means 'to be' for identity. Forms so far: soy (I am), eres (you are). Many yes/no questions use the same words as a statement: 'Eres nuevo' becomes '¿Eres nuevo?' with a questioning tone and the ¿ ? marks. Adjectives agree with the person: nuevo for a man, nueva for a woman.",
   "recall": [
-    {"en": "My name is Tom.", "es": "Me llamo Tom."},
-    {"en": "What is your name?", "es": "¿Cómo te llamas?"},
-    {"en": "Nice to meet you.", "es": "Mucho gusto."},
-    {"en": "Likewise.", "es": "Igualmente."},
-    {"en": "I am new. (man)", "es": "Soy nuevo."},
-    {"en": "Are you new? (to a woman)", "es": "¿Eres nueva?"}
+    {
+      "en": "My name is Tom.",
+      "es": "Me llamo Tom.",
+      "id": "sa:L02:r01"
+    },
+    {
+      "en": "What is your name?",
+      "es": "¿Cómo te llamas?",
+      "id": "sa:L02:r02"
+    },
+    {
+      "en": "Nice to meet you.",
+      "es": "Mucho gusto.",
+      "id": "sa:L02:r03"
+    },
+    {
+      "en": "Likewise.",
+      "es": "Igualmente.",
+      "id": "sa:L02:r04"
+    },
+    {
+      "en": "I am new. (man)",
+      "es": "Soy nuevo.",
+      "id": "sa:L02:r05"
+    },
+    {
+      "en": "Are you new? (to a woman)",
+      "es": "¿Eres nueva?",
+      "id": "sa:L02:r06"
+    }
   ],
   "listening": [
-    {"script": "Me llamo Sofía. Mucho gusto.", "question": "What is her name?", "answer": "Sofía."},
-    {"script": "¿Eres nuevo? ... Sí, soy nuevo.", "question": "Is he new?", "answer": "Yes."},
-    {"script": "¿Cómo te llamas?", "question": "What is being asked?", "answer": "Your name."}
+    {
+      "script": "Me llamo Sofía. Mucho gusto.",
+      "question": "What is her name?",
+      "answer": "Sofía."
+    },
+    {
+      "script": "¿Eres nuevo? ... Sí, soy nuevo.",
+      "question": "Is he new?",
+      "answer": "Yes."
+    },
+    {
+      "script": "¿Cómo te llamas?",
+      "question": "What is being asked?",
+      "answer": "Your name."
+    }
   ],
   "speaking": "Say: 'Hola, me llamo ___. Mucho gusto.' Then ask '¿Cómo te llamas?' and answer yourself as a pretend second person. Record it twice and compare.",
-  "verification": {"status": "unverified", "notes": "AI-drafted. Needs a second-AI check and a native-speaker spot check."},
-  "coworker_check": ["Igualmente", "¿Eres nuevo?", "Me llamo vs. Soy when introducing yourself"]
+  "verification": {
+    "status": "unverified",
+    "notes": "AI-drafted. Second-AI check done 2026-11-28 (ChatGPT); accepted fixes applied in v0.2.0. Native-speaker spot check still pending."
+  },
+  "coworker_check": [
+    "Igualmente",
+    "¿Eres nuevo?",
+    "Me llamo vs. Soy when introducing yourself"
+  ]
 }

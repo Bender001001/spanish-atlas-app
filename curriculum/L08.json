@@ -3,56 +3,202 @@
   "level": "A0",
   "title": "Time and days of the week",
   "goal": "Ask and tell the time, say at what time something happens, and name the days of the week.",
-  "prerequisites": ["L04"],
+  "prerequisites": [
+    "L04"
+  ],
   "new_language": [
-    {"es": "¿Qué hora es?", "en": "What time is it?"},
-    {"es": "Es la una.", "en": "It's one o'clock."},
-    {"es": "Son las dos / tres / cuatro...", "en": "It's two / three / four o'clock..."},
-    {"es": "y media", "en": "and a half (half past)"},
-    {"es": "y cuarto", "en": "and a quarter (quarter past)"},
-    {"es": "menos cuarto", "en": "quarter to"},
-    {"es": "¿A qué hora es...?", "en": "At what time is...?"},
-    {"es": "A las ocho", "en": "At eight"},
-    {"es": "de la mañana / de la tarde / de la noche", "en": "in the morning / afternoon / evening"},
-    {"es": "lunes", "en": "Monday"},
-    {"es": "martes", "en": "Tuesday"},
-    {"es": "miércoles", "en": "Wednesday"},
-    {"es": "jueves", "en": "Thursday"},
-    {"es": "viernes", "en": "Friday"},
-    {"es": "sábado", "en": "Saturday"},
-    {"es": "domingo", "en": "Sunday"},
-    {"es": "hoy / mañana", "en": "today / tomorrow"},
-    {"es": "la junta", "en": "the meeting (common in Mexican workplaces)"}
+    {
+      "es": "¿Qué hora es?",
+      "en": "What time is it?"
+    },
+    {
+      "es": "Es la una.",
+      "en": "It's one o'clock."
+    },
+    {
+      "es": "Son las dos / tres / cuatro...",
+      "en": "It's two / three / four o'clock..."
+    },
+    {
+      "es": "y media",
+      "en": "and a half (half past)"
+    },
+    {
+      "es": "y cuarto",
+      "en": "and a quarter (quarter past)"
+    },
+    {
+      "es": "menos cuarto",
+      "en": "quarter to"
+    },
+    {
+      "es": "¿A qué hora es...?",
+      "en": "At what time is...?"
+    },
+    {
+      "es": "A las ocho",
+      "en": "At eight (at one is 'a la una')"
+    },
+    {
+      "es": "de la mañana / de la tarde / de la noche",
+      "en": "in the morning / in the afternoon / in the evening or at night"
+    },
+    {
+      "es": "lunes",
+      "en": "Monday"
+    },
+    {
+      "es": "martes",
+      "en": "Tuesday"
+    },
+    {
+      "es": "miércoles",
+      "en": "Wednesday"
+    },
+    {
+      "es": "jueves",
+      "en": "Thursday"
+    },
+    {
+      "es": "viernes",
+      "en": "Friday"
+    },
+    {
+      "es": "sábado",
+      "en": "Saturday"
+    },
+    {
+      "es": "domingo",
+      "en": "Sunday"
+    },
+    {
+      "es": "hoy / mañana",
+      "en": "today / tomorrow"
+    },
+    {
+      "es": "la junta",
+      "en": "the meeting (common in Mexican workplaces)"
+    },
+    {
+      "es": "¿Qué día es hoy?",
+      "en": "What day is it today?"
+    },
+    {
+      "es": "¿Qué día es mañana?",
+      "en": "What day is tomorrow?"
+    }
   ],
   "think": [
-    {"prompt": "'Es la una' uses 'es' and 'la' because one o'clock is singular. For every other hour it is plural: 'Son las dos'. How do you say 'It's five o'clock'?", "answer": "Son las cinco."},
-    {"prompt": "'Y media' is 'and a half'. Say '7:30'.", "answer": "Son las siete y media."},
-    {"prompt": "'Mañana' means tomorrow and also morning. 'De la mañana' means in the morning. How do you say 'at ten in the morning'?", "answer": "A las diez de la mañana."}
+    {
+      "prompt": "'Es la una' uses 'es' and 'la' because one o'clock is singular. For every other hour it is plural: 'Son las dos'. How do you say 'It's five o'clock'?",
+      "answer": "Son las cinco."
+    },
+    {
+      "prompt": "'Y media' is 'and a half'. Say '7:30'.",
+      "answer": "Son las siete y media."
+    },
+    {
+      "prompt": "'Mañana' means tomorrow and also morning. 'De la mañana' means in the morning. How do you say 'at ten in the morning'?",
+      "answer": "A las diez de la mañana."
+    }
   ],
   "dialogue": [
-    {"speaker": "Tom", "es": "Luis, ¿a qué hora es la junta?", "en": "Luis, what time is the meeting?"},
-    {"speaker": "Luis", "es": "Mañana a las diez de la mañana.", "en": "Tomorrow at ten in the morning."},
-    {"speaker": "Tom", "es": "¿Qué día es mañana?", "en": "What day is tomorrow?"},
-    {"speaker": "Luis", "es": "Hoy es miércoles, entonces mañana es jueves.", "en": "Today is Wednesday, so tomorrow is Thursday."},
-    {"speaker": "Tom", "es": "Perfecto. ¿Qué hora es ahora?", "en": "Perfect. What time is it now?"},
-    {"speaker": "Luis", "es": "Son las ocho y cuarto.", "en": "It's quarter past eight."}
+    {
+      "speaker": "Tom",
+      "es": "Luis, ¿a qué hora es la junta?",
+      "en": "Luis, what time is the meeting?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Luis",
+      "es": "Mañana a las diez de la mañana.",
+      "en": "Tomorrow at ten in the morning.",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "¿Qué día es mañana?",
+      "en": "What day is tomorrow?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Luis",
+      "es": "Hoy es miércoles, entonces mañana es jueves.",
+      "en": "Today is Wednesday, so tomorrow is Thursday.",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Perfecto. ¿Qué hora es ahora?",
+      "en": "Perfect. What time is it now?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Luis",
+      "es": "Son las ocho y cuarto.",
+      "en": "It's quarter past eight.",
+      "voice": "male_mx"
+    }
   ],
   "pronunciation": "Days are not capitalized in Spanish. 'Miércoles' has the stress on MIÉR. 'Sábado' is SÁ-ba-do. 'Entonces' means 'so, then' and is very common in speech.",
-  "explanation": "Mexico mostly uses the 12-hour clock in speech, with 'de la mañana / tarde / noche' to say which half of the day. The week starts on Monday on most calendars. 'Mañana' is both tomorrow and morning; context tells you which.",
+  "explanation": "In everyday Mexican Spanish people commonly use the 12-hour clock and add 'de la mañana', 'de la tarde' or 'de la noche' to make the time clear. 'Mañana' is both tomorrow and morning; context tells you which.",
   "recall": [
-    {"en": "What time is it?", "es": "¿Qué hora es?"},
-    {"en": "It's one o'clock.", "es": "Es la una."},
-    {"en": "It's half past seven.", "es": "Son las siete y media."},
-    {"en": "What time is the meeting?", "es": "¿A qué hora es la junta?"},
-    {"en": "Tomorrow is Thursday.", "es": "Mañana es jueves."},
-    {"en": "At ten in the morning.", "es": "A las diez de la mañana."}
+    {
+      "en": "What time is it?",
+      "es": "¿Qué hora es?",
+      "id": "sa:L08:r01"
+    },
+    {
+      "en": "It's one o'clock.",
+      "es": "Es la una.",
+      "id": "sa:L08:r02"
+    },
+    {
+      "en": "It's half past seven.",
+      "es": "Son las siete y media.",
+      "id": "sa:L08:r03"
+    },
+    {
+      "en": "What time is the meeting?",
+      "es": "¿A qué hora es la junta?",
+      "id": "sa:L08:r04"
+    },
+    {
+      "en": "Tomorrow is Thursday.",
+      "es": "Mañana es jueves.",
+      "id": "sa:L08:r05"
+    },
+    {
+      "en": "At ten in the morning.",
+      "es": "A las diez de la mañana.",
+      "id": "sa:L08:r06"
+    }
   ],
   "listening": [
-    {"script": "Son las tres y cuarto.", "question": "What time is it?", "answer": "3:15."},
-    {"script": "La junta es el viernes a las nueve.", "question": "What day and time?", "answer": "Friday at nine."},
-    {"script": "Hoy es lunes. Mañana es martes.", "question": "What day is tomorrow?", "answer": "Tuesday."}
+    {
+      "script": "Son las tres y cuarto.",
+      "question": "What time is it?",
+      "answer": "3:15."
+    },
+    {
+      "script": "La junta es el viernes a las nueve.",
+      "question": "What day and time?",
+      "answer": "Friday at nine."
+    },
+    {
+      "script": "Hoy es lunes. Mañana es martes.",
+      "question": "What day is tomorrow?",
+      "answer": "Tuesday."
+    }
   ],
-  "speaking": "Say what time it is right now, then your usual wake-up time, then the time of something you do every Friday. Record and replay.",
-  "verification": {"status": "unverified", "notes": "AI-drafted. Needs a second-AI check and a native-speaker spot check."},
-  "coworker_check": ["la junta vs. la reunión at work", "Son las ocho y cuarto", "entonces as a filler"]
+  "speaking": "Say what time it is right now. Then answer '¿A qué hora es la junta?' with two different times, for example 'a las diez de la mañana'. Record and replay.",
+  "verification": {
+    "status": "unverified",
+    "notes": "AI-drafted. Second-AI check done 2026-11-28 (ChatGPT); accepted fixes applied in v0.2.0. Native-speaker spot check still pending."
+  },
+  "coworker_check": [
+    "la junta vs. la reunión at work",
+    "Son las ocho y cuarto",
+    "entonces as a filler"
+  ]
 }

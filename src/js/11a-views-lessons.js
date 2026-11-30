@@ -1,6 +1,6 @@
 /* ================= VIEW: LECCIONES (curriculum lessons, read-only) =================
    LESSONS is inlined by tools/build.js from curriculum/L<nn>.json (validated there). This file holds NO lesson text.
-   Every dialogue line arrives with a resolved "voice" ("male_mx" | "female_mx"): its own, or the build's speaker table.
+   Every dialogue line carries its own "voice" ("male_mx" | "female_mx") from the data.
    Audio goes through speak() with speakerVoice, so a recording plays only when it was recorded in that voice, else device TTS.
    The only thing saved here is S.lessonsDone (ids of lessons marked done); LESSONS itself is defined in 06a-data-lessons.js. */
 const LESSON_BANNER="AI-drafted, not yet checked by a native speaker.";

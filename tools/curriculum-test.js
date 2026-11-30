@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 /* Lesson-loader build test: loadLessons() (tools/build.js) must reject a lesson with any missing/empty required field,
-   resolve dialogue voices (own "voice" beats the speaker table; unknown speaker fails), and the inlined JSON must be script-safe.
+   require every dialogue line's "voice" and every recall item's "id" (no speaker table, no position ids), and the inlined JSON must be script-safe.
    Also checks that no lesson text is hard-coded in src/. Run: node tools/curriculum-test.js */
 const fs=require("fs"),os=require("os"),path=require("path"),assert=require("assert");
-const {loadLessons,render,LESSON_SPEAKER_VOICE}=require("./build.js");
+const build=require("./build.js");
+const {loadLessons,render}=build;
 const ROOT=path.join(__dirname,"..");
 const real=loadLessons();
 assert.strictEqual(real.length,10,"curriculum/ must hold L01..L10");
-assert.deepStrictEqual(LESSON_SPEAKER_VOICE,{Tom:"male_mx",Luis:"male_mx",Carlos:"male_mx",Mesero:"male_mx",Ana:"female_mx","Señora":"female_mx"});
-assert.ok(real.every(L=>L.dialogue.every(x=>x.voice==="male_mx"||x.voice==="female_mx")),"every real dialogue line must resolve to a voice");
 const base=JSON.parse(fs.readFileSync(path.join(ROOT,"curriculum","L01.json"),"utf8"));
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"orale-cur-"));
 function tryLoad(mut,name,opts){fs.rmSync(tmp,{recursive:true,force:true});fs.mkdirSync(tmp);
  const L=JSON.parse(JSON.stringify(base));mut(L);fs.writeFileSync(path.join(tmp,name||"L01.json"),JSON.stringify(L));return loadLessons(Object.assign({curriculumDir:tmp},opts))}
+/* voice and recall id come from the data, unchanged */
+real.forEach(L=>{const raw=JSON.parse(fs.readFileSync(path.join(ROOT,"curriculum",L.id+".json"),"utf8"));
+ assert.deepStrictEqual(L.dialogue.map(x=>x.voice),raw.dialogue.map(x=>x.voice),L.id+": dialogue voices must be the data's");
+ assert.deepStrictEqual(L.recall.map(x=>x.id),raw.recall.map(x=>x.id),L.id+": recall ids must be the data's");
+ });
 /* a valid copy loads */
 assert.strictEqual(tryLoad(()=>{})[0].id,"L01");
 /* every required field: deleted, or empty -> build fails and names the field */
@@ -23,20 +27,19 @@ assert.throws(()=>tryLoad(L=>{delete L.recall[2].es}),/recall\[2\]/,"a malformed
 assert.throws(()=>tryLoad(L=>{L.listening[0].answer=""}),/listening\[0\]/,"a malformed listening item must fail");
 assert.throws(()=>tryLoad(L=>{L.id="L09"}),/must match the file name/);
 assert.throws(()=>loadLessons({curriculumDir:path.join(tmp,"nope")}),/no curriculum/);
-/* voices: table by speaker; a line's own voice wins; unknown speaker / bad voice fail */
-const v=tryLoad(L=>{L.dialogue[0].speaker="Ana";L.dialogue[1].speaker="Tom";L.dialogue[2].speaker="Tom";L.dialogue[2].voice="female_mx"})[0].dialogue;
-assert.deepStrictEqual([v[0].voice,v[1].voice,v[2].voice],["female_mx","male_mx","female_mx"]);
-assert.throws(()=>tryLoad(L=>{L.dialogue[0].speaker="Nadie"}),/no "voice" and is not in the speaker table/);
-assert.strictEqual(tryLoad(L=>{L.dialogue[0].speaker="Nadie";L.dialogue[0].voice="male_mx"})[0].dialogue[0].voice,"male_mx","an explicit voice needs no table entry");
+/* voices come only from the line: no speaker table, so a line without one fails whoever the speaker is */
+assert.ok(!("LESSON_SPEAKER_VOICE" in build),"the speaker-name table must be gone");
+assert.throws(()=>tryLoad(L=>{delete L.dialogue[0].voice}),/dialogue\[0\] voice .*must be one of/);
+assert.throws(()=>tryLoad(L=>{L.dialogue[1].voice=""}),/dialogue\[1\] voice/);
 assert.throws(()=>tryLoad(L=>{L.dialogue[0].voice="robot"}),/must be one of/);
-/* recall ids: explicit "id" (sa:Lnn:rnn) is honored; otherwise the position id (pos:true); bad / foreign / duplicate ids fail */
-assert.ok(real.every(L=>L.recall.every((r,i)=>r.id==="sa:"+L.id+":r"+String(i+1).padStart(2,"0")&&r.pos===true)),"v0.1 data has no ids: every recall item gets its position id");
-const rid=tryLoad(L=>{L.recall[0].id="sa:L01:r07";L.recall[1].id="sa:L01:r09"})[0].recall;
-assert.deepStrictEqual(rid.slice(0,3).map(r=>r.id),["sa:L01:r07","sa:L01:r09","sa:L01:r03"]);assert.deepStrictEqual(rid.slice(0,3).map(r=>!!r.pos),[false,false,true]);
+assert.strictEqual(tryLoad(L=>{L.dialogue[0].speaker="Nadie";L.dialogue[0].voice="female_mx"})[0].dialogue[0].voice,"female_mx","the speaker name plays no part");
+/* recall ids come only from the item: missing / bad / foreign / duplicate ids fail; reordering keeps each id with its content */
+assert.throws(()=>tryLoad(L=>{delete L.recall[2].id}),/recall\[2\]\.id .*must look like sa:L01:rnn/);
 assert.throws(()=>tryLoad(L=>{L.recall[0].id="sa:L02:r01"}),/must look like sa:L01:rnn/);
 assert.throws(()=>tryLoad(L=>{L.recall[0].id="r01"}),/must look like/);
-assert.throws(()=>tryLoad(L=>{L.recall[3].id="sa:L01:r01"}),/already used/,"an explicit id may not collide with a position id");
-assert.throws(()=>tryLoad(L=>{L.recall[0].id="sa:L01:r05";L.recall[1].id="sa:L01:r05"}),/already used/);
+assert.throws(()=>tryLoad(L=>{L.recall[3].id=L.recall[0].id}),/already used/);
+const moved=tryLoad(L=>{L.recall.reverse()})[0].recall;
+assert.deepStrictEqual(moved.map(r=>[r.id,r.es]),base.recall.map(r=>[r.id,r.es]).reverse());
 /* the lesson text is inlined and safe inside <script> */
 tryLoad(()=>{});const out=render({curriculumDir:tmp});
 fs.rmSync(tmp,{recursive:true,force:true});
@@ -49,4 +52,4 @@ assert.ok(!o2.includes(" "),"raw U+2028 must be escaped in inlined JSON");
 /* nothing hard-coded: no lesson goal/speaking text appears in the lessons module or the engine */
 const srcAll=fs.readdirSync(path.join(ROOT,"src","js")).filter(f=>/^(06a|07|11a)-/.test(f)).map(f=>fs.readFileSync(path.join(ROOT,"src","js",f),"utf8")).join("\n");
 real.forEach(L=>[L.goal,L.speaking].forEach(t=>assert.ok(!srcAll.includes(t),L.id+" text must not be hard-coded in src/js: "+t.slice(0,40))));
-console.log("PASS: curriculum loader (10 lessons, required fields, voice table, script-safe inlining, no hard-coded text)");
+console.log("PASS: curriculum loader (10 lessons, required fields, voices and recall ids from the data, script-safe inlining, no hard-coded text)");

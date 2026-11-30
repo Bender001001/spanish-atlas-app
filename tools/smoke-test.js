@@ -71,11 +71,7 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
   L.recall.forEach(function(x){if(h.indexOf(esc(x.en))<0)throw new Error(L.id+": recall item missing")});
   L.listening.forEach(function(x){if(h.indexOf(esc(x.question))<0)throw new Error(L.id+": listening item missing")});
  });
- /* the build's speaker table: Tom, Luis, Carlos, Mesero = male; Ana, Señora = female (a line's own voice would win) */
- var sp={};LESSONS.forEach(function(L){L.dialogue.forEach(function(x){sp[x.speaker]=(sp[x.speaker]||{});sp[x.speaker][x.voice]=1})});
- ["Tom","Luis","Carlos","Mesero"].forEach(function(n){if(sp[n]&&Object.keys(sp[n]).join()!=="male_mx")throw new Error(n+" must be male_mx")});
- ["Ana","Señora"].forEach(function(n){if(sp[n]&&Object.keys(sp[n]).join()!=="female_mx")throw new Error(n+" must be female_mx")});
- /* a lesson dialogue line plays a recording only when its voice matches, else device TTS */
+/* a lesson dialogue line plays a recording only when its voice matches, else device TTS */
  var mk=Object.keys(AUDIO_MAP).find(function(k){return AUDIO_VOICE[AUDIO_MAP[k]]==="male"}),oA=global.Audio,oSp=speechSynthesis.speak,au=[],tts=0,L0=LESSONS[0],o0=L0.dialogue[0],oSlow=S.slow;
  global.Audio=function(u){au.push(u);this.play=function(){};this.pause=function(){}};speechSynthesis.speak=function(){tts++};S.slow=false;
  L0.dialogue[0]={speaker:"X",es:mk,en:"",voice:"male_mx"};lessonSay("L01","dialogue",0);if(au.join()!==AUDIO_MAP[mk]||tts!==0)throw new Error("lesson line, male voice + male recording must play the recording");
@@ -126,13 +122,9 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  /* un-marking hides the cards but keeps their schedule; re-marking brings it back */
  lessonToggleDone("L01");if(dueCards().some(function(c){return c.atlas})||newCards().some(function(c){return c.atlas})||!S.cards[id])throw new Error("un-marking must hide Atlas cards and keep their state");
  lessonToggleDone("L01");if(!dueCards().some(function(c){return c.id===id}))throw new Error("re-marking must restore the Atlas schedule");
- /* never reuse an id for different content: a position id whose Spanish changed retires its old state */
- var c0=ATLAS_ALL.find(function(c){return c.id===id}),oes=c0.es;
- c0.es="Otra cosa";atlasReconcile(S);
- if(S.cards[id]||S.atlasRetired.length!==1||S.atlasRetired[0].id!==id||S.atlasRetired[0].card.reps!==1)throw new Error("changed content under a position id must retire the old schedule, not reuse it");
- c0.es=oes;
- var keep=ATLAS_ALL[1];keep.pos=false;S.cards[keep.id]={e:2.5,iv:3,reps:1,lapses:0,due:0};S.atlasText[keep.id]="viejo";atlasReconcile(S);
- if(!S.cards[keep.id])throw new Error("an explicit (author-assigned) id is trusted and keeps its schedule");keep.pos=true;
+ /* ids are the data's permanent ids: every card id is its recall item's id, and a schedule follows the id (an edited text keeps it) */
+ if(ATLAS_ALL.some(function(c){return !LESSONS.some(function(L){return L.recall.some(function(r){return r.id===c.id&&r.es===c.es})})}))throw new Error("Atlas card ids must be the data's recall ids");
+ if(ATLAS_ALL.some(function(c){return "pos" in c})||typeof atlasReconcile!=="undefined")throw new Error("position-id fallback must be gone");
  S.week=sv.w;S.cards=sv.c;S.miss=sv.m;S.lessonsDone=sv.d;S.atlasText=sv.t;S.atlasRetired=sv.r;S.days=sv.days;Q=[];
 })();
 /* --- S6 Story Mode --- */

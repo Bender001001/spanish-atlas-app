@@ -3,64 +3,229 @@
   "level": "A0",
   "title": "Numbers and age",
   "goal": "Understand and say numbers 0 to 20 and tens up to 50, say your age with 'tener', and read out a phone number.",
-  "prerequisites": ["L01", "L02"],
+  "prerequisites": [
+    "L01",
+    "L02"
+  ],
   "new_language": [
-    {"es": "cero", "en": "0"},
-    {"es": "uno", "en": "1"},
-    {"es": "dos", "en": "2"},
-    {"es": "tres", "en": "3"},
-    {"es": "cuatro", "en": "4"},
-    {"es": "cinco", "en": "5"},
-    {"es": "seis", "en": "6"},
-    {"es": "siete", "en": "7"},
-    {"es": "ocho", "en": "8"},
-    {"es": "nueve", "en": "9"},
-    {"es": "diez", "en": "10"},
-    {"es": "once", "en": "11"},
-    {"es": "doce", "en": "12"},
-    {"es": "trece", "en": "13"},
-    {"es": "catorce", "en": "14"},
-    {"es": "quince", "en": "15"},
-    {"es": "dieciséis", "en": "16"},
-    {"es": "diecisiete", "en": "17"},
-    {"es": "dieciocho", "en": "18"},
-    {"es": "diecinueve", "en": "19"},
-    {"es": "veinte", "en": "20"},
-    {"es": "treinta", "en": "30"},
-    {"es": "cuarenta", "en": "40"},
-    {"es": "cincuenta", "en": "50"},
-    {"es": "¿Cuántos años tienes?", "en": "How old are you?"},
-    {"es": "Tengo... años", "en": "I am... years old"},
-    {"es": "Tiene... años", "en": "He/She is... years old"}
+    {
+      "es": "cero",
+      "en": "0"
+    },
+    {
+      "es": "uno",
+      "en": "1"
+    },
+    {
+      "es": "dos",
+      "en": "2"
+    },
+    {
+      "es": "tres",
+      "en": "3"
+    },
+    {
+      "es": "cuatro",
+      "en": "4"
+    },
+    {
+      "es": "cinco",
+      "en": "5"
+    },
+    {
+      "es": "seis",
+      "en": "6"
+    },
+    {
+      "es": "siete",
+      "en": "7"
+    },
+    {
+      "es": "ocho",
+      "en": "8"
+    },
+    {
+      "es": "nueve",
+      "en": "9"
+    },
+    {
+      "es": "diez",
+      "en": "10"
+    },
+    {
+      "es": "once",
+      "en": "11"
+    },
+    {
+      "es": "doce",
+      "en": "12"
+    },
+    {
+      "es": "trece",
+      "en": "13"
+    },
+    {
+      "es": "catorce",
+      "en": "14"
+    },
+    {
+      "es": "quince",
+      "en": "15"
+    },
+    {
+      "es": "dieciséis",
+      "en": "16"
+    },
+    {
+      "es": "diecisiete",
+      "en": "17"
+    },
+    {
+      "es": "dieciocho",
+      "en": "18"
+    },
+    {
+      "es": "diecinueve",
+      "en": "19"
+    },
+    {
+      "es": "veinte",
+      "en": "20"
+    },
+    {
+      "es": "treinta",
+      "en": "30"
+    },
+    {
+      "es": "cuarenta",
+      "en": "40"
+    },
+    {
+      "es": "cincuenta",
+      "en": "50"
+    },
+    {
+      "es": "¿Cuántos años tienes?",
+      "en": "How old are you?"
+    },
+    {
+      "es": "Tengo... años",
+      "en": "I am... years old"
+    },
+    {
+      "es": "Tiene... años",
+      "en": "He/She is... years old"
+    },
+    {
+      "es": "¿Cuál es tu número de teléfono?",
+      "en": "What is your phone number?"
+    }
   ],
   "think": [
-    {"prompt": "Spanish says 'I have 34 years' for age. 'Tengo' is 'I have'. How do you say 'I am 40 years old'?", "answer": "Tengo cuarenta años."},
-    {"prompt": "For 31 to 99 the pattern is tens + y + unit: 'treinta y cuatro' is 'thirty and four'. Predict 42.", "answer": "Cuarenta y dos."},
-    {"prompt": "'Tienes' is you have, 'tiene' is he or she has. Build the question 'How old are you?' using 'cuántos años' (how many years).", "answer": "¿Cuántos años tienes?"}
+    {
+      "prompt": "Spanish says 'I have 34 years' for age. 'Tengo' is 'I have'. How do you say 'I am 40 years old'?",
+      "answer": "Tengo cuarenta años."
+    },
+    {
+      "prompt": "For 31 to 99 the pattern is tens + y + unit: 'treinta y cuatro' is 'thirty and four'. Predict 42.",
+      "answer": "Cuarenta y dos."
+    },
+    {
+      "prompt": "'Tienes' is you have, 'tiene' is he or she has. Build the question 'How old are you?' using 'cuántos años' (how many years).",
+      "answer": "¿Cuántos años tienes?"
+    }
   ],
   "dialogue": [
-    {"speaker": "Tom", "es": "Luis, ¿cuántos años tienes?", "en": "Luis, how old are you?"},
-    {"speaker": "Luis", "es": "Tengo treinta y cuatro años. ¿Y tú?", "en": "I am thirty-four. And you?"},
-    {"speaker": "Tom", "es": "Tengo cuarenta y dos.", "en": "I am forty-two."},
-    {"speaker": "Luis", "es": "¿Cuál es tu número?", "en": "What is your number?"},
-    {"speaker": "Tom", "es": "Cinco, cinco, tres, cero, ocho, nueve.", "en": "5, 5, 3, 0, 8, 9."}
+    {
+      "speaker": "Tom",
+      "es": "Luis, ¿cuántos años tienes?",
+      "en": "Luis, how old are you?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Luis",
+      "es": "Tengo treinta y cuatro años. ¿Y tú?",
+      "en": "I am thirty-four. And you?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Tengo cuarenta y dos.",
+      "en": "I am forty-two.",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Luis",
+      "es": "¿Cuál es tu número de teléfono?",
+      "en": "What is your phone number?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Cinco, cinco, tres, cero, ocho, nueve, uno, dos, tres, cuatro.",
+      "en": "5, 5, 3, 0, 8, 9, 1, 2, 3, 4.",
+      "voice": "male_mx"
+    }
   ],
-  "pronunciation": "'Cuarenta' is kwa-REN-ta and 'cincuenta' is seen-KWEN-ta, so listen for the different stress. 'Seis' rhymes roughly with 'case'. Phone numbers are normally said one digit at a time or in pairs.",
-  "explanation": "Numbers 16 to 19 are one word each (dieciséis, diecisiete, dieciocho, diecinueve). Numbers 21 to 29 are also single words (veintidós is 22); we will add them later. From 30 up use tens + y + unit. 'Tener' (to have): tengo, tienes, tiene. Spanish uses 'have' for age, never 'am'.",
+  "pronunciation": "'Cuarenta' is kwah-REN-tah and 'cincuenta' is seen-KWEN-tah. Both stress the second-to-last syllable, so listen for the different sounds at the start. 'Seis' sounds roughly like SAYSS, in one syllable. Phone numbers are normally said one digit at a time or in pairs.",
+  "explanation": "Numbers 16 to 19 are one word each (dieciséis, diecisiete, dieciocho, diecinueve). Numbers 21 to 29 are also single words (veintidós is 22); we will add them later. From 31 to 99, join tens and units with y: treinta y uno, cuarenta y dos. 'Tener' (to have): tengo, tienes, tiene. Spanish uses 'have' for age, never 'am'.",
   "recall": [
-    {"en": "I am thirty-four years old.", "es": "Tengo treinta y cuatro años."},
-    {"en": "How old are you?", "es": "¿Cuántos años tienes?"},
-    {"en": "fifteen", "es": "quince"},
-    {"en": "She is forty-two years old.", "es": "Tiene cuarenta y dos años."},
-    {"en": "twelve", "es": "doce"},
-    {"en": "eighteen", "es": "dieciocho"}
+    {
+      "en": "I am thirty-four years old.",
+      "es": "Tengo treinta y cuatro años.",
+      "id": "sa:L04:r01"
+    },
+    {
+      "en": "How old are you?",
+      "es": "¿Cuántos años tienes?",
+      "id": "sa:L04:r02"
+    },
+    {
+      "en": "fifteen",
+      "es": "quince",
+      "id": "sa:L04:r03"
+    },
+    {
+      "en": "She is forty-two years old.",
+      "es": "Tiene cuarenta y dos años.",
+      "id": "sa:L04:r04"
+    },
+    {
+      "en": "twelve",
+      "es": "doce",
+      "id": "sa:L04:r05"
+    },
+    {
+      "en": "eighteen",
+      "es": "dieciocho",
+      "id": "sa:L04:r06"
+    }
   ],
   "listening": [
-    {"script": "Siete, doce, quince.", "question": "Write the three numbers as digits.", "answer": "7, 12, 15."},
-    {"script": "Tengo treinta y cinco años.", "question": "How old is the speaker?", "answer": "35."},
-    {"script": "Cinco, cinco, tres, cero, ocho, nueve.", "question": "Write the phone number.", "answer": "553089."}
+    {
+      "script": "Siete, doce, quince.",
+      "question": "Write the three numbers as digits.",
+      "answer": "7, 12, 15."
+    },
+    {
+      "script": "Tengo treinta y cinco años.",
+      "question": "How old is the speaker?",
+      "answer": "35."
+    },
+    {
+      "script": "Cinco, cinco, tres, cero, ocho, nueve, uno, dos, tres, cuatro.",
+      "question": "Write the phone number.",
+      "answer": "5530891234."
+    }
   ],
   "speaking": "Count from 0 to 20 out loud without looking. Then say your own age and a made-up phone number, digit by digit. Record and check that 'cuarenta' and 'cincuenta' sound different.",
-  "verification": {"status": "unverified", "notes": "AI-drafted. Needs a second-AI check and a native-speaker spot check."},
-  "coworker_check": ["How people actually say phone numbers (digits vs pairs)", "Tengo cuarenta y dos años", "¿Cuál es tu número?"]
+  "verification": {
+    "status": "unverified",
+    "notes": "AI-drafted. Second-AI check done 2026-11-28 (ChatGPT); accepted fixes applied in v0.2.0. Native-speaker spot check still pending."
+  },
+  "coworker_check": [
+    "How people actually say phone numbers (digits vs pairs)",
+    "Tengo cuarenta y dos años",
+    "¿Cuál es tu número de teléfono?"
+  ]
 }

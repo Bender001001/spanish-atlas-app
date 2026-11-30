@@ -16,7 +16,7 @@ function fresh(){return{xp:0,pesos:0,week:1,streak:0,bestStreak:0,lastActive:nul
 function remapKeys(m){const n={};Object.keys(m||{}).forEach(k=>{const t=sid(k);if(t===k||!Object.prototype.hasOwnProperty.call(m,t))n[t]=m[k]});return n}
 function migrate(raw){if(!raw||typeof raw!=="object"||Array.isArray(raw))return fresh();const from=raw.schema|0;const o=Object.assign(fresh(),raw);
  if(from<1){o.cards=remapKeys(o.cards);o.miss=remapKeys(o.miss);o.log=(Array.isArray(o.log)?o.log:[]).map(r=>Array.isArray(r)?[r[0],sid(r[1]),r[2]]:r)}
- /* schema 2: lessonsDone (lessons marked done). schema 3: atlasText {atlas card id -> normalized Spanish when first graded}, atlasRetired [] (see atlasReconcile). Defaults come from fresh(); fix wrong shapes. */
+ /* schema 2: lessonsDone (lessons marked done). schema 3: atlasText {atlas card id -> normalized Spanish when last graded}, atlasRetired [] (nothing writes it now; kept so saves keep their shape). Defaults come from fresh(); fix wrong shapes. */
  if(!Array.isArray(o.lessonsDone))o.lessonsDone=[];
  if(!o.atlasText||typeof o.atlasText!=="object"||Array.isArray(o.atlasText))o.atlasText={};
  if(!Array.isArray(o.atlasRetired))o.atlasRetired=[];
@@ -49,20 +49,15 @@ const DECK=deck();
 const BYID={};DECK.forEach(c=>BYID[c.id]=c);
 /* ---- Atlas cards: each lesson's recall items, in the review scheduler ONLY after that lesson is marked done (S.lessonsDone).
    DECK stays the legacy deck (games, heatmap, category bars, analytics never see Atlas cards); only dueCards()/newCards() add them,
-   so the review screens and the daily new-card limit do. Ids come from tools/build.js (item "id", else position id sa:Lnn:rnn, pos:true).
+   so the review screens and the daily new-card limit do. Ids are each item's permanent "id" from the data (sa:Lnn:rnn), so a schedule follows its id.
    A recall item whose Spanish already exists as a legacy card is skipped, not duplicated. wk:99 keeps them out of week-based views. */
 function atlasNorm(s){return String(s).toLowerCase().replace(/[¿¡?!.,;:"()]/g,"").replace(/ {2,}/g," ").trim()}
 const ATLAS_SKIPPED=[];
 const ATLAS_ALL=(function(){const seen=new Map(),out=[];DECK.forEach(c=>seen.set(atlasNorm(c.es),c.id)); /* legacy cards only: a repeat between two lessons is kept (the earlier lesson may not be done yet) */
  LESSONS.forEach(L=>L.recall.forEach(r=>{const k=atlasNorm(r.es);if(seen.has(k)){ATLAS_SKIPPED.push([r.id,r.es,seen.get(k)]);return}
-  out.push({id:r.id,wk:99,es:r.es,en:r.en,cat:"Atlas",lesson:L.id,atlas:true,pos:!!r.pos})}));return out})();
+  out.push({id:r.id,wk:99,es:r.es,en:r.en,cat:"Atlas",lesson:L.id,atlas:true})}));return out})();
 ATLAS_ALL.forEach(c=>BYID[c.id]=c);
 function atlasActive(){const d=S.lessonsDone||[];return ATLAS_ALL.filter(c=>d.includes(c.lesson))}
-/* Never reuse an id for different content: a position-derived id (pos) whose Spanish changed since it was first graded (a new curriculum
-   version reordered/edited items) must not inherit the old schedule. The old state moves to S.atlasRetired (nothing is lost) and the card starts new. */
-function atlasReconcile(st){ATLAS_ALL.forEach(c=>{const was=st.atlasText[c.id];
- if(c.pos&&was!==undefined&&was!==atlasNorm(c.es)){if(st.cards[c.id])st.atlasRetired.push({id:c.id,es:was,card:st.cards[c.id],miss:st.miss[c.id]||0});delete st.cards[c.id];delete st.miss[c.id];delete st.atlasText[c.id]}})}
-atlasReconcile(S);
 function unlocked(){return DECK.filter(c=>c.wk<=S.week)}
 function cState(id){return S.cards[id]}
 function dueCards(){const now=Date.now();return unlocked().concat(atlasActive()).filter(c=>{const st=S.cards[c.id];return st&&st.due<=now})}

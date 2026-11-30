@@ -3,51 +3,173 @@
   "level": "A0",
   "title": "Where are you from?",
   "goal": "Ask and answer where someone is from, including which part of Mexico, and use the respectful 'usted' form once.",
-  "prerequisites": ["L01", "L02"],
+  "prerequisites": [
+    "L01",
+    "L02"
+  ],
   "new_language": [
-    {"es": "¿De dónde eres?", "en": "Where are you from? (informal)"},
-    {"es": "Soy de...", "en": "I am from..."},
-    {"es": "Él es de... / Ella es de...", "en": "He is from... / She is from..."},
-    {"es": "Estados Unidos", "en": "United States"},
-    {"es": "México", "en": "Mexico"},
-    {"es": "Guatemala", "en": "Guatemala"},
-    {"es": "¿De qué parte de México?", "en": "What part of Mexico?"},
-    {"es": "Jalisco", "en": "Jalisco (state)"},
-    {"es": "Michoacán", "en": "Michoacán (state)"},
-    {"es": "Oaxaca", "en": "Oaxaca (state)"},
-    {"es": "Veracruz", "en": "Veracruz (state)"},
-    {"es": "Puebla", "en": "Puebla (state)"},
-    {"es": "Guanajuato", "en": "Guanajuato (state)"},
-    {"es": "¿De dónde es usted?", "en": "Where are you from? (formal)"}
+    {
+      "es": "¿De dónde eres?",
+      "en": "Where are you from? (informal)"
+    },
+    {
+      "es": "Soy de...",
+      "en": "I am from..."
+    },
+    {
+      "es": "Él es de... / Ella es de...",
+      "en": "He is from... / She is from..."
+    },
+    {
+      "es": "Estados Unidos",
+      "en": "United States"
+    },
+    {
+      "es": "México",
+      "en": "Mexico"
+    },
+    {
+      "es": "Guatemala",
+      "en": "Guatemala"
+    },
+    {
+      "es": "¿De qué parte de México?",
+      "en": "What part of Mexico?"
+    },
+    {
+      "es": "Jalisco",
+      "en": "Jalisco (state)"
+    },
+    {
+      "es": "Michoacán",
+      "en": "Michoacán (state)"
+    },
+    {
+      "es": "Oaxaca",
+      "en": "Oaxaca (state)"
+    },
+    {
+      "es": "Veracruz",
+      "en": "Veracruz (state)"
+    },
+    {
+      "es": "Puebla",
+      "en": "Puebla (state)"
+    },
+    {
+      "es": "Guanajuato",
+      "en": "Guanajuato (state)"
+    },
+    {
+      "es": "¿De dónde es usted?",
+      "en": "Where are you from? (formal)"
+    }
   ],
   "think": [
-    {"prompt": "'Soy de México' is word for word 'I am of Mexico'. How would you say 'I am from the United States'?", "answer": "Soy de Estados Unidos."},
-    {"prompt": "You know soy and eres. For he or she, the verb is 'es'. How do you say 'She is from Oaxaca'?", "answer": "Ella es de Oaxaca."},
-    {"prompt": "'Eres' is for friends and peers. For someone older or someone you want to show respect to, Spanish uses 'usted' with 'es'. Why does '¿De dónde es usted?' use 'es' and not 'eres'?", "answer": "'Usted' is grammatically a he/she form, so it takes 'es'."}
+    {
+      "prompt": "'Soy de México' is word for word 'I am of Mexico'. How would you say 'I am from the United States'?",
+      "answer": "Soy de Estados Unidos."
+    },
+    {
+      "prompt": "You know soy and eres. For he or she, the verb is 'es'. How do you say 'She is from Oaxaca'?",
+      "answer": "Ella es de Oaxaca."
+    },
+    {
+      "prompt": "'Eres' is for friends and peers. For someone older or someone you want to show respect to, Spanish uses 'usted' with 'es'. Why does '¿De dónde es usted?' use 'es' and not 'eres'?",
+      "answer": "'Usted' is grammatically a he/she form, so it takes 'es'."
+    }
   ],
   "dialogue": [
-    {"speaker": "Tom", "es": "¿De dónde eres, Luis?", "en": "Where are you from, Luis?"},
-    {"speaker": "Luis", "es": "Soy de México.", "en": "I am from Mexico."},
-    {"speaker": "Tom", "es": "¿De qué parte de México?", "en": "What part of Mexico?"},
-    {"speaker": "Luis", "es": "De Jalisco. ¿Y tú?", "en": "From Jalisco. And you?"},
-    {"speaker": "Tom", "es": "Soy de Estados Unidos.", "en": "I am from the United States."}
+    {
+      "speaker": "Tom",
+      "es": "¿De dónde eres, Lucía?",
+      "en": "Where are you from, Lucía?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Lucía",
+      "es": "Soy de México.",
+      "en": "I am from Mexico.",
+      "voice": "female_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "¿De qué parte de México?",
+      "en": "What part of Mexico?",
+      "voice": "male_mx"
+    },
+    {
+      "speaker": "Lucía",
+      "es": "De Jalisco. ¿Y tú?",
+      "en": "From Jalisco. And you?",
+      "voice": "female_mx"
+    },
+    {
+      "speaker": "Tom",
+      "es": "Soy de Estados Unidos.",
+      "en": "I am from the United States.",
+      "voice": "male_mx"
+    }
   ],
-  "pronunciation": "'J' in Jalisco and the x in México (in the country name) sound like a strong English h: ha-LEES-ko, ME-hee-ko. The ch in Michoacán is like English 'ch'. 'Oaxaca' is wa-HA-ka. 'Veracruz' is be-ra-KROOS; Spanish b and v sound the same.",
-  "explanation": "Use 'de' (from) after soy, eres, es. Country and state names stay the same in Spanish except the accent marks. 'Usted' is the polite 'you'. Use it with elders, strangers you want to respect, and in many work situations until invited to use tú.",
+  "pronunciation": "'J' in Jalisco and the x in México (in the country name) sound like a strong English h: hah-LEES-koh, MEH-hee-koh. The ch in Michoacán is like English 'ch'. 'Oaxaca' is wah-HAH-kah. 'Veracruz' is beh-rah-KROOS. Spanish b and v follow the same pronunciation rules.",
+  "explanation": "Use 'de' (from) after soy, eres, es. Some place names are the same in English and Spanish, but others change: the United States is Estados Unidos. 'Usted' is the respectful 'you'. It is a safe choice with older strangers or in formal situations. Coworkers and people of similar age often use tú, so follow the other person's lead.",
   "recall": [
-    {"en": "Where are you from?", "es": "¿De dónde eres?"},
-    {"en": "I am from the United States.", "es": "Soy de Estados Unidos."},
-    {"en": "He is from Jalisco.", "es": "Él es de Jalisco."},
-    {"en": "What part of Mexico?", "es": "¿De qué parte de México?"},
-    {"en": "Are you from Mexico?", "es": "¿Eres de México?"},
-    {"en": "Where are you from? (formal)", "es": "¿De dónde es usted?"}
+    {
+      "en": "Where are you from?",
+      "es": "¿De dónde eres?",
+      "id": "sa:L03:r01"
+    },
+    {
+      "en": "I am from the United States.",
+      "es": "Soy de Estados Unidos.",
+      "id": "sa:L03:r02"
+    },
+    {
+      "en": "He is from Jalisco.",
+      "es": "Él es de Jalisco.",
+      "id": "sa:L03:r03"
+    },
+    {
+      "en": "What part of Mexico?",
+      "es": "¿De qué parte de México?",
+      "id": "sa:L03:r04"
+    },
+    {
+      "en": "Are you from Mexico?",
+      "es": "¿Eres de México?",
+      "id": "sa:L03:r05"
+    },
+    {
+      "en": "Where are you from? (formal)",
+      "es": "¿De dónde es usted?",
+      "id": "sa:L03:r06"
+    }
   ],
   "listening": [
-    {"script": "Soy de Veracruz.", "question": "Which state?", "answer": "Veracruz."},
-    {"script": "Ella es de Guatemala.", "question": "Who is from Guatemala, a man or a woman?", "answer": "A woman."},
-    {"script": "¿De dónde es usted?", "question": "Informal or formal question?", "answer": "Formal."}
+    {
+      "script": "Soy de Veracruz.",
+      "question": "Which state?",
+      "answer": "Veracruz."
+    },
+    {
+      "script": "Ella es de Guatemala.",
+      "question": "Who is from Guatemala, a man or a woman?",
+      "answer": "A woman."
+    },
+    {
+      "script": "¿De dónde es usted?",
+      "question": "Informal or formal question?",
+      "answer": "Formal."
+    }
   ],
   "speaking": "Answer out loud: ¿De dónde eres? ¿De qué parte? Then ask a pretend Mexican coworker the same questions. Try the formal question once with 'usted'.",
-  "verification": {"status": "unverified", "notes": "AI-drafted. Needs a second-AI check and a native-speaker spot check."},
-  "coworker_check": ["¿De qué parte de México?", "¿De dónde es usted?", "Pronunciation of México, Oaxaca, Jalisco"]
+  "verification": {
+    "status": "unverified",
+    "notes": "AI-drafted. Second-AI check done 2026-11-28 (ChatGPT); accepted fixes applied in v0.2.0. Native-speaker spot check still pending."
+  },
+  "coworker_check": [
+    "¿De qué parte de México?",
+    "¿De dónde es usted?",
+    "Pronunciation of México, Oaxaca, Jalisco"
+  ]
 }
