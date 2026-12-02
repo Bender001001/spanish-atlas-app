@@ -2,7 +2,7 @@
 
 All notable changes to ¡ÓRALE! are documented here. Format: [version] - date - model(s). Every merged session MUST append an entry: version bump (minor for features, patch for fixes), bullet list of changes, deck size, and test status.
 
-## [2.2.0] - 2026-12-01 - Claude Sonnet 5.5 (design refresh, Phase 1 of 2: Today + Lesson screens)
+## [2.2.0] - 2026-12-02 - Claude Sonnet 5.5 (design refresh: Phase 1 Today + Lessons, Phase 2 everything else)
 ### Added
 - **English interface by default.** One `TXT` object (`src/js/00-strings.js`) holds every interface string in `en` and `es`; Settings has an interface-language toggle. Interface preferences (language, theme, ring and streak, effects, sound, intro seen) are saved under their own key `orale_ui`. The `orale_v1` key, schema 3 and every recall id (`sa:Lnn:rnn`) are unchanged. Spanish lesson content stays Spanish.
 - **Today** (home): greeting, one big **Start Lesson 1** (later **Continue Lesson N**), the 30-minute plan, a 3-line "How a session works" card, a daily progress ring (minutes already tracked) and streak (Settings can hide both), and the older dashboard under "More progress". Nav labels are bilingual: Today / Hoy, Lessons / Lecciones, Review / Repaso.
@@ -15,8 +15,17 @@ All notable changes to ¡ÓRALE! are documented here. Format: [version] - date -
 - `APP_VERSION` 2.1.0 -> 2.2.0 (cache `orale-v2.2.0`, so old caches drop); `package.json` matches.
 ### Tests
 - New `tools/contrast-test.js` (4.5:1 for 30 text/background pairs in both themes, exact brand palette, dark blocks in sync, wrong-red vs terracotta). Smoke test: en/es key parity, English default, storage separation, bilingual nav, Today, next steps, feedback, settings, intro. `sw-version-test`: fonts precached, no CDN, old caches retired. `npm test`: PASS.
-### Known gaps (Phase 2)
-- Arena, Codex, Cantina, drills, stories, analytics charts and the in-app tutorial text still carry their previous (mostly Spanish) strings and old layouts; quiz right/wrong options show an icon but not yet a word. Anselmo's speech bubbles are unchanged.
+### Phase 2 (all remaining screens)
+- **4 tabs**: Today, Lessons, Review, More. Arena, Codex and Cantina moved under **More** (with plain-English subtitles, plus Settings, Help and Replay intro); More stays highlighted inside them.
+- **Greeting**: "Good evening." with no name until the user sets one; the saved default "Escudero" is never shown.
+- **Answer feedback words**: every right/wrong answer, quiz option and boss answer now shows the icon plus **Correct** / **Not quite** with the Spanish word (Correcto / Todavía no) small beneath, with the same animation, haptic tap and optional sound.
+- **Tour**: the in-app tutorial is rewritten for the new tabs and English interface (9 pages, en + es).
+- **Settings**: the sun-like gear is replaced by a sliders icon; new **Replay intro** button; the name field is optional.
+- **Anselmo**: same role, now an English line with a small Spanish line under it (all his messages are [English, Spanish] pairs). He is drawn as the same axolotl as the mascot, wearing round spectacles and carrying a quill, in a bubble that uses the app palette (no more parchment).
+- **Restyled in the same Talavera style, light and dark**: Arena (feature cards + game list), quizzes, Phase Bosses (path) and Skill Tree, shadowing booth, conjugation, dialogues, stories, Codex (phase accordion), Cantina (cards and tabs), and the analytics screen (charts read the theme colours, heatmap prints every percentage). All their interface text is in TXT (en + es); a new test scans every screen for leftover Spanish interface text.
+### Known gaps
+- Spanish content stays Spanish by design: slang, sayings, stories, dialogues, boss names and subtitles, achievement names, rank titles (shown with an English gloss), the CSV export column names. Boss intro/taunt/defeat lines are English-only (no Spanish line).
+- The default level name "Escudero" in the saved data is only a placeholder; typing "Escudero" as a name is treated as no name.
 
 ## [2.1.0] - 2026-11-29 - Claude Sonnet 5.5
 ### Added
