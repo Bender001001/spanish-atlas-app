@@ -2,6 +2,22 @@
 
 All notable changes to ¡ÓRALE! are documented here. Format: [version] - date - model(s). Every merged session MUST append an entry: version bump (minor for features, patch for fixes), bullet list of changes, deck size, and test status.
 
+## [2.2.0] - 2026-12-01 - Claude Sonnet 5.5 (design refresh, Phase 1 of 2: Today + Lesson screens)
+### Added
+- **English interface by default.** One `TXT` object (`src/js/00-strings.js`) holds every interface string in `en` and `es`; Settings has an interface-language toggle. Interface preferences (language, theme, ring and streak, effects, sound, intro seen) are saved under their own key `orale_ui`. The `orale_v1` key, schema 3 and every recall id (`sa:Lnn:rnn`) are unchanged. Spanish lesson content stays Spanish.
+- **Today** (home): greeting, one big **Start Lesson 1** (later **Continue Lesson N**), the 30-minute plan, a 3-line "How a session works" card, a daily progress ring (minutes already tracked) and streak (Settings can hide both), and the older dashboard under "More progress". Nav labels are bilingual: Today / Hoy, Lessons / Lecciones, Review / Repaso.
+- **First run only**: a skippable 3-card intro that ends at Lesson 1. People who already have progress never see it. Every activity ends with one clear next step (lesson complete, review session end).
+- **Talavera look**: cream / cobalt / marigold / terracotta / ink palette, papel picado header strip and tile-pattern borders (SVG), Nunito + Fraunces self-hosted in `app/fonts` and precached by the service worker (no CDN), an original hand-built axolotl mascot (Today, lesson and review completion), no gradients.
+- **Feedback colours and dark theme**: correct (deep green), wrong (berry red, 28+ degrees of hue away from terracotta), streak (marigold), progress (cobalt) and rest (soft sky blue), each with a tint, a text colour and a solid; every state pairs the colour with an icon and a word. Dark theme (ink-blue) follows the phone, with a Settings override. Answers get a short animation, a haptic tap where supported and an optional soft sound; one Settings switch turns animation and sound off, and reduced-motion is respected.
+### Changed
+- Lessons list is now a path (next lesson large); a lesson mixes layouts (phrase rows, chat bubbles, reveal-and-check listening and recall, a speaking band) and ends with a completion screen. The Review tab is the old "Estudiar" hub, translated.
+- Review grading shows an icon + word badge ("Correct" / "Not quite") with haptic and optional sound.
+- `APP_VERSION` 2.1.0 -> 2.2.0 (cache `orale-v2.2.0`, so old caches drop); `package.json` matches.
+### Tests
+- New `tools/contrast-test.js` (4.5:1 for 30 text/background pairs in both themes, exact brand palette, dark blocks in sync, wrong-red vs terracotta). Smoke test: en/es key parity, English default, storage separation, bilingual nav, Today, next steps, feedback, settings, intro. `sw-version-test`: fonts precached, no CDN, old caches retired. `npm test`: PASS.
+### Known gaps (Phase 2)
+- Arena, Codex, Cantina, drills, stories, analytics charts and the in-app tutorial text still carry their previous (mostly Spanish) strings and old layouts; quiz right/wrong options show an icon but not yet a word. Anselmo's speech bubbles are unchanged.
+
 ## [2.1.0] - 2026-11-29 - Claude Sonnet 5.5
 ### Added
 - **Lecciones**: curriculum v0.2.0 (L01-L10) inlined at build time; each dialogue line's voice and each recall item's permanent id come from the data. Recall items join the review scheduler as "Atlas" cards once a lesson is marked done (save schema 3).
