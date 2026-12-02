@@ -157,6 +157,18 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  renderMore();var mv=V_();
  ["go('arena')","go('codex')","go('cantina')","openSettings()","openTutorial()","showIntro()"].forEach(function(x){if(mv.indexOf(x)<0)throw new Error("More is missing "+x)});
  [TXT.en["more.arena.d"],TXT.en["more.codex.d"],TXT.en["more.cantina.d"]].forEach(function(x){if(mv.indexOf(esc(x))<0)throw new Error("More subtitle missing: "+x)});
+ /* Audio check: listed under More, own storage key, flags toggle and copy */
+ if(mv.indexOf("go('audiocheck')")<0)throw new Error("More is missing Audio check");
+ if(!navOn("more","audiocheck"))throw new Error("More must stay highlighted inside Audio check");
+ if(FLAG_KEY==="orale_v1"||FLAG_KEY===UI_KEY)throw new Error("audio flags need their own localStorage key");
+ if(AUDIO_CHECK.length<200||AUDIO_CHECK.filter(function(r){return r[3]===0}).length<10||AUDIO_CHECK[0][3]!==0)throw new Error("AUDIO_CHECK must list the flagged lines first");
+ var rawBefore=localStorage.getItem(KEY);go("audiocheck");var ach=V_();
+ if(ach.indexOf("acFlag('"+AUDIO_CHECK[0][0]+"')")<0||ach.indexOf("acPlay('"+AUDIO_CHECK[0][0]+"',true)")<0||ach.indexOf("acCopy()")<0)throw new Error("Audio check rows need play, slow and Sounds wrong controls and a Copy button");
+ AFLAGS={};acFlag(AUDIO_CHECK[0][0]);acFlag(AUDIO_CHECK[5][0]);
+ if(JSON.parse(localStorage.getItem(FLAG_KEY)).ids.length!==2||!audioFlagged("audio/slow/"+AUDIO_CHECK[0][0]+".mp3"))throw new Error("flags not stored under their own key");
+ if(flagsText().split(String.fromCharCode(10)).length!==3||flagsText().indexOf(AUDIO_CHECK[0][0]+" | "+AUDIO_CHECK[0][1])<0)throw new Error("Copy my flags text wrong: "+flagsText());
+ if(localStorage.getItem(KEY)!==rawBefore)throw new Error("orale_v1 must not change when flags change");
+ acFlag(AUDIO_CHECK[5][0]);if(flagCount()!==1)throw new Error("flag toggle off failed");AFLAGS={};saveFlags();
  /* greeting: no name until the user sets one; the saved default "Escudero" is never used */
  var nm=S.name;S.name="Escudero";renderPanel();var g0=V_();
  if(g0.indexOf("Escudero")>=0||g0.indexOf("Good ")<0||userName()!=="")throw new Error("the default name Escudero must not appear in the greeting");

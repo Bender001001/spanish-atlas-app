@@ -2812,6 +2812,85 @@ canvas.chart {
     border-color: var(--ok);
   }
 }
+.ac-h {
+  font-family: var(--ff-display);
+  font-size: 1.05rem;
+  margin: 18px 0 8px;
+}
+.ac-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ac-row {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.ac-row.bad {
+  border-color: var(--wrong,#B3261E);
+  border-width: 2px;
+}
+.ac-txt {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.ac-id {
+  font-size: .72rem;
+  color: var(--muted);
+  margin: 2px 0 10px;
+}
+.ac-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ac-btns .btn {
+  min-height: 52px;
+  width: 100%;
+}
+.ac-btns .btn[disabled] {
+  opacity: .45;
+}
+.ac-btns .btn svg.ic {
+  width: 20px;
+  height: 20px;
+}
+.ac-flag {
+  grid-column: 1/-1;
+}
+.ac-flag[aria-pressed=true] {
+  background: var(--wrong,#B3261E);
+  border-color: var(--wrong,#B3261E);
+  color: #fff;
+}
+.ac-bar {
+  position: sticky;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+  z-index: 5;
+}
+.ac-n {
+  font-weight: 800;
+}
+.ac-bar .btn {
+  min-height: 52px;
+  flex: 1;
+  max-width: 60%;
+}
 </style>
 </head>
 <body data-zone="panel">
@@ -3451,6 +3530,24 @@ Object.assign(TXT.en, {
   "more.help.d": "A short tour of the app",
   "more.intro": "Replay intro",
   "more.intro.d": "The three welcome cards",
+  "more.audiocheck": "Audio check",
+  "more.audiocheck.d": "Listen to the recordings and mark any that sound wrong",
+  "ac.kicker": "More",
+  "ac.title": "Audio check",
+  "ac.intro": "Play each line. If a recording sounds wrong, switch on Sounds wrong. Then tap Copy my flags and paste the list into the chat.",
+  "ac.g0": "Flagged by the checker: listen first",
+  "ac.g1": "Phone number: listen for ten digits in order",
+  "ac.g2": "All other lines, by lesson",
+  "ac.play": "Play",
+  "ac.slow": "Slow",
+  "ac.wrong": "Sounds wrong",
+  "ac.noplay": "Could not play this recording",
+  "ac.count": "{n} marked wrong",
+  "ac.copy": "Copy my flags",
+  "ac.copied": "Copied. Paste it into the chat.",
+  "ac.none": "Nothing is marked yet",
+  "ac.copy.manual": "Copy this text:",
+  "ac.hdr": "Audio lines that sound wrong ({n}):",
   "more.back": "More",
   "set.replay": "Replay intro",
   "set.name.ph": "Optional",
@@ -3496,6 +3593,24 @@ Object.assign(TXT.es, {
   "more.help.d": "Un recorrido corto por la app",
   "more.intro": "Ver la introducci\xF3n",
   "more.intro.d": "Las tres tarjetas de bienvenida",
+  "more.audiocheck": "Revisar audio",
+  "more.audiocheck.d": "Escucha las grabaciones y marca las que suenen mal",
+  "ac.kicker": "M\xE1s",
+  "ac.title": "Revisar audio",
+  "ac.intro": "Escucha cada l\xEDnea. Si una grabaci\xF3n suena mal, activa Suena mal. Luego toca Copiar mis marcas y pega la lista en el chat.",
+  "ac.g0": "Marcadas por el revisor: esc\xFAchalas primero",
+  "ac.g1": "N\xFAmero de tel\xE9fono: escucha los diez d\xEDgitos en orden",
+  "ac.g2": "Todas las dem\xE1s l\xEDneas, por lecci\xF3n",
+  "ac.play": "Reproducir",
+  "ac.slow": "Lento",
+  "ac.wrong": "Suena mal",
+  "ac.noplay": "No se pudo reproducir esta grabaci\xF3n",
+  "ac.count": "{n} marcadas",
+  "ac.copy": "Copiar mis marcas",
+  "ac.copied": "Copiado. P\xE9galo en el chat.",
+  "ac.none": "Todav\xEDa no hay marcas",
+  "ac.copy.manual": "Copia este texto:",
+  "ac.hdr": "L\xEDneas de audio que suenan mal ({n}):",
   "more.back": "M\xE1s",
   "set.replay": "Ver la introducci\xF3n",
   "set.name.ph": "Opcional",
@@ -6085,7 +6200,7 @@ function openChest() {
 }
 let VIEW = "panel";
 const NAV = [["panel", "today"], ["lessons", "lessons"], ["learn", "review"], ["more", "more"]];
-const MORE_VIEWS = ["more", "arena", "codex", "cantina"];
+const MORE_VIEWS = ["more", "arena", "codex", "cantina", "audiocheck"];
 function navOn(tab, v) {
   return tab === v || tab === "more" && MORE_VIEWS.includes(v);
 }
@@ -6104,7 +6219,7 @@ function go(v) {
   VIEW = v;
   document.body.dataset.zone = v;
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", navOn(b.dataset.v, v)));
-  ({ panel: renderPanel, lessons: renderLessonList, learn: renderLearn, more: renderMore, arena: renderArena, codex: renderCodex, cantina: renderCantina })[v]();
+  ({ panel: renderPanel, lessons: renderLessonList, learn: renderLearn, more: renderMore, arena: renderArena, codex: renderCodex, cantina: renderCantina, audiocheck: renderAudioCheck })[v]();
   const vw = $("#view");
   vw.classList.remove("fade");
   void vw.offsetWidth;
@@ -6295,7 +6410,7 @@ function moreBack() {
 }
 function renderMore() {
   const row = (fn, icn, k, cls) => '<li class="' + (cls || "") + '"><button onclick="' + fn + '"><span class="mr-ic">' + ic(icn) + '</span><span class="mr-t"><b>' + esc(t("more." + k)) + '</b><span class="muted">' + esc(t("more." + k + ".d")) + "</span></span>" + ic("arrow", "go") + "</button></li>";
-  $("#view").innerHTML = '<h2 class="sect"><small>' + esc(t("more.kicker")) + "</small>" + esc(t("more.title")) + '</h2><ul class="morelist">' + row("go('arena')", "arena", "arena", "big") + row("go('codex')", "codex", "codex", "big") + row("go('cantina')", "cantina", "cantina", "big") + '</ul><ul class="morelist small">' + row("openSettings()", "sliders", "settings") + row("openTutorial()", "help", "help") + row("showIntro()", "replay", "intro") + "</ul>";
+  $("#view").innerHTML = '<h2 class="sect"><small>' + esc(t("more.kicker")) + "</small>" + esc(t("more.title")) + '</h2><ul class="morelist">' + row("go('arena')", "arena", "arena", "big") + row("go('codex')", "codex", "codex", "big") + row("go('cantina')", "cantina", "cantina", "big") + '</ul><ul class="morelist small">' + row("go('audiocheck')", "sound", "audiocheck") + row("openSettings()", "sliders", "settings") + row("openTutorial()", "help", "help") + row("showIntro()", "replay", "intro") + "</ul>";
 }
 let ADEMO = null;
 function AS() {
@@ -7597,6 +7712,134 @@ function renderCantina() {
     html += '<div class="card"><h3>' + esc(t("cn.m.ch")) + "</h3>" + MED.channels.map(item).join("") + '</div><div class="card"><h3>' + esc(t("cn.m.songs")) + "</h3>" + MED.songs.map((s) => '<p class="media-i"><a href="' + esc(yt(s[0] + " " + s[1] + " letra")) + '" target="_blank" rel="noopener"><b>' + esc(s[0]) + "</b> \xB7 " + esc(s[1]) + '</a><br><span class="muted">' + esc(s[2]) + "</span></p>").join("") + '<p class="muted">' + esc(t("cn.m.songs.t")) + '</p></div><div class="card"><h3>' + esc(t("cn.m.series")) + "</h3>" + MED.series.map((s) => '<p class="media-i"><b>' + esc(s[0]) + '</b> <span class="tag">' + esc(s[1]) + '</span><br><span class="muted">' + esc(s[2]) + "</span></p>").join("") + '<p class="muted">' + esc(t("cn.m.series.t")) + '</p></div><div class="card"><h3>' + esc(t("cn.m.movies")) + "</h3>" + MED.movies.map((s) => '<p class="media-i"><b>' + esc(s[0]) + '</b> <span class="tag">' + esc(s[1]) + '</span><br><span class="muted">' + esc(s[2]) + "</span></p>").join("") + "</div>";
   }
   $("#view").innerHTML = html;
+}
+const AUDIO_CHECK = [["L03_phrase_03", "\xC9l es de... / Ella es de...", 1, 0], ["L02_phrase_07", "S\xED", 1, 0], ["L07_phrase_07", "tu / tus", 1, 0], ["L04_phrase_17", "diecis\xE9is", 1, 0], ["L01_phrase_01", "Hola", 1, 0], ["L06_phrase_07", "agua", 1, 0], ["L04_phrase_15", "catorce", 1, 0], ["L03_phrase_11", "Veracruz", 1, 0], ["L02_phrase_06", "Eres...", 1, 0], ["L04_phrase_16", "quince", 1, 0], ["L04_phrase_14", "trece", 1, 0], ["L04_phrase_04", "tres", 1, 0], ["L04_phrase_02", "uno", 1, 0], ["L08_phrase_03", "Son las dos / tres / cuatro...", 1, 0], ["L04_phrase_12", "once", 1, 0], ["L04_listen_02", "Tengo treinta y cinco a\xF1os.", 1, 0], ["L04_dialogue_04", "\xBFCu\xE1l es tu n\xFAmero de tel\xE9fono?", 1, 1], ["L04_dialogue_05", "Cinco, cinco, tres, cero, ocho, nueve, uno, dos, tres, cuatro.", 1, 1], ["L01_dialogue_01", "Buenos d\xEDas, Ana. \xBFC\xF3mo est\xE1s?", 1, 2], ["L01_dialogue_02", "Bien, gracias. \xBFY t\xFA?", 1, 2], ["L01_dialogue_03", "M\xE1s o menos. Hasta luego.", 1, 2], ["L01_dialogue_04", "Hasta luego, Carlos.", 1, 2], ["L01_listen_01", "Buenas tardes.", 1, 2], ["L01_listen_02", "\xBFC\xF3mo est\xE1s? ... M\xE1s o menos.", 1, 2], ["L01_listen_03", "Hasta ma\xF1ana, Ana.", 1, 2], ["L01_phrase_02", "Buenos d\xEDas", 1, 2], ["L01_phrase_03", "Buenas tardes", 1, 2], ["L01_phrase_04", "Buenas noches", 1, 2], ["L01_phrase_05", "\xBFC\xF3mo est\xE1s?", 1, 2], ["L01_phrase_07", "M\xE1s o menos", 1, 2], ["L01_phrase_08", "Hasta luego", 1, 2], ["L01_phrase_09", "Hasta ma\xF1ana", 1, 2], ["L01_phrase_10", "Adi\xF3s", 1, 2], ["L02_dialogue_01", "Hola, me llamo Tom. \xBFC\xF3mo te llamas?", 1, 2], ["L02_dialogue_02", "Me llamo Luis. Mucho gusto.", 1, 2], ["L02_dialogue_03", "Igualmente.", 1, 2], ["L02_dialogue_04", "\xBFEres nuevo?", 1, 2], ["L02_listen_01", "Me llamo Sof\xEDa. Mucho gusto.", 1, 2], ["L02_listen_02", "\xBFEres nuevo? ... S\xED, soy nuevo.", 1, 2], ["L02_phrase_01", "Me llamo...", 1, 2], ["L02_phrase_02", "\xBFC\xF3mo te llamas?", 1, 2], ["L02_phrase_03", "Mucho gusto", 1, 2], ["L02_phrase_04", "Igualmente", 1, 2], ["L02_phrase_05", "Soy...", 1, 2], ["L02_phrase_08", "No", 1, 2], ["L02_phrase_09", "nuevo / nueva", 1, 2], ["L03_dialogue_01", "\xBFDe d\xF3nde eres, Luc\xEDa?", 1, 2], ["L03_dialogue_02", "Soy de M\xE9xico.", 1, 2], ["L03_dialogue_03", "\xBFDe qu\xE9 parte de M\xE9xico?", 1, 2], ["L03_dialogue_04", "De Jalisco. \xBFY t\xFA?", 1, 2], ["L03_dialogue_05", "Soy de Estados Unidos.", 1, 2], ["L03_listen_01", "Soy de Veracruz.", 1, 2], ["L03_listen_02", "Ella es de Guatemala.", 1, 2], ["L03_phrase_01", "\xBFDe d\xF3nde eres?", 1, 2], ["L03_phrase_02", "Soy de...", 1, 2], ["L03_phrase_04", "Estados Unidos", 1, 2], ["L03_phrase_05", "M\xE9xico", 1, 2], ["L03_phrase_06", "Guatemala", 1, 2], ["L03_phrase_08", "Jalisco", 1, 2], ["L03_phrase_09", "Michoac\xE1n", 1, 2], ["L03_phrase_10", "Oaxaca", 1, 2], ["L03_phrase_12", "Puebla", 1, 2], ["L03_phrase_13", "Guanajuato", 1, 2], ["L03_phrase_14", "\xBFDe d\xF3nde es usted?", 1, 2], ["L04_dialogue_01", "Luis, \xBFcu\xE1ntos a\xF1os tienes?", 1, 2], ["L04_listen_01", "Siete, doce, quince.", 1, 2], ["L04_phrase_01", "cero", 1, 2], ["L04_phrase_03", "dos", 1, 2], ["L04_phrase_05", "cuatro", 1, 2], ["L04_phrase_06", "cinco", 1, 2], ["L04_phrase_07", "seis", 1, 2], ["L04_phrase_08", "siete", 1, 2], ["L04_phrase_09", "ocho", 1, 2], ["L04_phrase_10", "nueve", 1, 2], ["L04_phrase_11", "diez", 1, 2], ["L04_phrase_13", "doce", 1, 2], ["L04_phrase_18", "diecisiete", 1, 2], ["L04_phrase_19", "dieciocho", 1, 2], ["L04_phrase_20", "diecinueve", 1, 2], ["L04_phrase_21", "veinte", 1, 2], ["L04_phrase_22", "treinta", 1, 2], ["L04_phrase_23", "cuarenta", 1, 2], ["L04_phrase_24", "cincuenta", 1, 2], ["L04_phrase_25", "\xBFCu\xE1ntos a\xF1os tienes?", 1, 2], ["L04_phrase_26", "Tengo... a\xF1os", 1, 2], ["L04_phrase_27", "Tiene... a\xF1os", 1, 2], ["L05_dialogue_01", "Oye, Tom, \xBFpuedes venir ma\xF1ana a las ocho?", 1, 2], ["L05_dialogue_02", "Perd\xF3n, no entiendo. M\xE1s despacio, por favor.", 1, 2], ["L05_dialogue_03", "Claro. \xBFPuedes... venir... ma\xF1ana... a las ocho?", 1, 2], ["L05_dialogue_05", "Con gusto.", 1, 2], ["L05_listen_02", "Perd\xF3n, no entiendo.", 1, 2], ["L05_phrase_01", "Por favor", 1, 2], ["L05_phrase_02", "Gracias / Muchas gracias", 1, 2], ["L05_phrase_03", "De nada", 1, 2], ["L05_phrase_04", "Con gusto", 1, 2], ["L05_phrase_05", "Perd\xF3n", 1, 2], ["L05_phrase_06", "Con permiso", 1, 2], ["L05_phrase_07", "No entiendo", 1, 2], ["L05_phrase_08", "\xBFPuedes repetir, por favor?", 1, 2], ["L05_phrase_09", "M\xE1s despacio, por favor", 1, 2], ["L05_phrase_10", "Hablo un poco de espa\xF1ol", 1, 2], ["L05_phrase_11", "\xBFC\xF3mo se dice... en espa\xF1ol?", 1, 2], ["L05_phrase_12", "\xBFQu\xE9 significa...?", 1, 2], ["L05_phrase_13", "No s\xE9", 1, 2], ["L05_phrase_14", "\xBFMande?", 1, 2], ["L05_phrase_15", "\xBFPuede repetir, por favor?", 1, 2], ["L05_phrase_16", "Oye", 1, 2], ["L05_phrase_17", "venir", 1, 2], ["L06_dialogue_01", "Buenas tardes. \xBFQu\xE9 le sirvo?", 1, 2], ["L06_dialogue_02", "Me da tres tacos, por favor.", 1, 2], ["L06_dialogue_03", "\xBFCon todo?", 1, 2], ["L06_dialogue_04", "S\xED, con todo. Y un refresco.", 1, 2], ["L06_dialogue_05", "\xBFAlgo m\xE1s?", 1, 2], ["L06_dialogue_06", "Nada m\xE1s, gracias. \xBFCu\xE1nto es?", 1, 2], ["L06_dialogue_07", "Son cincuenta pesos.", 1, 2], ["L06_listen_01", "Me da una torta sin cebolla, por favor.", 1, 2], ["L06_listen_02", "\xBFAlgo m\xE1s? ... Nada m\xE1s, gracias.", 1, 2], ["L06_listen_03", "Son cuarenta pesos.", 1, 2], ["L06_phrase_01", "Quiero...", 1, 2], ["L06_phrase_02", "Me da..., por favor", 1, 2], ["L06_phrase_03", "un taco / unos tacos", 1, 2], ["L06_phrase_04", "una torta", 1, 2], ["L06_phrase_05", "un refresco", 1, 2], ["L06_phrase_06", "un caf\xE9", 1, 2], ["L06_phrase_08", "con / sin", 1, 2], ["L06_phrase_09", "con queso", 1, 2], ["L06_phrase_10", "sin cebolla", 1, 2], ["L06_phrase_11", "\xBFCu\xE1nto es?", 1, 2], ["L06_phrase_12", "\xBFCu\xE1nto cuesta?", 1, 2], ["L06_phrase_13", "La cuenta, por favor", 1, 2], ["L06_phrase_14", "Para llevar", 1, 2], ["L06_phrase_15", "Tengo hambre / Tengo sed", 1, 2], ["L06_phrase_17", "Nada m\xE1s, gracias", 1, 2], ["L06_phrase_18", "\xBFQu\xE9 le sirvo?", 1, 2], ["L07_dialogue_01", "\xBFTienes hijos, Tom?", 1, 2], ["L07_dialogue_02", "S\xED, tengo dos hijos.", 1, 2], ["L07_dialogue_03", "\xBFC\xF3mo se llaman?", 1, 2], ["L07_dialogue_04", "Mi hijo se llama Leo y mi hija se llama Sof\xEDa.", 1, 2], ["L07_dialogue_05", "\xBFCu\xE1ntos a\xF1os tienen?", 1, 2], ["L07_dialogue_06", "Leo tiene siete a\xF1os y Sof\xEDa tiene nueve.", 1, 2], ["L07_dialogue_07", "Yo tengo una hija. Tiene cinco a\xF1os.", 1, 2], ["L07_listen_01", "Tengo dos hijos y una hija.", 1, 2], ["L07_listen_02", "Mi esposa se llama Ana.", 1, 2], ["L07_listen_03", "Mi hijo tiene doce a\xF1os.", 1, 2], ["L07_phrase_01", "mi familia", 1, 2], ["L07_phrase_02", "mi esposa / mi esposo", 1, 2], ["L07_phrase_03", "mi hijo / mi hija", 1, 2], ["L07_phrase_04", "mis hijos", 1, 2], ["L07_phrase_05", "mi mam\xE1 / mi pap\xE1", 1, 2], ["L07_phrase_06", "mi hermano / mi hermana", 1, 2], ["L07_phrase_08", "\xBFTienes hijos?", 1, 2], ["L07_phrase_09", "Tengo dos hijos.", 1, 2], ["L07_phrase_10", "\xBFC\xF3mo se llama tu hijo?", 1, 2], ["L07_phrase_11", "Mi hija se llama...", 1, 2], ["L07_phrase_12", "\xBFCu\xE1ntos a\xF1os tiene?", 1, 2], ["L07_phrase_13", "Tiene... a\xF1os.", 1, 2], ["L07_phrase_16", "tiene / tienen", 1, 2], ["L08_dialogue_01", "Luis, \xBFa qu\xE9 hora es la junta?", 1, 2], ["L08_dialogue_02", "Ma\xF1ana a las diez de la ma\xF1ana.", 1, 2], ["L08_dialogue_03", "\xBFQu\xE9 d\xEDa es ma\xF1ana?", 1, 2], ["L08_dialogue_04", "Hoy es mi\xE9rcoles, entonces ma\xF1ana es jueves.", 1, 2], ["L08_dialogue_05", "Perfecto. \xBFQu\xE9 hora es ahora?", 1, 2], ["L08_dialogue_06", "Son las ocho y cuarto.", 1, 2], ["L08_listen_01", "Son las tres y cuarto.", 1, 2], ["L08_listen_02", "La junta es el viernes a las nueve.", 1, 2], ["L08_listen_03", "Hoy es lunes. Ma\xF1ana es martes.", 1, 2], ["L08_phrase_01", "\xBFQu\xE9 hora es?", 1, 2], ["L08_phrase_02", "Es la una.", 1, 2], ["L08_phrase_04", "y media", 1, 2], ["L08_phrase_05", "y cuarto", 1, 2], ["L08_phrase_06", "menos cuarto", 1, 2], ["L08_phrase_07", "\xBFA qu\xE9 hora es...?", 1, 2], ["L08_phrase_08", "A las ocho", 1, 2], ["L08_phrase_09", "de la ma\xF1ana / de la tarde / de la noche", 1, 2], ["L08_phrase_10", "lunes", 1, 2], ["L08_phrase_11", "martes", 1, 2], ["L08_phrase_12", "mi\xE9rcoles", 1, 2], ["L08_phrase_13", "jueves", 1, 2], ["L08_phrase_14", "viernes", 1, 2], ["L08_phrase_15", "s\xE1bado", 1, 2], ["L08_phrase_16", "domingo", 1, 2], ["L08_phrase_17", "hoy / ma\xF1ana", 1, 2], ["L08_phrase_18", "la junta", 1, 2], ["L08_phrase_19", "\xBFQu\xE9 d\xEDa es hoy?", 1, 2], ["L09_dialogue_01", "\xBFD\xF3nde trabajas, Tom?", 1, 2], ["L09_dialogue_02", "Trabajo en una oficina grande. \xBFY t\xFA?", 1, 2], ["L09_dialogue_03", "Trabajo en construcci\xF3n con mi hermano.", 1, 2], ["L09_dialogue_04", "\xBFD\xF3nde vives?", 1, 2], ["L09_dialogue_05", "Vivo en el centro. \xBFHablas espa\xF1ol?", 1, 2], ["L09_dialogue_06", "Hablo un poco de espa\xF1ol.", 1, 2], ["L09_listen_01", "Trabajo con mi jefe todos los d\xEDas.", 1, 2], ["L09_listen_02", "Ella vive en el centro.", 1, 2], ["L09_listen_03", "\xBFHablas espa\xF1ol? ... Un poco.", 1, 2], ["L09_phrase_01", "trabajo / trabajas / trabaja", 1, 2], ["L09_phrase_02", "hablo / hablas / habla", 1, 2], ["L09_phrase_03", "vivo / vives / vive", 1, 2], ["L09_phrase_04", "\xBFD\xF3nde trabajas?", 1, 2], ["L09_phrase_05", "Trabajo en...", 1, 2], ["L09_phrase_07", "Vivo en...", 1, 2], ["L09_phrase_08", "con", 1, 2], ["L09_phrase_09", "una oficina", 1, 2], ["L09_phrase_10", "el centro", 1, 2], ["L09_phrase_11", "mi jefe / mi jefa", 1, 2], ["L09_phrase_12", "mi compa\xF1ero de trabajo / mi compa\xF1era de trabajo", 1, 2], ["L09_phrase_13", "mucho / poco", 1, 2], ["L09_phrase_14", "todos los d\xEDas", 1, 2], ["L09_phrase_15", "grande", 1, 2], ["L09_phrase_16", "construcci\xF3n", 1, 2], ["L10_dialogue_01", "Disculpe, \xBFd\xF3nde est\xE1 el banco?", 1, 2], ["L10_dialogue_02", "Est\xE1 en la esquina, a la derecha.", 1, 2], ["L10_dialogue_03", "\xBFEst\xE1 lejos?", 1, 2], ["L10_dialogue_04", "No, queda cerca.", 1, 2], ["L10_dialogue_05", "Muchas gracias.", 1, 2], ["L10_listen_01", "La farmacia est\xE1 a la izquierda.", 1, 2], ["L10_listen_02", "Todo derecho, y est\xE1 en la esquina.", 1, 2], ["L10_listen_03", "El ba\xF1o est\xE1 all\xE1.", 1, 2], ["L10_phrase_01", "Disculpe", 1, 2], ["L10_phrase_02", "\xBFD\xF3nde est\xE1...?", 1, 2], ["L10_phrase_03", "\xBFD\xF3nde queda...?", 1, 2], ["L10_phrase_04", "Est\xE1... / Queda...", 1, 2], ["L10_phrase_05", "a la derecha", 1, 2], ["L10_phrase_06", "a la izquierda", 1, 2], ["L10_phrase_07", "todo derecho", 1, 2], ["L10_phrase_08", "cerca / lejos", 1, 2], ["L10_phrase_09", "aqu\xED / all\xE1", 1, 2], ["L10_phrase_10", "en la esquina", 1, 2], ["L10_phrase_11", "el ba\xF1o", 1, 2], ["L10_phrase_12", "el banco", 1, 2], ["L10_phrase_13", "la farmacia", 1, 2], ["L10_phrase_14", "la tienda", 1, 2]];
+const FLAG_KEY = "orale_audioflags";
+function loadFlags() {
+  const o = {};
+  try {
+    const r = localStorage.getItem(FLAG_KEY);
+    if (r) {
+      const p = JSON.parse(r);
+      if (p && Array.isArray(p.ids)) p.ids.forEach((i) => {
+        if (typeof i === "string") o[i] = 1;
+      });
+    }
+  } catch (e) {
+  }
+  return o;
+}
+let AFLAGS = loadFlags();
+function saveFlags() {
+  try {
+    localStorage.setItem(FLAG_KEY, JSON.stringify({ v: 1, ids: Object.keys(AFLAGS) }));
+  } catch (e) {
+  }
+}
+function audioId(p) {
+  const m = /([^\/\\]+)\.[A-Za-z0-9]+$/.exec(p || "");
+  return m ? m[1] : "";
+}
+function audioFlagged(p) {
+  return !!AFLAGS[audioId(p)];
+}
+function flagCount() {
+  return Object.keys(AFLAGS).length;
+}
+function acRow(r) {
+  const id = r[0], on = !!AFLAGS[id], ar = esc(r[1]);
+  return '<li class="ac-row' + (on ? " bad" : "") + '" id="ac-' + id + '"><div class="ac-txt" lang="es">' + ar + '</div><div class="ac-id">' + id + `</div><div class="ac-btns"><button class="btn ac-play" onclick="acPlay('` + id + `',false)" aria-label="` + esc(t("ac.play") + ": " + r[1]) + '">' + ic("play") + esc(t("ac.play")) + '</button><button class="btn ghost ac-play"' + (r[2] ? "" : " disabled") + ` onclick="acPlay('` + id + `',true)" aria-label="` + esc(t("ac.slow") + ": " + r[1]) + '">' + ic("play") + esc(t("ac.slow")) + '</button><button class="btn ghost ac-flag" aria-pressed="' + on + `" onclick="acFlag('` + id + `')">` + ic(on ? "x" : "check") + "<span>" + esc(t("ac.wrong")) + "</span></button></div></li>";
+}
+function renderAudioCheck() {
+  let html = moreBack() + '<h2 class="sect"><small>' + esc(t("ac.kicker")) + "</small>" + esc(t("ac.title")) + '</h2><p class="muted" style="margin-bottom:12px">' + esc(t("ac.intro")) + "</p>", g = -1;
+  AUDIO_CHECK.forEach((r) => {
+    if (r[3] !== g) {
+      if (g >= 0) html += "</ul>";
+      g = r[3];
+      html += '<h3 class="ac-h">' + esc(t(["ac.g0", "ac.g1", "ac.g2"][g])) + '</h3><ul class="ac-list">';
+    }
+    html += acRow(r);
+  });
+  if (g >= 0) html += "</ul>";
+  html += '<div class="ac-bar"><span class="ac-n" id="ac-n" aria-live="polite">' + esc(t("ac.count", { n: flagCount() })) + '</span><button class="btn" onclick="acCopy()">' + esc(t("ac.copy")) + "</button></div>";
+  $("#view").innerHTML = html;
+}
+function acPlay(id, slow) {
+  stopAudio();
+  try {
+    const a = new Audio("audio/" + (slow ? "slow/" : "") + id + ".mp3");
+    CUR_AUDIO = a;
+    a.onplay = () => document.body.classList.add("tts");
+    a.onended = () => {
+      if (CUR_AUDIO === a) CUR_AUDIO = null;
+      document.body.classList.remove("tts");
+    };
+    a.onerror = () => {
+      if (CUR_AUDIO === a) CUR_AUDIO = null;
+      document.body.classList.remove("tts");
+      toast(t("ac.noplay"));
+    };
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {
+      if (CUR_AUDIO === a) CUR_AUDIO = null;
+      toast(t("ac.noplay"));
+    });
+  } catch (e) {
+    toast(t("ac.noplay"));
+  }
+}
+function acFlag(id) {
+  if (AFLAGS[id]) delete AFLAGS[id];
+  else AFLAGS[id] = 1;
+  saveFlags();
+  const row = document.getElementById("ac-" + id), on = !!AFLAGS[id];
+  if (row && row.classList) {
+    row.classList.toggle("bad", on);
+    const b = row.querySelector ? row.querySelector(".ac-flag") : null;
+    if (b) {
+      b.setAttribute("aria-pressed", String(on));
+      const u = b.querySelector("use");
+      if (u) u.setAttribute("href", "#i-" + (on ? "x" : "check"));
+    }
+  }
+  const n = document.getElementById("ac-n");
+  if (n) n.textContent = t("ac.count", { n: flagCount() });
+}
+function flagsText() {
+  const ids = Object.keys(AFLAGS), by = {};
+  AUDIO_CHECK.forEach((r) => {
+    by[r[0]] = r[1];
+  });
+  return t("ac.hdr", { n: ids.length }) + "\n" + ids.sort().map((i) => i + " | " + (by[i] || "")).join("\n");
+}
+function acCopy() {
+  if (!flagCount()) return toast(t("ac.none"));
+  const txt = flagsText();
+  const manual = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, txt.length);
+      const ok = document.execCommand && document.execCommand("copy");
+      ta.remove();
+      if (ok) return toast(t("ac.copied"));
+    } catch (e) {
+    }
+    prompt(t("ac.copy.manual"), txt);
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast(t("ac.copied")), manual);
+      return;
+    }
+  } catch (e) {
+  }
+  manual();
 }
 function pwaInit() {
   if (!("serviceWorker" in navigator)) return false;

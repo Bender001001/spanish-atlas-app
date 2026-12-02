@@ -45,6 +45,34 @@ function audioVoice(appDir){
   Object.keys(m).concat(Object.keys(ms)).forEach(k=>{if(!(k in ent))throw new Error('manifest-meta.json has no voice for "'+k+'"')});
   return out}
 
+/* ---- Audio check (More -> Audio check): every shipped recording as [id, text, hasSlow, group].
+   group 0 = still flagged by the Whisper screen in docs/AUDIO-SPOTCHECK.md, 1 = the phone-number lines listed there
+   (not flagged, but to listen to first), 2 = all other shipped lines in lesson order. Lines with no shipped recording are skipped.
+   The text is the original script text (tools/audio/audio_script.csv), not the lower-cased manifest key. ---- */
+function csvRows(txt){const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(cur);cur=""}
+    else if(c===String.fromCharCode(10)||c===String.fromCharCode(13)){if(c===String.fromCharCode(13)&&txt[i+1]===String.fromCharCode(10))i++;row.push(cur);cur="";if(row.length>1||row[0]!=="")rows.push(row);row=[]}
+    else cur+=c}
+  if(cur!==""||row.length){row.push(cur);rows.push(row)}return rows}
+function audioCheck(appDir){
+  const shipped=new Set(Object.values(audioMap(appDir)).map(p=>path.basename(p,".mp3"))),
+    slow=new Set(Object.values(audioMap(appDir,"manifest-slow.json")).map(p=>path.basename(p,".mp3")));
+  const rows=csvRows(rd(path.join(ROOT,"tools","audio","audio_script.csv"))),hd=rows.shift(),fi=hd.indexOf("file"),ti=hd.indexOf("text");
+  if(fi<0||ti<0)throw new Error("audio_script.csv needs file and text columns");
+  const text={};rows.forEach(r=>{text[r[fi].replace(/\.mp3$/,"")]=r[ti]});
+  const doc=rd(path.join(ROOT,"docs","AUDIO-SPOTCHECK.md")).split(String.fromCharCode(10)),grp={};
+  doc.forEach((ln,i)=>{const m=/^(\d+)\. (L\d\d_[a-z]+_\d\d) — /.exec(ln);if(!m)return;
+    const flagged=(doc[i+1]||"").includes("**flagged**"),n=+m[1];
+    grp[m[2]]={n,g:flagged?0:(n<=2?1:null)}});
+  if(Object.keys(grp).length<20)throw new Error("docs/AUDIO-SPOTCHECK.md: expected the numbered spot-check list (found "+Object.keys(grp).length+")");
+  const out=[];
+  Object.keys(text).filter(id=>shipped.has(id)).forEach(id=>{const e=grp[id];
+    out.push([id,text[id],slow.has(id)?1:0,e&&e.g!==null?e.g:2,e?e.n:1e6])});
+  out.sort((a,b)=>a[3]-b[3]||(a[3]<2?a[4]-b[4]:(a[0]<b[0]?-1:a[0]>b[0]?1:0)));
+  return out.map(x=>x.slice(0,4))}
+
 /* ---- Lessons: curriculum/L01.json ... inlined at build time (no runtime fetch). NO lesson text lives in src/. ----
    The data is the only source of each dialogue line's "voice" ("male_mx" | "female_mx") and each recall item's "id" (sa:Lnn:rnn,
    the review-scheduler card id; permanent, never reused for different content). A line or item without one fails the build. */
@@ -94,6 +122,9 @@ function render(o){
   const VOI="/*@AUDIO_VOICE*/{}";
   if(src.split(VOI).length!==2)throw new Error("AUDIO_VOICE placeholder must appear exactly once in src/js");
   src=src.replace(VOI,()=>JSON.stringify(audioVoice(appDir)));
+  const CHK="/*@AUDIO_CHECK*/[]";
+  if(src.split(CHK).length!==2)throw new Error("AUDIO_CHECK placeholder must appear exactly once in src/js");
+  src=src.replace(CHK,()=>JSON.stringify(audioCheck(appDir)));
   const LES="/*@LESSONS*/[]";
   if(src.split(LES).length!==2)throw new Error("LESSONS placeholder must appear exactly once in src/js");
   src=src.replace(LES,()=>inlineJSON(loadLessons(o)));
@@ -112,7 +143,7 @@ function renderSw(o){
   return sw.slice(0,i+a.length)+"\n"+list+sw.slice(j);
 }
 
-module.exports={render,renderSw,audioKey,loadLessons};
+module.exports={render,renderSw,audioKey,loadLessons,audioCheck};
 
 if(require.main===module){
   const targets=[[path.join(APP,"orale.html"),render()],[path.join(APP,"sw.js"),renderSw()]];

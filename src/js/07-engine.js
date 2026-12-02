@@ -132,13 +132,13 @@ let VIEW="panel";
 /* Bottom navigation, built from the strings. Today / Lessons / Review carry BOTH languages at all times ("Lessons / Lecciones"). */
 const NAV=[["panel","today"],["lessons","lessons"],["learn","review"],["more","more"]];
 /* Arena, Codex and Cantina live under the More tab, so More stays highlighted inside them */
-const MORE_VIEWS=["more","arena","codex","cantina"];
+const MORE_VIEWS=["more","arena","codex","cantina","audiocheck"];
 function navOn(tab,v){return tab===v||(tab==="more"&&MORE_VIEWS.includes(v))}
 function renderNav(){const n=$("#nav");if(!n)return;const other=UI.lang==="en"?"es":"en";
  n.innerHTML=NAV.map(x=>{const a=t("nav."+x[1]),b=TXT[other]["nav."+x[1]];
   return '<button data-v="'+x[0]+'" class="'+(navOn(x[0],VIEW)?"on":"")+'" aria-label="'+esc(TXT.en["nav."+x[1]]+" / "+TXT.es["nav."+x[1]])+'" onclick="go(\x27'+x[0]+'\x27)">'+ic(x[1])+'<span class="nl">'+esc(a)+"<i>"+esc(b)+"</i></span></button>"}).join("");
  if(n.setAttribute)n.setAttribute("aria-label",t("nav.aria"))}
 function go(v){recReset();VIEW=v;document.body.dataset.zone=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",navOn(b.dataset.v,v)));
- ({panel:renderPanel,lessons:renderLessonList,learn:renderLearn,more:renderMore,arena:renderArena,codex:renderCodex,cantina:renderCantina})[v]();
+ ({panel:renderPanel,lessons:renderLessonList,learn:renderLearn,more:renderMore,arena:renderArena,codex:renderCodex,cantina:renderCantina,audiocheck:renderAudioCheck})[v]();
  const vw=$("#view");vw.classList.remove("fade");void vw.offsetWidth;vw.classList.add("fade");
  if(Math.random()<0.18)buddy(pick(AN.greet));window.scrollTo(0,0)}
