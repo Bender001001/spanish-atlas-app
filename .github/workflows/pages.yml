@@ -23,6 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Bare URL fix: the app ships as orale.html; publish a copy as index.html so
+      # https://<user>.github.io/spanish-atlas-app/ works too. orale.html stays as is.
+      - name: Publish orale.html as index.html
+        run: cp app/orale.html app/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app

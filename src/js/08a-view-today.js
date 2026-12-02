@@ -62,4 +62,4 @@ function renderMore(){
  const row=(fn,icn,k,cls)=>'<li class="'+(cls||"")+'"><button onclick="'+fn+'"><span class="mr-ic">'+ic(icn)+'</span><span class="mr-t"><b>'+esc(t("more."+k))+'</b><span class="muted">'+esc(t("more."+k+".d"))+'</span></span>'+ic("arrow","go")+'</button></li>';
  $("#view").innerHTML='<h2 class="sect"><small>'+esc(t("more.kicker"))+'</small>'+esc(t("more.title"))+'</h2>'
   +'<ul class="morelist">'+row("go(\'arena\')","arena","arena","big")+row("go(\'codex\')","codex","codex","big")+row("go(\'cantina\')","cantina","cantina","big")+'</ul>'
-  +'<ul class="morelist small">'+row("openSettings()","sliders","settings")+row("openTutorial()","help","help")+row("showIntro()","replay","intro")+'</ul>'}
+  +'<ul class="morelist small">'+row("go(\'audiocheck\')","sound","audiocheck")+row("openSettings()","sliders","settings")+row("openTutorial()","help","help")+row("showIntro()","replay","intro")+'</ul>'}

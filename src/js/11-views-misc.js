@@ -9,10 +9,12 @@ function openSettings(){const vops=VOICES.map(v=>'<option value="'+esc(v.name)+'
   +'<label class="fl" for="st-name">'+esc(t("set.name"))+'</label><input type="text" id="st-name" value="'+esc(userName())+'" placeholder="'+esc(t("set.name.ph"))+'" autocomplete="off"><p class="muted" style="margin:4px 0 0">'+esc(t("set.name.note"))+'</p>'
   +'<label class="fl" for="st-voice">'+esc(t("set.voice"))+'</label><select id="st-voice"><option value="">'+esc(t("set.voice.auto"))+'</option>'+vops+'</select>'
   +chk("st-slow",t("set.slow"),S.slow)
+  +'<p class="muted" style="margin:2px 0 6px">'+esc(t("set.flags.note"))+'</p><button class="btn ghost sm" id="st-flags" style="width:100%" onclick="resetFlags()">'+esc(t("set.flags.reset",{n:flagCount()}))+'</button>'
   +'<label class="fl" for="st-week">'+esc(t("set.week"))+'</label><select id="st-week">'+Array.from({length:26},(_,i)=>'<option '+(S.week===i+1?"selected":"")+'>'+(i+1)+'</option>').join("")+'</select>'
   +'<label class="fl">'+esc(t("set.backup"))+'</label><div class="grid2"><button class="btn ghost sm" onclick="exportData()">'+esc(t("set.export"))+'</button><button class="btn ghost sm" onclick="importData()">'+esc(t("set.import"))+'</button></div><button class="btn ghost sm" style="margin-top:8px;width:100%" onclick="importPaste()">'+esc(t("set.paste"))+'</button>'
   +'<button class="btn ghost sm" style="margin-top:12px;width:100%" onclick="closeModal();showIntro()">'+esc(t("set.replay"))+'</button><div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="resetAll()">'+esc(t("set.reset"))+'</button><button class="btn" onclick="saveSettings()">'+esc(t("set.save"))+'</button></div>')}
 $("#btn-settings").addEventListener("click",openSettings);
+function resetFlags(){if(!flagCount())return toast(t("ac.none"));if(!confirm(t("set.flags.confirm",{n:flagCount()})))return;AFLAGS={};saveFlags();const b=document.getElementById("st-flags");if(b)b.textContent=t("set.flags.reset",{n:0});toast(t("set.flags.done"))}
 function resetAll(){if(confirm(t("set.confirm"))){RESETTING=true;if(_saveT)clearTimeout(_saveT);localStorage.removeItem(KEY);location.reload()}}
 function pickedRadio(name,dflt){const e=document.querySelector('input[name="'+name+'"]:checked');return e&&e.value?e.value:dflt}
 /* progress settings go to S (orale_v1, same fields as before); interface settings go to their own key (orale_ui) */
@@ -38,7 +40,7 @@ function introCard(){const last=INTROI===2,k="intro."+(INTROI+1);
 function introSkip(){introGo()}
 function introGo(){introSeen();closeModal();const L=lessonById("L01");if(L)openLesson(L.id)}
 function persistStorage(){try{if(typeof navigator!=="undefined"&&navigator.storage&&navigator.storage.persist){const p=navigator.storage.persist();if(p&&p.catch)p.catch(()=>{});return true}}catch(e){}return false}
-const APP_VERSION="2.2.0";
+const APP_VERSION="2.3.0";
 /* ================= TOUR (in-app tutorial; text lives in TXT as tut.N.t / tut.N.b, en + es) ================= */
 const TUT_N=9;
 function tutPages(){return Array.from({length:TUT_N},(_,i)=>[t("tut."+(i+1)+".t"),t("tut."+(i+1)+".b")])}

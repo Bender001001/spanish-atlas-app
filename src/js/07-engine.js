@@ -86,10 +86,11 @@ function audioKey(t){return String(t).trim().replace(/\s+/g," ").toLowerCase()}
 let CUR_AUDIO=null;
 function stopAudio(){if(CUR_AUDIO){try{CUR_AUDIO.pause()}catch(e){}CUR_AUDIO=null;document.body.classList.remove("tts")}}
 /* slow=true: prefer the slow recording (already slow, so played at 1x); no slow file -> the normal recording at the usual rate -> TTS. */
+/* A recording the user marked "Sounds wrong" (More -> Audio check, orale_audioflags) is never used: that line falls through to the device voice.
 /* speakerVoice ("male"|"female", optional, for dialogue lines): a recording is used only if AUDIO_VOICE says it was recorded in that voice; otherwise device TTS (with voiceOverride).
    A voiceOverride WITHOUT speakerVoice still means "I want this exact device voice": no recording. */
 function speak(t,rate,pitch,voiceOverride,slow,speakerVoice){stopAudio();if(slow===undefined)slow=!!S.slow;
- const no=voiceOverride&&!speakerVoice,okv=p=>p&&(!speakerVoice||AUDIO_VOICE[p]===speakerVoice),k=audioKey(t),
+ const no=voiceOverride&&!speakerVoice,okv=p=>p&&!audioFlagged(p)&&(!speakerVoice||AUDIO_VOICE[p]===speakerVoice),k=audioKey(t),
   fs_=no||!slow?null:(okv(AUDIO_SLOW_MAP[k])?AUDIO_SLOW_MAP[k]:null),f=fs_||(no?null:(okv(AUDIO_MAP[k])?AUDIO_MAP[k]:null));
  if(f&&typeof Audio!=="undefined"){try{const a=new Audio(f);a.playbackRate=fs_?1:(rate||S.rate);CUR_AUDIO=a;
   a.onplay=()=>document.body.classList.add("tts");a.onended=()=>{if(CUR_AUDIO===a)CUR_AUDIO=null;document.body.classList.remove("tts")};
@@ -132,13 +133,13 @@ let VIEW="panel";
 /* Bottom navigation, built from the strings. Today / Lessons / Review carry BOTH languages at all times ("Lessons / Lecciones"). */
 const NAV=[["panel","today"],["lessons","lessons"],["learn","review"],["more","more"]];
 /* Arena, Codex and Cantina live under the More tab, so More stays highlighted inside them */
-const MORE_VIEWS=["more","arena","codex","cantina"];
+const MORE_VIEWS=["more","arena","codex","cantina","audiocheck"];
 function navOn(tab,v){return tab===v||(tab==="more"&&MORE_VIEWS.includes(v))}
 function renderNav(){const n=$("#nav");if(!n)return;const other=UI.lang==="en"?"es":"en";
  n.innerHTML=NAV.map(x=>{const a=t("nav."+x[1]),b=TXT[other]["nav."+x[1]];
   return '<button data-v="'+x[0]+'" class="'+(navOn(x[0],VIEW)?"on":"")+'" aria-label="'+esc(TXT.en["nav."+x[1]]+" / "+TXT.es["nav."+x[1]])+'" onclick="go(\x27'+x[0]+'\x27)">'+ic(x[1])+'<span class="nl">'+esc(a)+"<i>"+esc(b)+"</i></span></button>"}).join("");
  if(n.setAttribute)n.setAttribute("aria-label",t("nav.aria"))}
 function go(v){recReset();VIEW=v;document.body.dataset.zone=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",navOn(b.dataset.v,v)));
- ({panel:renderPanel,lessons:renderLessonList,learn:renderLearn,more:renderMore,arena:renderArena,codex:renderCodex,cantina:renderCantina})[v]();
+ ({panel:renderPanel,lessons:renderLessonList,learn:renderLearn,more:renderMore,arena:renderArena,codex:renderCodex,cantina:renderCantina,audiocheck:renderAudioCheck})[v]();
  const vw=$("#view");vw.classList.remove("fade");void vw.offsetWidth;vw.classList.add("fade");
  if(Math.random()<0.18)buddy(pick(AN.greet));window.scrollTo(0,0)}

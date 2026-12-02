@@ -83,7 +83,7 @@ S.slow=false;
  /* 11. the service worker precaches every recorded file (normal and slow) (run the real install handler) */
  const h={};let added=null;
  const self={location:{href:"http://localhost/sw.js?v=9"},addEventListener(ev,fn){h[ev]=fn},skipWaiting(){return Promise.resolve()},clients:{claim(){}}};
- const caches={open:()=>Promise.resolve({addAll(l){added=l;return Promise.resolve()}}),keys:()=>Promise.resolve([])};
+ const caches={open:()=>Promise.resolve({addAll(l){added=l;return Promise.resolve()},add(){return Promise.resolve()}}),keys:()=>Promise.resolve([])};
  new Function("self","caches",build.renderSw({appDir:FIX}))(self,caches);
  let installed;h.install({waitUntil:p=>{installed=p}});await installed;
  assert.ok(added,"install handler must precache");
