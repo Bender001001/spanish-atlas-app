@@ -29,7 +29,7 @@ function renderLessonList(){
   +'<p class="muted" style="margin:10px 0 14px">'+esc(t("lsn.list.count",{n:doneN,m:LESSONS.length}))+'</p><ol class="lpath">';
  LESSONS.forEach(L=>{const done=lessonDone(L.id),next=nx&&nx.id===L.id;
   h+='<li class="lrow'+(done?" is-done":"")+(next?" is-next":"")+'"><button onclick="renderLesson(\''+L.id+'\')" aria-label="'+esc(t("lsn.open"))+': '+esc(L.title)+'">'
-   +'<span class="lnum" aria-hidden="true">'+(done?ic("check"):lessonNum(L.id))+'</span>'
+   +'<span class="lnum" aria-hidden="true">'+(done?ic("check"):"<span>"+lessonNum(L.id)+"</span>")+'</span>'
    +'<span class="lbody"><span class="lt">'+esc(L.id)+' · '+esc(L.title)+'</span><span class="muted">'+esc(L.goal)+'</span></span>'
    +(done?'<span class="state ok">'+ic("check")+esc(t("lsn.done.chip"))+'</span>':ic("arrow","go"))+'</button></li>'});
  $("#view").innerHTML=h+'</ol>';window.scrollTo(0,0)}
