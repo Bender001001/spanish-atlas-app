@@ -3548,6 +3548,10 @@ Object.assign(TXT.en, {
   "ac.none": "Nothing is marked yet",
   "ac.copy.manual": "Copy this text:",
   "ac.hdr": "Audio lines that sound wrong ({n}):",
+  "set.flags.note": "Recordings you mark Sounds wrong in More, Audio check are not played. Those lines use your device voice instead.",
+  "set.flags.reset": "Reset flags ({n})",
+  "set.flags.confirm": "Clear all {n} Sounds wrong marks? Those recordings will play again.",
+  "set.flags.done": "Flags cleared",
   "more.back": "More",
   "set.replay": "Replay intro",
   "set.name.ph": "Optional",
@@ -3611,6 +3615,10 @@ Object.assign(TXT.es, {
   "ac.none": "Todav\xEDa no hay marcas",
   "ac.copy.manual": "Copia este texto:",
   "ac.hdr": "L\xEDneas de audio que suenan mal ({n}):",
+  "set.flags.note": "Las grabaciones que marques como Suena mal en M\xE1s, Revisar audio no se reproducen. Esas l\xEDneas usan la voz de tu dispositivo.",
+  "set.flags.reset": "Borrar marcas ({n})",
+  "set.flags.confirm": "\xBFBorrar las {n} marcas de Suena mal? Esas grabaciones volver\xE1n a sonar.",
+  "set.flags.done": "Marcas borradas",
   "more.back": "M\xE1s",
   "set.replay": "Ver la introducci\xF3n",
   "set.name.ph": "Opcional",
@@ -6067,7 +6075,7 @@ function stopAudio() {
 function speak(t2, rate, pitch, voiceOverride, slow, speakerVoice) {
   stopAudio();
   if (slow === void 0) slow = !!S.slow;
-  const no = voiceOverride && !speakerVoice, okv = (p) => p && (!speakerVoice || AUDIO_VOICE[p] === speakerVoice), k = audioKey(t2), fs_ = no || !slow ? null : okv(AUDIO_SLOW_MAP[k]) ? AUDIO_SLOW_MAP[k] : null, f = fs_ || (no ? null : okv(AUDIO_MAP[k]) ? AUDIO_MAP[k] : null);
+  const no = voiceOverride && !speakerVoice, okv = (p) => p && !audioFlagged(p) && (!speakerVoice || AUDIO_VOICE[p] === speakerVoice), k = audioKey(t2), fs_ = no || !slow ? null : okv(AUDIO_SLOW_MAP[k]) ? AUDIO_SLOW_MAP[k] : null, f = fs_ || (no ? null : okv(AUDIO_MAP[k]) ? AUDIO_MAP[k] : null);
   if (f && typeof Audio !== "undefined") {
     try {
       const a = new Audio(f);
@@ -7428,9 +7436,18 @@ function openSettings() {
   const vops = VOICES.map((v) => '<option value="' + esc(v.name) + '"' + (S.voice === v.name ? " selected" : "") + ">" + esc(v.name) + " (" + v.lang + ")</option>").join("");
   const radio = (name, val, label, cur) => '<label class="seg"><input type="radio" name="' + name + '" value="' + val + '"' + (cur === val ? " checked" : "") + "><span>" + esc(label) + "</span></label>";
   const chk = (id, label, on) => '<label class="chk-l"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + "><span>" + esc(label) + "</span></label>";
-  modal("<h3>" + esc(t("set.title")) + '</h3><fieldset class="fs"><legend class="fl">' + esc(t("set.lang")) + '</legend><div class="segs">' + radio("st-lang", "en", t("set.lang.en"), UI.lang) + radio("st-lang", "es", t("set.lang.es"), UI.lang) + '</div></fieldset><fieldset class="fs"><legend class="fl">' + esc(t("set.theme")) + '</legend><div class="segs">' + radio("st-theme", "auto", t("set.theme.auto"), UI.theme) + radio("st-theme", "light", t("set.theme.light"), UI.theme) + radio("st-theme", "dark", t("set.theme.dark"), UI.theme) + "</div></fieldset>" + chk("st-game", t("set.game"), UI.game) + chk("st-fx", t("set.fx"), UI.fx) + chk("st-sound", t("set.sound"), UI.sound) + '<p class="muted" style="margin:2px 0 4px">' + esc(t("set.fx.note")) + '</p><label class="fl" for="st-name">' + esc(t("set.name")) + '</label><input type="text" id="st-name" value="' + esc(userName()) + '" placeholder="' + esc(t("set.name.ph")) + '" autocomplete="off"><p class="muted" style="margin:4px 0 0">' + esc(t("set.name.note")) + '</p><label class="fl" for="st-voice">' + esc(t("set.voice")) + '</label><select id="st-voice"><option value="">' + esc(t("set.voice.auto")) + "</option>" + vops + "</select>" + chk("st-slow", t("set.slow"), S.slow) + '<label class="fl" for="st-week">' + esc(t("set.week")) + '</label><select id="st-week">' + Array.from({ length: 26 }, (_, i) => "<option " + (S.week === i + 1 ? "selected" : "") + ">" + (i + 1) + "</option>").join("") + '</select><label class="fl">' + esc(t("set.backup")) + '</label><div class="grid2"><button class="btn ghost sm" onclick="exportData()">' + esc(t("set.export")) + '</button><button class="btn ghost sm" onclick="importData()">' + esc(t("set.import")) + '</button></div><button class="btn ghost sm" style="margin-top:8px;width:100%" onclick="importPaste()">' + esc(t("set.paste")) + '</button><button class="btn ghost sm" style="margin-top:12px;width:100%" onclick="closeModal();showIntro()">' + esc(t("set.replay")) + '</button><div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="resetAll()">' + esc(t("set.reset")) + '</button><button class="btn" onclick="saveSettings()">' + esc(t("set.save")) + "</button></div>");
+  modal("<h3>" + esc(t("set.title")) + '</h3><fieldset class="fs"><legend class="fl">' + esc(t("set.lang")) + '</legend><div class="segs">' + radio("st-lang", "en", t("set.lang.en"), UI.lang) + radio("st-lang", "es", t("set.lang.es"), UI.lang) + '</div></fieldset><fieldset class="fs"><legend class="fl">' + esc(t("set.theme")) + '</legend><div class="segs">' + radio("st-theme", "auto", t("set.theme.auto"), UI.theme) + radio("st-theme", "light", t("set.theme.light"), UI.theme) + radio("st-theme", "dark", t("set.theme.dark"), UI.theme) + "</div></fieldset>" + chk("st-game", t("set.game"), UI.game) + chk("st-fx", t("set.fx"), UI.fx) + chk("st-sound", t("set.sound"), UI.sound) + '<p class="muted" style="margin:2px 0 4px">' + esc(t("set.fx.note")) + '</p><label class="fl" for="st-name">' + esc(t("set.name")) + '</label><input type="text" id="st-name" value="' + esc(userName()) + '" placeholder="' + esc(t("set.name.ph")) + '" autocomplete="off"><p class="muted" style="margin:4px 0 0">' + esc(t("set.name.note")) + '</p><label class="fl" for="st-voice">' + esc(t("set.voice")) + '</label><select id="st-voice"><option value="">' + esc(t("set.voice.auto")) + "</option>" + vops + "</select>" + chk("st-slow", t("set.slow"), S.slow) + '<p class="muted" style="margin:2px 0 6px">' + esc(t("set.flags.note")) + '</p><button class="btn ghost sm" id="st-flags" style="width:100%" onclick="resetFlags()">' + esc(t("set.flags.reset", { n: flagCount() })) + '</button><label class="fl" for="st-week">' + esc(t("set.week")) + '</label><select id="st-week">' + Array.from({ length: 26 }, (_, i) => "<option " + (S.week === i + 1 ? "selected" : "") + ">" + (i + 1) + "</option>").join("") + '</select><label class="fl">' + esc(t("set.backup")) + '</label><div class="grid2"><button class="btn ghost sm" onclick="exportData()">' + esc(t("set.export")) + '</button><button class="btn ghost sm" onclick="importData()">' + esc(t("set.import")) + '</button></div><button class="btn ghost sm" style="margin-top:8px;width:100%" onclick="importPaste()">' + esc(t("set.paste")) + '</button><button class="btn ghost sm" style="margin-top:12px;width:100%" onclick="closeModal();showIntro()">' + esc(t("set.replay")) + '</button><div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="resetAll()">' + esc(t("set.reset")) + '</button><button class="btn" onclick="saveSettings()">' + esc(t("set.save")) + "</button></div>");
 }
 $("#btn-settings").addEventListener("click", openSettings);
+function resetFlags() {
+  if (!flagCount()) return toast(t("ac.none"));
+  if (!confirm(t("set.flags.confirm", { n: flagCount() }))) return;
+  AFLAGS = {};
+  saveFlags();
+  const b = document.getElementById("st-flags");
+  if (b) b.textContent = t("set.flags.reset", { n: 0 });
+  toast(t("set.flags.done"));
+}
 function resetAll() {
   if (confirm(t("set.confirm"))) {
     RESETTING = true;

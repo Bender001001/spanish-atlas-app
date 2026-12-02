@@ -169,6 +169,16 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  if(flagsText().split(String.fromCharCode(10)).length!==3||flagsText().indexOf(AUDIO_CHECK[0][0]+" | "+AUDIO_CHECK[0][1])<0)throw new Error("Copy my flags text wrong: "+flagsText());
  if(localStorage.getItem(KEY)!==rawBefore)throw new Error("orale_v1 must not change when flags change");
  acFlag(AUDIO_CHECK[5][0]);if(flagCount()!==1)throw new Error("flag toggle off failed");AFLAGS={};saveFlags();
+ /* Sounds wrong: a flagged recording is not played, the device voice is used; Reset flags brings it back */
+ var fk=Object.keys(AUDIO_MAP)[0],fp=AUDIO_MAP[fk],fau=[],ftts=0,fA=global.Audio,fSp=speechSynthesis.speak,fSlow=S.slow;
+ global.Audio=function(u){fau.push(u);this.play=function(){};this.pause=function(){}};speechSynthesis.speak=function(){ftts++};S.slow=false;AFLAGS={};
+ speak(fk);if(fau.length!==1||fau[0]!==fp||ftts!==0)throw new Error("unflagged line must play its recording");
+ AFLAGS[audioId(fp)]=1;speak(fk);if(fau.length!==1||ftts!==1)throw new Error("a line flagged Sounds wrong must use the device voice, not its recording");
+ S.slow=true;speak(fk);if(fau.length!==1||ftts!==2)throw new Error("a flagged line must not play its slow recording either");
+ openSettings();var M2=document.querySelector("#modal-root").innerHTML;if(M2.indexOf(esc(t("set.flags.note")))<0||M2.indexOf("resetFlags()")<0)throw new Error("Settings needs the flags note and a Reset flags button");
+ resetFlags();if(flagCount()!==0||JSON.parse(localStorage.getItem(FLAG_KEY)).ids.length!==0)throw new Error("Reset flags must clear the stored flags");
+ S.slow=false;speak(fk);if(fau.length!==2)throw new Error("after Reset flags the recording must play again");
+ global.Audio=fA;speechSynthesis.speak=fSp;S.slow=fSlow;closeModal();
  /* greeting: no name until the user sets one; the saved default "Escudero" is never used */
  var nm=S.name;S.name="Escudero";renderPanel();var g0=V_();
  if(g0.indexOf("Escudero")>=0||g0.indexOf("Good ")<0||userName()!=="")throw new Error("the default name Escudero must not appear in the greeting");
