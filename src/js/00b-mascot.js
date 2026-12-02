@@ -4,7 +4,7 @@
    so it is aria-hidden. Shown on Today and on lesson completion.
    axolotl("idle"|"cheer", px): the gills sway gently (CSS .ax-gill) unless animation is off or the phone asks for reduced motion. */
 let _axN=0;
-function axolotl(mood,px){mood=mood==="cheer"?"cheer":"idle";px=px||96;const id="axb"+(++_axN),cheer=mood==="cheer";
+function axolotl(mood,px){mood=mood==="cheer"?"cheer":mood==="scribe"?"scribe":"idle";px=px||96;const id="axb"+(++_axN),cheer=mood==="cheer",scribe=mood==="scribe";
  const INK="#14213D",PEACH="#F7C7B4",BELLY="#FDE3D6",TERRA="#B8482C",TERRA2="#D9694A",COB="#1A4B8C",MARI="#F5A623";
  const gill=(side)=>{const m=side==="l"?-1:1,x=60+m*27;
   return '<g class="ax-gill ax-'+side+'" style="transform-origin:'+(60+m*24)+'px 46px">'
@@ -32,6 +32,8 @@ function axolotl(mood,px){mood=mood==="cheer"?"cheer":"idle";px=px||96;const id=
   +'<circle cx="40" cy="53" r="3.4" fill="'+TERRA2+'" opacity=".55"/><circle cx="80" cy="53" r="3.4" fill="'+TERRA2+'" opacity=".55"/>'
   +(cheer?'<path d="M51 54q9 11 18 0z" fill="'+INK+'"/><path d="M55 58.6q5 3 10 0" stroke="'+TERRA2+'" stroke-width="2" fill="none" stroke-linecap="round"/>'
    :'<path d="M52 55q8 6.5 16 0" stroke="'+INK+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>')
+  /* Anselmo, the scribe: the same axolotl with round spectacles and a quill */
+  +(scribe?'<circle cx="47" cy="45" r="7.6" fill="#FDF6E3" fill-opacity=".35" stroke="'+INK+'" stroke-width="2.2"/><circle cx="73" cy="45" r="7.6" fill="#FDF6E3" fill-opacity=".35" stroke="'+INK+'" stroke-width="2.2"/><path d="M54.6 44.5h10.8" stroke="'+INK+'" stroke-width="2.2"/><path d="M84 30 106 4c4 9 2 19-9 24z" fill="#FDF6E3" stroke="'+INK+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M84 30 101 10" stroke="'+COB+'" stroke-width="2" stroke-linecap="round"/>':"")
   /* tile-diamond sparkles when celebrating */
   +(cheer?'<path d="M14 18l4 5-4 5-4-5z" fill="'+MARI+'" stroke="'+INK+'" stroke-width="1.6" stroke-linejoin="round"/><path d="M106 12l3.4 4.2-3.4 4.2-3.4-4.2z" fill="'+COB+'"/><path d="M98 34l2.6 3.2-2.6 3.2-2.6-3.2z" fill="'+TERRA+'"/><path d="M24 4l2.6 3.2L24 10.4l-2.6-3.2z" fill="'+TERRA+'"/>':"")
   +'</svg>'}

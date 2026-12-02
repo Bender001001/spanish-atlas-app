@@ -15,6 +15,8 @@ function saveUI(){try{localStorage.setItem(UI_KEY,JSON.stringify(UI))}catch(e){}
 /* t("key", {n:3}): current language -> English -> the key itself. */
 function t(k,v){let s=(TXT[UI.lang]||{})[k];if(s===undefined)s=TXT.en[k];if(s===undefined)s=k;
  return v?String(s).replace(/\{(\w+)\}/g,(m,n)=>n in v?v[n]:m):s}
+/* the saved default name "Escudero" is NOT a name the user chose, so it is never used in greetings or shown in Settings */
+function userName(){const n=(typeof S!=="undefined"&&S&&S.name||"").trim();return n&&n!=="Escudero"?n:""}
 function reduceMotion(){try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return false}}
 function fxOn(){return UI.fx&&!reduceMotion()}
 function darkNow(){if(UI.theme==="dark")return true;if(UI.theme==="light")return false;try{return !!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){return false}}
@@ -31,7 +33,13 @@ function cssv(n,fb){try{const v=getComputedStyle(document.documentElement).getPr
 function ic(name,cls){return '<svg class="ic'+(cls?" "+cls:"")+'" aria-hidden="true" focusable="false"><use href="#i-'+name+'"/></svg>'}
 /* ---- answer feedback: a short animation + a haptic tap + an optional soft sound ----
    Colour is never the only signal: fbBadge() always carries an icon AND a word. */
-function fbBadge(kind){return '<span class="fb '+(kind==="ok"?"ok":"bad")+'" role="status">'+ic(kind==="ok"?"check":"x")+'<span>'+esc(t(kind==="ok"?"fb.ok":"fb.bad"))+'</span></span>'}
+/* words in the interface language, with the OTHER language's word small beneath (Correct / Correcto, Not quite / Todavía no) */
+function fbBadge(kind){const k=kind==="ok"?"fb.ok":"fb.bad",o=UI.lang==="en"?"es":"en";
+ return '<span class="fb '+(kind==="ok"?"ok":"bad")+'" role="status">'+ic(kind==="ok"?"check":"x")+'<span class="fb-w"><span>'+esc(t(k))+'</span><small lang="'+o+'">'+esc(TXT[o][k])+'</small></span></span>'}
+/* a [English, Spanish] pair from one string key, for Anselmo's bubble */
+function bi(k,v){const f=l=>String(TXT[l][k]).replace(/{(w+)}/g,(m,n)=>v&&n in v?v[n]:m);return [f("en"),f("es")]}
+/* mark a quiz option as right or wrong with icon + word, plus the haptic/sound/animation */
+function markOpt(btn,kind,quiet){if(!btn||!btn.classList)return;btn.classList.add(kind==="ok"?"right":"wrong");if(btn.insertAdjacentHTML)btn.insertAdjacentHTML("beforeend",fbBadge(kind));if(!quiet)feedback(kind,btn)}
 let _actx=null;
 function playTone(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;_actx=_actx||new AC();if(_actx.state==="suspended"&&_actx.resume)_actx.resume();
  const now=_actx.currentTime,notes=kind==="ok"?[[523.25,0],[783.99,.11]]:[[246.94,0],[196,.13]];
@@ -41,5 +49,5 @@ function playTone(kind){try{const AC=window.AudioContext||window.webkitAudioCont
 function haptic(kind){try{if(typeof navigator!=="undefined"&&navigator.vibrate)navigator.vibrate(kind==="ok"?12:[16,50,16])}catch(e){}}
 /* feedback("ok"|"bad", element?): called wherever an answer is judged. Settings -> "Animations and sound effects" off silences all of it. */
 function feedback(kind,el){if(!UI.fx)return;
- if(el&&el.classList&&fxOn()){const c=kind==="ok"?"fx-ok":"fx-bad";el.classList.remove("fx-ok","fx-bad");void el.offsetWidth;el.classList.add(c)}
+ if(el&&el.classList&&el.classList.remove&&fxOn()){const c=kind==="ok"?"fx-ok":"fx-bad";el.classList.remove("fx-ok","fx-bad");void el.offsetWidth;el.classList.add(c)}
  haptic(kind);if(UI.sound)playTone(kind)}

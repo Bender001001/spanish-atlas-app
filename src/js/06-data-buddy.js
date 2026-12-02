@@ -1,14 +1,33 @@
-/* ================= DATA: BUDDY (Profesor Anselmo) ================= */
+/* ================= DATA: BUDDY (Profesor Anselmo) =================
+   Anselmo is the scribe-axolotl who comments on your progress. Every line is [English, Spanish]: the bubble shows the English
+   line and a small Spanish line under it (see buddy() in 07-engine.js). */
 const AN={
-greet:["¡Salve! Another day conquering the tongue of Cervantes... well, of Cantinflas, in our case.","Ah, you return. The codex was gathering dust. Ink is cheap; discipline is dear.","Buenos días, escudero. The words will not memorize themselves — believe me, I have asked them politely.","I once knew a man who studied only when motivated. He remains on week one to this day. En fin... ¡a trabajar!","¡Órale! You came back. My faith in humanity rises by approximately three percent."],
-win:["¡Excelente! Had I a trumpet, I would sound it. Alas, I have only this scroll.","Correct! Somewhere in Mexico City, a taquero smiles and knows not why.","¡Así se hace! Your tongue grows sharper than my quill.","Magnífico. I shall record this triumph in the annals. The annals are a sticky note, but still."],
-fail:["Incorrect — but fear not. Even the great scribes blotted their pages. Then they practiced.","Ay... no. But a wrong answer remembered burns brighter than a right one guessed.","Hmm. The word escaped you. Words do that. Hunt it down in the repair drills.","Wrong, but boldly wrong. I respect it. Once more."],
-streak:["A streak! Consistency — rarer than a unicorn and twice as useful.","Your racha grows. Compound interest of the mind, amigo mío."],
-test:["A test approaches. Breathe. You know more than you think — and I have seen what you think.","Examination time. Remember: hesitation is fine; silence is the only true error."],
-nudge:["Psst. Five minutes of review now spares an hour of regret later. Old scribe's arithmetic.","The cards grow restless in their deck. They miss you. I do not — but they do."],
-level:["¡Nivel superado! Your title improves. Your responsibilities, tragically, also.","A new rank! I shall polish your name in the ledger accordingly."]
+greet:[["Another day conquering the tongue of Cervantes... well, of Cantinflas, in our case.","¡Salve! Otro día conquistando la lengua de Cervantes... bueno, la de Cantinflas, en nuestro caso."],
+ ["Ah, you return. The codex was gathering dust. Ink is cheap; discipline is dear.","Ah, regresas. El códice juntaba polvo. La tinta es barata; la disciplina, cara."],
+ ["Good morning, squire. The words will not memorize themselves. Believe me, I have asked them politely.","Buenos días, escudero. Las palabras no se memorizan solas. Créeme, se lo pedí con amabilidad."],
+ ["I once knew a man who studied only when motivated. He remains on week one to this day. Anyway, to work!","Conocí a un hombre que solo estudiaba cuando estaba motivado. Sigue en la semana uno. En fin, ¡a trabajar!"],
+ ["Órale! You came back. My faith in humanity rises by about three percent.","¡Órale! Volviste. Mi fe en la humanidad sube como un tres por ciento."]],
+win:[["Excellent! Had I a trumpet, I would sound it. Alas, I have only this scroll.","¡Excelente! Si tuviera una trompeta, la tocaría. Pero solo tengo este pergamino."],
+ ["Correct! Somewhere in Mexico City, a taquero smiles and knows not why.","¡Correcto! En algún lugar de la Ciudad de México, un taquero sonríe sin saber por qué."],
+ ["That's the way! Your tongue grows sharper than my quill.","¡Así se hace! Tu lengua se afila más que mi pluma."],
+ ["Magnificent. I shall record this triumph in the annals. The annals are a sticky note, but still.","Magnífico. Anotaré este triunfo en los anales. Los anales son una notita adhesiva, pero aun así."]],
+fail:[["Not quite, but fear not. Even the great scribes blotted their pages. Then they practiced.","No del todo, pero tranquilo. Hasta los grandes escribas manchaban sus páginas. Luego practicaban."],
+ ["Ay... no. But a wrong answer remembered burns brighter than a right one guessed.","Ay... no. Pero una respuesta mala que se recuerda brilla más que una buena adivinada."],
+ ["Hmm. The word escaped you. Words do that. Hunt it down in the repair drills.","Mmm. La palabra se te escapó. Las palabras hacen eso. Cázala en la reparación."],
+ ["Wrong, but boldly wrong. I respect it. Once more.","Mal, pero con valentía. Lo respeto. Una vez más."]],
+streak:[["A streak! Consistency is rarer than a unicorn and twice as useful.","¡Una racha! La constancia es más rara que un unicornio y el doble de útil."],
+ ["Your streak grows. Compound interest of the mind, my friend.","Tu racha crece. Interés compuesto de la mente, amigo mío."]],
+test:[["A test approaches. Breathe. You know more than you think, and I have seen what you think.","Se acerca un examen. Respira. Sabes más de lo que crees, y yo he visto lo que crees."],
+ ["Exam time. Remember: hesitation is fine; silence is the only true error.","Hora del examen. Recuerda: dudar está bien; el silencio es el único error de verdad."]],
+nudge:[["Psst. Five minutes of review now spares an hour of regret later. Old scribe's arithmetic.","Psst. Cinco minutos de repaso ahora te ahorran una hora de arrepentimiento. Aritmética de escriba viejo."],
+ ["The cards grow restless in their deck. They miss you. I do not, but they do.","Las tarjetas se inquietan en su mazo. Te extrañan. Yo no, pero ellas sí."]],
+level:[["Level up! Your title improves. Your responsibilities, tragically, also.","¡Nivel superado! Tu título mejora. Tus responsabilidades, por desgracia, también."],
+ ["A new rank! I shall polish your name in the ledger accordingly.","¡Un nuevo rango! Voy a sacarle brillo a tu nombre en el libro."]]
 };
 const RANKS=["Peregrino","Aprendiz","Escudero","Callejero","Charlador","Cuate","Compadre","Cronista","Trovador","Erudito","Maestro","Leyenda del Barrio"];
+const RANKS_EN=["Pilgrim","Apprentice","Squire","Street-smart","Chatterbox","Buddy","Pal","Chronicler","Troubadour","Scholar","Master","Neighborhood Legend"];
+/* a rank is shown as the Spanish title with its English meaning: "Peregrino (Pilgrim)" */
+function rankName(l){return RANKS[l-1]+" ("+RANKS_EN[l-1]+")"}
 const LV=[0,150,400,800,1400,2200,3200,4500,6000,8000,10500,13500];
 const ACH=[
 ["r1","Primeras Palabras","Complete your first review",s=>s.stats.reviews>=1],

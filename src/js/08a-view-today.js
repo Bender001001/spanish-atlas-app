@@ -18,7 +18,7 @@ function renderPanel(){const d=day(),due=dueCards().length,nw=newCards().length,
  const hrs=Object.values(S.days).reduce((a,x)=>a+x.min,0)/60,min=d.min||0;
  const gh=new Date().getHours(),greet=t(gh<12?"greet.morning":gh<19?"greet.afternoon":"greet.evening");
  const L=nextLesson(),n=L?lessonNum(L.id):0,started=(S.lessonsDone||[]).length>0;
- let h='<div class="t-top"><h1 class="t-h">'+esc(t("home.hello",{greet:greet,name:S.name}))+'</h1><p class="muted">'+esc(t("home.week",{w:S.week}))+" · "+esc(due?t("home.due",{n:due}):t("home.caught"))+'</p></div>';
+ let h='<div class="t-top"><h1 class="t-h">'+esc(userName()?t("home.hello",{greet:greet,name:userName()}):t("home.hello0",{greet:greet}))+'</h1><p class="muted">'+esc(t("home.week",{w:S.week}))+" · "+esc(due?t("home.due",{n:due}):t("home.caught"))+'</p></div>';
  /* up-next card: one big button */
  h+='<section class="next-card"><svg class="tile-strip" aria-hidden="true" focusable="false"><rect width="100%" height="14" fill="url(#pat-tile)"/></svg><div class="nx-row"><div class="nx-txt">';
  if(L){h+='<span class="kick">'+esc(t("lsn.kicker",{n:n}))+'</span><h2>'+esc(L.title)+'</h2><p>'+esc(L.goal)+'</p>'}
@@ -40,7 +40,7 @@ function renderPanel(){const d=day(),due=dueCards().length,nw=newCards().length,
  /* the older dashboard, below the fold */
  const l=lvlOf(S.xp),lo=LV[l-1],hi=LV[l]||LV[11]+3000,pc=Math.min(100,Math.round((S.xp-lo)/(hi-lo)*100));
  h+='<h2 class="sect2">'+esc(t("home.more"))+'</h2>'
-  +'<div class="card"><div class="spread"><b>'+esc(t("hdr.level",{n:l,rank:RANKS[l-1]}))+'</b><span class="muted">'+S.xp+' XP · $'+S.pesos+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+pc+'%"></i></div>'
+  +'<div class="card"><div class="spread"><b>'+esc(t("hdr.level",{n:l,rank:rankName(l)}))+'</b><span class="muted">'+S.xp+' XP · $'+S.pesos+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+pc+'%"></i></div>'
   +'<div class="statrow"><div><span class="n">'+known+'</span><span class="l">'+esc(t("home.words"))+'</span></div><div><span class="n">'+mast+'</span><span class="l">'+esc(t("home.mastered"))+'</span></div><div><span class="n">'+hrs.toFixed(1)+'h</span><span class="l">'+esc(t("home.total"))+'</span></div></div></div>';
  h+='<div class="card"><h3>'+esc(t("quest.title"))+'</h3>'+quests().map(x=>'<div class="quest'+(x.done?" done":"")+'"><div class="chk" aria-hidden="true">'+(x.done?ic("check"):"")+'</div><div class="qt">'+esc(x.t)+' <span class="muted">('+x.p+')</span></div><div class="qxp">+'+x.xp+'</div></div>').join("")+'<p class="muted" style="margin-top:8px">'+esc(t("quest.hint"))+'</p></div>';
  h+='<div class="grid2" style="margin-bottom:12px"><button class="btn ghost wide" onclick="startReview()">'+esc(t("rev.srs.btn",{n:due}))+'</button><button class="btn ghost wide" onclick="startNew()">'+esc(t("rev.new.btn",{n:Math.min(nw,15)}))+'</button></div>';
@@ -51,3 +51,10 @@ function renderPanel(){const d=day(),due=dueCards().length,nw=newCards().length,
  h+='<div class="card"><h3>'+esc(t("weak.title"))+'</h3>'+(weak.length?weak.map(w=>{const c=BYID[w[0]];return c?'<div class="spread" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="es">'+esc(c.es)+'</span><span class="muted">'+esc(c.en)+' · '+esc(t("weak.miss",{n:w[1]}))+'</span></div>':""}).join("")+'<button class="btn sm ghost" style="margin-top:10px" onclick="startRepair()">'+esc(t("weak.fix"))+'</button>':'<p class="muted">'+esc(t("weak.none"))+'</p>')+'</div>';
  h+='<div class="card"><h3>'+esc(t("ach.title",{n:S.ach.length,m:ACH.length}))+'</h3>'+ACH.map(a=>'<span class="chip'+(S.ach.includes(a[0])?" got":"")+'" title="'+esc(a[2])+'">'+(S.ach.includes(a[0])?ic("check"):"")+esc(a[1])+'</span>').join("")+'</div>';
  $("#view").innerHTML=h;drawDays();questCheck()}
+/* ================= VIEW: MORE (Arena, Codex, Cantina, then Settings, Help, Replay intro) ================= */
+function moreBack(){return '<button class="btn sm ghost more-back" onclick="go(\'more\')">'+ic("back")+esc(t("more.back"))+'</button>'}
+function renderMore(){
+ const row=(fn,icn,k,cls)=>'<li class="'+(cls||"")+'"><button onclick="'+fn+'"><span class="mr-ic">'+ic(icn)+'</span><span class="mr-t"><b>'+esc(t("more."+k))+'</b><span class="muted">'+esc(t("more."+k+".d"))+'</span></span>'+ic("arrow","go")+'</button></li>';
+ $("#view").innerHTML='<h2 class="sect"><small>'+esc(t("more.kicker"))+'</small>'+esc(t("more.title"))+'</h2>'
+  +'<ul class="morelist">'+row("go(\'arena\')","arena","arena","big")+row("go(\'codex\')","codex","codex","big")+row("go(\'cantina\')","cantina","cantina","big")+'</ul>'
+  +'<ul class="morelist small">'+row("openSettings()","sliders","settings")+row("openTutorial()","help","help")+row("showIntro()","replay","intro")+'</ul>'}

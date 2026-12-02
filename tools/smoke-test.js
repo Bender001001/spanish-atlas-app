@@ -146,6 +146,54 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  introSkip();if(!UI.intro||!loadUI().intro)throw new Error("intro skip must be remembered");
  UI=Object.assign({},UI_DEFAULT);UI.intro=true;saveUI();S.lessonsDone=[];
 })();
+/* --- Design refresh, phase 2: 4 tabs + More, greeting, bilingual answer words, tour, Anselmo, no leftover Spanish interface --- */
+(function(){
+ var V_=function(){return document.querySelector("#view").innerHTML};
+ UI.lang="en";renderNav();var nv=document.querySelector("#nav").innerHTML;
+ if(nv.split("<button").length-1!==4)throw new Error("the bottom nav must have exactly 4 tabs");
+ ["today","lessons","review","more"].forEach(function(k){if(nv.indexOf(TXT.en["nav."+k])<0)throw new Error("nav tab missing: "+k)});
+ ["Arena","Codex","Cantina"].forEach(function(w){if(nv.indexOf(">"+w)>=0)throw new Error(w+" must live under More, not in the nav")});
+ if(!MORE_VIEWS.every(function(v){return navOn("more",v)===true})||navOn("more","panel"))throw new Error("More must stay highlighted inside Arena/Codex/Cantina only");
+ renderMore();var mv=V_();
+ ["go('arena')","go('codex')","go('cantina')","openSettings()","openTutorial()","showIntro()"].forEach(function(x){if(mv.indexOf(x)<0)throw new Error("More is missing "+x)});
+ [TXT.en["more.arena.d"],TXT.en["more.codex.d"],TXT.en["more.cantina.d"]].forEach(function(x){if(mv.indexOf(esc(x))<0)throw new Error("More subtitle missing: "+x)});
+ /* greeting: no name until the user sets one; the saved default "Escudero" is never used */
+ var nm=S.name;S.name="Escudero";renderPanel();var g0=V_();
+ if(g0.indexOf("Escudero")>=0||g0.indexOf("Good ")<0||userName()!=="")throw new Error("the default name Escudero must not appear in the greeting");
+ S.name="Ana";renderPanel();if(V_().indexOf(", Ana.")<0)throw new Error("a chosen name must appear in the greeting");S.name=nm;
+ /* answer words: Correct / Not quite with the Spanish word small beneath; options get the words too */
+ var okb=fbBadge("ok"),nob=fbBadge("bad");
+ if(okb.indexOf(">Correct<")<0||okb.indexOf(">Correcto<")<0||okb.indexOf("<small")<0||nob.indexOf(">Not quite<")<0||nob.indexOf(">"+TXT.es["fb.bad"]+"<")<0)throw new Error("fbBadge: English word with the Spanish word small");
+ var opt={cls:[],html:"",classList:{add:function(c){this.p.cls.push(c)},p:null},insertAdjacentHTML:function(w,h){this.html+=h}};opt.classList.p=opt;
+ markOpt(opt,"ok");if(opt.cls.join()!=="right"||opt.html.indexOf("Correct")<0)throw new Error("a right option must get the word Correct");
+ var o2={cls:[],html:"",classList:{add:function(c){o2.cls.push(c)}},insertAdjacentHTML:function(w,h){o2.html+=h}};markOpt(o2,"bad");if(o2.cls.join()!=="wrong"||o2.html.indexOf("Not quite")<0)throw new Error("a wrong option must get the words Not quite");
+ /* tour: matches the new tabs, English by default, Spanish when asked */
+ openTutorial();if(TUT.length!==9)throw new Error("tour must have 9 pages");
+ var all=TUT.map(function(p){return p[0]+" "+p[1]}).join(" ");
+ if(/Panel|Estudiar|Estudia/.test(all)||all.indexOf("More")<0||all.indexOf("Today")<0||all.indexOf("Review")<0)throw new Error("tour text must describe the new tabs");
+ UI.lang="es";openTutorial();if(TUT[0][0].indexOf("Bienvenido")<0)throw new Error("Spanish tour missing");UI.lang="en";openTutorial();
+ /* Anselmo: every line is [English, Spanish]; the bubble shows both, the Spanish one small */
+ Object.keys(AN).forEach(function(k){AN[k].forEach(function(m){if(!Array.isArray(m)||!m[0]||!m[1])throw new Error("AN."+k+" lines must be [English, Spanish] pairs")})});
+ buddy(pick(AN.win));var bt=document.querySelector("#buddy-txt").innerHTML;if(bt.indexOf("bd-en")<0||bt.indexOf("bd-es")<0)throw new Error("the bubble must show English and a small Spanish line");
+ buddy(pick(AN.fail),bi("bs.fail"));
+ /* settings: a Replay intro button, and no gear that reads like a sun */
+ openSettings();var st=document.querySelector("#modal-root").innerHTML;if(st.indexOf("showIntro()")<0||st.indexOf(esc(t("set.replay")))<0)throw new Error("Settings needs a Replay intro button");closeModal();
+ if(renderHeader.toString().indexOf("gear")>=0)throw new Error("the settings icon must not be the old gear");
+ /* nothing of the old Spanish interface is left on the remaining screens (content words are not interface) */
+ var OLD=["Volver","Escuchar","Siguiente","Anterior","Repasar","Aprender","Pelear","Fase ","Cabina","Ajustes","Confirmar","Reiniciar","Descartar","Panel","Estudiar"];
+ var scan=function(name,fn){fn();var h=V_().replace(/<small lang="es">.*?<[/]small>/g,"");OLD.forEach(function(w){if(h.indexOf(w)>=0)throw new Error(name+" still has Spanish interface text: "+w)})};
+ S.week=26;S.lessonsDone=[];
+ scan("Arena",renderArena);scan("Bosses",renderBossList);scan("Skill tree",renderSkillTree);scan("Review hub",renderLearn);scan("More",renderMore);
+ scan("Codex",renderCodex);
+ ["jerga","dichos","trampas","gratis","datos","media"].forEach(function(tb){CTAB=tb;scan("Cantina "+tb,renderCantina)});CTAB="jerga";
+ scan("Stories",renderStoryList);scan("Dialogues",renderDlgList);scan("Shadow booth",shadowCard);
+ scan("Conjugation",function(){startConj()});scan("Analytics",function(){ADEMO=null;renderAnalytics()});ADEMO=null;
+ scan("Today",renderPanel);
+ /* Spanish interface still works end to end on the same screens */
+ UI.lang="es";["renderArena","renderBossList","renderSkillTree","renderCodex","renderCantina","renderMore","renderStoryList","renderDlgList","shadowCard","renderAnalytics","renderPanel","renderLearn"].forEach(function(fn){global[fn]?global[fn]():eval(fn+"()")});
+ if(V_().length<100)throw new Error("Spanish interface renders nothing");
+ UI=Object.assign({},UI_DEFAULT);UI.intro=true;saveUI();S.week=1;
+})();
 /* --- Atlas cards (lesson recall items) in the review scheduler --- */
 (function(){
  var sv={w:S.week,c:S.cards,m:S.miss,d:S.lessonsDone,t:S.atlasText,r:S.atlasRetired,days:S.days};

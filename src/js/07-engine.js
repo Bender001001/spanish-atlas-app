@@ -38,7 +38,7 @@ function edayISO(n){return new Date(n*864e5).toISOString().slice(0,10)}
 function day(){const k=today();if(!S.days[k])S.days[k]={min:0,rev:0,game:0,shadow:0,nw:0,chest:false,conj:0,dlg:0,story:0};return S.days[k]}
 function markActive(){const t=today();if(S.lastActive!==t){const y=new Date(Date.now()-864e5);const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");S.streak=(S.lastActive===yk)?S.streak+1:1;S.bestStreak=Math.max(S.bestStreak,S.streak);S.lastActive=t;if(S.streak>1&&S.streak%3===0)buddy(pick(AN.streak))}}
 function lvlOf(xp){let l=1;for(let i=0;i<LV.length;i++)if(xp>=LV[i])l=i+1;return Math.min(l,12)}
-function addXP(n){const before=lvlOf(S.xp);S.xp+=n;markActive();const after=lvlOf(S.xp);renderHeader();if(after>before){buddy(pick(AN.level)+" "+t("buddy.level",{rank:RANKS[after-1]}));toast("↑ "+t("level.up",{n:after,rank:RANKS[after-1]}));const xf=document.getElementById("xp-fill");if(xf){xf.classList.add("leveling");setTimeout(()=>xf.classList.remove("leveling"),1600)}}checkAch();save()}
+function addXP(n){const before=lvlOf(S.xp);S.xp+=n;markActive();const after=lvlOf(S.xp);renderHeader();if(after>before){buddy(pick(AN.level),bi("buddy.level",{rank:rankName(after)}));toast("↑ "+t("level.up",{n:after,rank:rankName(after)}));const xf=document.getElementById("xp-fill");if(xf){xf.classList.add("leveling");setTimeout(()=>xf.classList.remove("leveling"),1600)}}checkAch();save()}
 function addPesos(n){S.pesos+=n;renderHeader();save()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -101,7 +101,10 @@ function speakTTS(t,rate,pitch,voiceOverride){if(!("speechSynthesis" in window))
 const $=s=>document.querySelector(s);
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 let buddyT=null;
-function buddy(t){$("#buddy-txt").textContent=t;$("#buddy").classList.add("show");clearTimeout(buddyT);buddyT=setTimeout(hideBuddy,9000)}
+/* Anselmo's bubble: English line, then a small Spanish line. Each argument is a [en,es] pair (AN.*, bi()) or a plain English string; they are joined in order. */
+function buddy(){const en=[],es=[];[].slice.call(arguments).forEach(a=>{if(Array.isArray(a)){en.push(a[0]);if(a[1])es.push(a[1])}else if(a)en.push(String(a))});
+ $("#buddy-txt").innerHTML='<span class="bd-en">'+esc(en.join(" "))+'</span>'+(es.length?'<span class="bd-es" lang="es">'+esc(es.join(" "))+'</span>':"");
+ $("#buddy").classList.add("show");clearTimeout(buddyT);buddyT=setTimeout(hideBuddy,9000)}
 function hideBuddy(){$("#buddy").classList.remove("show")}
 function modal(html){const r=$("#modal-root");r.innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+html+'</div></div>'}
 function closeModal(){$("#modal-root").innerHTML=""}
@@ -110,7 +113,7 @@ function closeModal(){$("#modal-root").innerHTML=""}
 function renderHeader(){const st=$("#pill-streak");if(st)st.innerHTML=ic("flame")+"<span><b>"+S.streak+"</b><span class=\"sr\"> "+esc(t("hdr.streak"))+"</span></span>";
  if(st&&st.setAttribute)st.setAttribute("title",t("hdr.streak"));
  const hb=$("#btn-help");if(hb){hb.innerHTML=ic("help");if(hb.setAttribute)hb.setAttribute("aria-label",t("hdr.help"))}
- const sb=$("#btn-settings");if(sb){sb.innerHTML=ic("gear");if(sb.setAttribute)sb.setAttribute("aria-label",t("hdr.settings"))}}
+ const sb=$("#btn-settings");if(sb){sb.innerHTML=ic("sliders");if(sb.setAttribute)sb.setAttribute("aria-label",t("hdr.settings"))}}
 function checkAch(){ACH.forEach(a=>{if(!S.ach.includes(a[0])&&a[3](S)){S.ach.push(a[0]);toast(t("ach.toast",{name:a[1]}));addPesos(25)}})}
 /* ================= QUESTS & CHEST ================= */
 function quests(){const d=day();return[
@@ -127,12 +130,15 @@ function openChest(){const roll=Math.random();let re,ic="✦";
 /* ================= ROUTER ================= */
 let VIEW="panel";
 /* Bottom navigation, built from the strings. Today / Lessons / Review carry BOTH languages at all times ("Lessons / Lecciones"). */
-const NAV=[["panel","today",1],["lessons","lessons",1],["learn","review",1],["arena","arena",0],["codex","codex",0],["cantina","cantina",0]];
+const NAV=[["panel","today"],["lessons","lessons"],["learn","review"],["more","more"]];
+/* Arena, Codex and Cantina live under the More tab, so More stays highlighted inside them */
+const MORE_VIEWS=["more","arena","codex","cantina"];
+function navOn(tab,v){return tab===v||(tab==="more"&&MORE_VIEWS.includes(v))}
 function renderNav(){const n=$("#nav");if(!n)return;const other=UI.lang==="en"?"es":"en";
  n.innerHTML=NAV.map(x=>{const a=t("nav."+x[1]),b=TXT[other]["nav."+x[1]];
-  return '<button data-v="'+x[0]+'" class="'+(VIEW===x[0]?"on":"")+'" aria-label="'+esc(x[2]?TXT.en["nav."+x[1]]+" / "+TXT.es["nav."+x[1]]:a)+'" onclick="go(\x27'+x[0]+'\x27)">'+ic(x[1])+'<span class="nl">'+esc(a)+(x[2]?"<i>"+esc(b)+"</i>":"")+"</span></button>"}).join("");
+  return '<button data-v="'+x[0]+'" class="'+(navOn(x[0],VIEW)?"on":"")+'" aria-label="'+esc(TXT.en["nav."+x[1]]+" / "+TXT.es["nav."+x[1]])+'" onclick="go(\x27'+x[0]+'\x27)">'+ic(x[1])+'<span class="nl">'+esc(a)+"<i>"+esc(b)+"</i></span></button>"}).join("");
  if(n.setAttribute)n.setAttribute("aria-label",t("nav.aria"))}
-function go(v){recReset();VIEW=v;document.body.dataset.zone=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
- ({panel:renderPanel,lessons:renderLessonList,learn:renderLearn,arena:renderArena,codex:renderCodex,cantina:renderCantina})[v]();
+function go(v){recReset();VIEW=v;document.body.dataset.zone=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",navOn(b.dataset.v,v)));
+ ({panel:renderPanel,lessons:renderLessonList,learn:renderLearn,more:renderMore,arena:renderArena,codex:renderCodex,cantina:renderCantina})[v]();
  const vw=$("#view");vw.classList.remove("fade");void vw.offsetWidth;vw.classList.add("fade");
  if(Math.random()<0.18)buddy(pick(AN.greet));window.scrollTo(0,0)}

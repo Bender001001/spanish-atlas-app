@@ -10,7 +10,7 @@ setInterval(()=>{if(document.visibilityState==="visible"){day().min+=0.5;save()}
 document.addEventListener("keydown",e=>{var fc=document.getElementById("fc");if(!fc)return;if(e.key===" "||e.code==="Space"){e.preventDefault();fc.classList.toggle("flip")}else if(e.key>="1"&&e.key<="4"){ans(+e.key-1)}});
 pwaInit();persistStorage();
 document.querySelector("#btn-help").addEventListener("click",openTutorial);
-applyUI();renderNav();renderHeader();go("panel");
+applyUI();renderNav();{const av=$("#buddy-av");if(av)av.innerHTML=axolotl("scribe",48)}renderHeader();go("panel");
 /* First run only: a skippable 3-card intro, then straight to Lesson 1. Anyone who already has progress (or saw the old tutorial) never sees it. */
 const HAS_PROGRESS=S.tut||S.xp>0||Object.keys(S.cards||{}).length>0||(S.lessonsDone||[]).length>0;
 if(!UI.intro&&HAS_PROGRESS){UI.intro=true;saveUI()}

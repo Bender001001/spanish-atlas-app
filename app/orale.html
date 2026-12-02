@@ -2815,7 +2815,9 @@ canvas.chart {
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
-    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.7" style="fill:currentColor"/><circle cx="12" cy="12" r="1.7" style="fill:currentColor"/><circle cx="18.5" cy="12" r="1.7" style="fill:currentColor"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4h4"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.2.9-1.2 1.8"/><path d="M12 17h.01"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
@@ -2838,7 +2840,7 @@ canvas.chart {
   </header>
   <main id="view" role="main"></main>
   <nav id="nav" role="navigation"></nav>
-  <div id="buddy" role="status"><span id="buddy-txt"></span><button class="bx" onclick="hideBuddy()" aria-label="Close">×</button></div>
+  <div id="buddy" role="status"><span id="buddy-av" aria-hidden="true"></span><div class="bd-body"><span class="bd-name">Anselmo</span><span id="buddy-txt"></span></div><button class="bx" onclick="hideBuddy()" aria-label="Close">×</button></div>
   <div id="modal-root"></div>
 </div>
 <script>
@@ -3281,6 +3283,10 @@ function t(k, v) {
   if (s === void 0) s = k;
   return v ? String(s).replace(/\{(\w+)\}/g, (m, n) => n in v ? v[n] : m) : s;
 }
+function userName() {
+  const n = (typeof S !== "undefined" && S && S.name || "").trim();
+  return n && n !== "Escudero" ? n : "";
+}
 function reduceMotion() {
   try {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -3332,7 +3338,18 @@ function ic(name, cls) {
   return '<svg class="ic' + (cls ? " " + cls : "") + '" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>';
 }
 function fbBadge(kind) {
-  return '<span class="fb ' + (kind === "ok" ? "ok" : "bad") + '" role="status">' + ic(kind === "ok" ? "check" : "x") + "<span>" + esc(t(kind === "ok" ? "fb.ok" : "fb.bad")) + "</span></span>";
+  const k = kind === "ok" ? "fb.ok" : "fb.bad", o = UI.lang === "en" ? "es" : "en";
+  return '<span class="fb ' + (kind === "ok" ? "ok" : "bad") + '" role="status">' + ic(kind === "ok" ? "check" : "x") + '<span class="fb-w"><span>' + esc(t(k)) + '</span><small lang="' + o + '">' + esc(TXT[o][k]) + "</small></span></span>";
+}
+function bi(k, v) {
+  const f = (l) => String(TXT[l][k]).replace(/{(w+)}/g, (m, n) => v && n in v ? v[n] : m);
+  return [f("en"), f("es")];
+}
+function markOpt(btn, kind, quiet) {
+  if (!btn || !btn.classList) return;
+  btn.classList.add(kind === "ok" ? "right" : "wrong");
+  if (btn.insertAdjacentHTML) btn.insertAdjacentHTML("beforeend", fbBadge(kind));
+  if (!quiet) feedback(kind, btn);
 }
 let _actx = null;
 function playTone(kind) {
@@ -3365,7 +3382,7 @@ function haptic(kind) {
 }
 function feedback(kind, el) {
   if (!UI.fx) return;
-  if (el && el.classList && fxOn()) {
+  if (el && el.classList && el.classList.remove && fxOn()) {
     const c = kind === "ok" ? "fx-ok" : "fx-bad";
     el.classList.remove("fx-ok", "fx-bad");
     void el.offsetWidth;
@@ -3376,15 +3393,15 @@ function feedback(kind, el) {
 }
 let _axN = 0;
 function axolotl(mood, px) {
-  mood = mood === "cheer" ? "cheer" : "idle";
+  mood = mood === "cheer" ? "cheer" : mood === "scribe" ? "scribe" : "idle";
   px = px || 96;
-  const id = "axb" + ++_axN, cheer = mood === "cheer";
+  const id = "axb" + ++_axN, cheer = mood === "cheer", scribe = mood === "scribe";
   const INK = "#14213D", PEACH = "#F7C7B4", BELLY = "#FDE3D6", TERRA = "#B8482C", TERRA2 = "#D9694A", COB = "#1A4B8C", MARI = "#F5A623";
   const gill = (side) => {
     const m = side === "l" ? -1 : 1, x = 60 + m * 27;
     return '<g class="ax-gill ax-' + side + '" style="transform-origin:' + (60 + m * 24) + 'px 46px">' + [[-9, -17], [2, -22], [13, -17]].map((p) => '<path d="M' + (60 + m * 24) + " " + (46 + p[0] * 0.5) + "Q" + (x + m * 10) + " " + (46 + p[0]) + " " + (x + m * (17 + Math.abs(p[1]) * 0.25)) + " " + (46 + p[1] * 0.62 + p[0] * 0.4) + '" stroke="' + TERRA + '" stroke-width="4.6" stroke-linecap="round" fill="none"/><circle cx="' + (x + m * (17 + Math.abs(p[1]) * 0.25)) + '" cy="' + (46 + p[1] * 0.62 + p[0] * 0.4) + '" r="3.7" fill="' + TERRA2 + '" stroke="' + TERRA + '" stroke-width="1.6"/>').join("") + "</g>";
   };
-  return '<svg class="axolotl' + (cheer ? " cheer" : "") + '" width="' + px + '" height="' + Math.round(px * 0.86) + '" viewBox="0 0 120 103" aria-hidden="true" focusable="false"><defs><clipPath id="' + id + '"><ellipse cx="60" cy="72" rx="35" ry="21"/></clipPath></defs><path d="M92 76c12-2 20-9 22-17-1 11-7 22-24 26z" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="60" cy="72" rx="35" ry="21" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><g clip-path="url(#' + id + ')"><rect x="22" y="66" width="76" height="9" fill="' + COB + '"/><rect x="22" y="69.2" width="76" height="2.6" fill="' + MARI + '"/>' + [34, 48, 62, 76, 90].map((x) => '<path d="M' + x + ' 68.2l2.4 2.4-2.4 2.4-2.4-2.4z" fill="#FDF6E3"/>').join("") + '</g><ellipse cx="60" cy="72" rx="35" ry="21" fill="none" stroke="' + INK + '" stroke-width="2.4"/>' + (cheer ? '<path d="M36 64c-9-3-13-11-12-20 1 -2 5-2 5 1 0 6 4 10 11 12z" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M84 64c9-3 13-11 12-20-1-2-5-2-5 1 0 6-4 10-11 12z" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' : '<ellipse cx="40" cy="91" rx="8.5" ry="5.2" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="80" cy="91" rx="8.5" ry="5.2" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/>') + '<ellipse cx="50" cy="91.5" rx="8" ry="5" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="70" cy="91.5" rx="8" ry="5" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/>' + gill("l") + gill("r") + '<ellipse cx="60" cy="47" rx="30" ry="24" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="60" cy="56" rx="19" ry="11" fill="' + BELLY + '"/><circle cx="47" cy="45" r="3.6" fill="' + INK + '"/><circle cx="73" cy="45" r="3.6" fill="' + INK + '"/><circle cx="48.2" cy="43.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="43.8" r="1.1" fill="#fff"/><circle cx="40" cy="53" r="3.4" fill="' + TERRA2 + '" opacity=".55"/><circle cx="80" cy="53" r="3.4" fill="' + TERRA2 + '" opacity=".55"/>' + (cheer ? '<path d="M51 54q9 11 18 0z" fill="' + INK + '"/><path d="M55 58.6q5 3 10 0" stroke="' + TERRA2 + '" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M52 55q8 6.5 16 0" stroke="' + INK + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>') + (cheer ? '<path d="M14 18l4 5-4 5-4-5z" fill="' + MARI + '" stroke="' + INK + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M106 12l3.4 4.2-3.4 4.2-3.4-4.2z" fill="' + COB + '"/><path d="M98 34l2.6 3.2-2.6 3.2-2.6-3.2z" fill="' + TERRA + '"/><path d="M24 4l2.6 3.2L24 10.4l-2.6-3.2z" fill="' + TERRA + '"/>' : "") + "</svg>";
+  return '<svg class="axolotl' + (cheer ? " cheer" : "") + '" width="' + px + '" height="' + Math.round(px * 0.86) + '" viewBox="0 0 120 103" aria-hidden="true" focusable="false"><defs><clipPath id="' + id + '"><ellipse cx="60" cy="72" rx="35" ry="21"/></clipPath></defs><path d="M92 76c12-2 20-9 22-17-1 11-7 22-24 26z" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="60" cy="72" rx="35" ry="21" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><g clip-path="url(#' + id + ')"><rect x="22" y="66" width="76" height="9" fill="' + COB + '"/><rect x="22" y="69.2" width="76" height="2.6" fill="' + MARI + '"/>' + [34, 48, 62, 76, 90].map((x) => '<path d="M' + x + ' 68.2l2.4 2.4-2.4 2.4-2.4-2.4z" fill="#FDF6E3"/>').join("") + '</g><ellipse cx="60" cy="72" rx="35" ry="21" fill="none" stroke="' + INK + '" stroke-width="2.4"/>' + (cheer ? '<path d="M36 64c-9-3-13-11-12-20 1 -2 5-2 5 1 0 6 4 10 11 12z" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M84 64c9-3 13-11 12-20-1-2-5-2-5 1 0 6-4 10-11 12z" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' : '<ellipse cx="40" cy="91" rx="8.5" ry="5.2" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="80" cy="91" rx="8.5" ry="5.2" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/>') + '<ellipse cx="50" cy="91.5" rx="8" ry="5" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="70" cy="91.5" rx="8" ry="5" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/>' + gill("l") + gill("r") + '<ellipse cx="60" cy="47" rx="30" ry="24" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="60" cy="56" rx="19" ry="11" fill="' + BELLY + '"/><circle cx="47" cy="45" r="3.6" fill="' + INK + '"/><circle cx="73" cy="45" r="3.6" fill="' + INK + '"/><circle cx="48.2" cy="43.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="43.8" r="1.1" fill="#fff"/><circle cx="40" cy="53" r="3.4" fill="' + TERRA2 + '" opacity=".55"/><circle cx="80" cy="53" r="3.4" fill="' + TERRA2 + '" opacity=".55"/>' + (cheer ? '<path d="M51 54q9 11 18 0z" fill="' + INK + '"/><path d="M55 58.6q5 3 10 0" stroke="' + TERRA2 + '" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M52 55q8 6.5 16 0" stroke="' + INK + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>') + (scribe ? '<circle cx="47" cy="45" r="7.6" fill="#FDF6E3" fill-opacity=".35" stroke="' + INK + '" stroke-width="2.2"/><circle cx="73" cy="45" r="7.6" fill="#FDF6E3" fill-opacity=".35" stroke="' + INK + '" stroke-width="2.2"/><path d="M54.6 44.5h10.8" stroke="' + INK + '" stroke-width="2.2"/><path d="M84 30 106 4c4 9 2 19-9 24z" fill="#FDF6E3" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M84 30 101 10" stroke="' + COB + '" stroke-width="2" stroke-linecap="round"/>' : "") + (cheer ? '<path d="M14 18l4 5-4 5-4-5z" fill="' + MARI + '" stroke="' + INK + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M106 12l3.4 4.2-3.4 4.2-3.4-4.2z" fill="' + COB + '"/><path d="M98 34l2.6 3.2-2.6 3.2-2.6-3.2z" fill="' + TERRA + '"/><path d="M24 4l2.6 3.2L24 10.4l-2.6-3.2z" fill="' + TERRA + '"/>' : "") + "</svg>";
 }
 Object.assign(TXT.en, {
   "nav.more": "More",
@@ -5558,15 +5575,47 @@ const ST = [
   }
 ];
 const AN = {
-  greet: ["\xA1Salve! Another day conquering the tongue of Cervantes... well, of Cantinflas, in our case.", "Ah, you return. The codex was gathering dust. Ink is cheap; discipline is dear.", "Buenos d\xEDas, escudero. The words will not memorize themselves \u2014 believe me, I have asked them politely.", "I once knew a man who studied only when motivated. He remains on week one to this day. En fin... \xA1a trabajar!", "\xA1\xD3rale! You came back. My faith in humanity rises by approximately three percent."],
-  win: ["\xA1Excelente! Had I a trumpet, I would sound it. Alas, I have only this scroll.", "Correct! Somewhere in Mexico City, a taquero smiles and knows not why.", "\xA1As\xED se hace! Your tongue grows sharper than my quill.", "Magn\xEDfico. I shall record this triumph in the annals. The annals are a sticky note, but still."],
-  fail: ["Incorrect \u2014 but fear not. Even the great scribes blotted their pages. Then they practiced.", "Ay... no. But a wrong answer remembered burns brighter than a right one guessed.", "Hmm. The word escaped you. Words do that. Hunt it down in the repair drills.", "Wrong, but boldly wrong. I respect it. Once more."],
-  streak: ["A streak! Consistency \u2014 rarer than a unicorn and twice as useful.", "Your racha grows. Compound interest of the mind, amigo m\xEDo."],
-  test: ["A test approaches. Breathe. You know more than you think \u2014 and I have seen what you think.", "Examination time. Remember: hesitation is fine; silence is the only true error."],
-  nudge: ["Psst. Five minutes of review now spares an hour of regret later. Old scribe's arithmetic.", "The cards grow restless in their deck. They miss you. I do not \u2014 but they do."],
-  level: ["\xA1Nivel superado! Your title improves. Your responsibilities, tragically, also.", "A new rank! I shall polish your name in the ledger accordingly."]
+  greet: [
+    ["Another day conquering the tongue of Cervantes... well, of Cantinflas, in our case.", "\xA1Salve! Otro d\xEDa conquistando la lengua de Cervantes... bueno, la de Cantinflas, en nuestro caso."],
+    ["Ah, you return. The codex was gathering dust. Ink is cheap; discipline is dear.", "Ah, regresas. El c\xF3dice juntaba polvo. La tinta es barata; la disciplina, cara."],
+    ["Good morning, squire. The words will not memorize themselves. Believe me, I have asked them politely.", "Buenos d\xEDas, escudero. Las palabras no se memorizan solas. Cr\xE9eme, se lo ped\xED con amabilidad."],
+    ["I once knew a man who studied only when motivated. He remains on week one to this day. Anyway, to work!", "Conoc\xED a un hombre que solo estudiaba cuando estaba motivado. Sigue en la semana uno. En fin, \xA1a trabajar!"],
+    ["\xD3rale! You came back. My faith in humanity rises by about three percent.", "\xA1\xD3rale! Volviste. Mi fe en la humanidad sube como un tres por ciento."]
+  ],
+  win: [
+    ["Excellent! Had I a trumpet, I would sound it. Alas, I have only this scroll.", "\xA1Excelente! Si tuviera una trompeta, la tocar\xEDa. Pero solo tengo este pergamino."],
+    ["Correct! Somewhere in Mexico City, a taquero smiles and knows not why.", "\xA1Correcto! En alg\xFAn lugar de la Ciudad de M\xE9xico, un taquero sonr\xEDe sin saber por qu\xE9."],
+    ["That's the way! Your tongue grows sharper than my quill.", "\xA1As\xED se hace! Tu lengua se afila m\xE1s que mi pluma."],
+    ["Magnificent. I shall record this triumph in the annals. The annals are a sticky note, but still.", "Magn\xEDfico. Anotar\xE9 este triunfo en los anales. Los anales son una notita adhesiva, pero aun as\xED."]
+  ],
+  fail: [
+    ["Not quite, but fear not. Even the great scribes blotted their pages. Then they practiced.", "No del todo, pero tranquilo. Hasta los grandes escribas manchaban sus p\xE1ginas. Luego practicaban."],
+    ["Ay... no. But a wrong answer remembered burns brighter than a right one guessed.", "Ay... no. Pero una respuesta mala que se recuerda brilla m\xE1s que una buena adivinada."],
+    ["Hmm. The word escaped you. Words do that. Hunt it down in the repair drills.", "Mmm. La palabra se te escap\xF3. Las palabras hacen eso. C\xE1zala en la reparaci\xF3n."],
+    ["Wrong, but boldly wrong. I respect it. Once more.", "Mal, pero con valent\xEDa. Lo respeto. Una vez m\xE1s."]
+  ],
+  streak: [
+    ["A streak! Consistency is rarer than a unicorn and twice as useful.", "\xA1Una racha! La constancia es m\xE1s rara que un unicornio y el doble de \xFAtil."],
+    ["Your streak grows. Compound interest of the mind, my friend.", "Tu racha crece. Inter\xE9s compuesto de la mente, amigo m\xEDo."]
+  ],
+  test: [
+    ["A test approaches. Breathe. You know more than you think, and I have seen what you think.", "Se acerca un examen. Respira. Sabes m\xE1s de lo que crees, y yo he visto lo que crees."],
+    ["Exam time. Remember: hesitation is fine; silence is the only true error.", "Hora del examen. Recuerda: dudar est\xE1 bien; el silencio es el \xFAnico error de verdad."]
+  ],
+  nudge: [
+    ["Psst. Five minutes of review now spares an hour of regret later. Old scribe's arithmetic.", "Psst. Cinco minutos de repaso ahora te ahorran una hora de arrepentimiento. Aritm\xE9tica de escriba viejo."],
+    ["The cards grow restless in their deck. They miss you. I do not, but they do.", "Las tarjetas se inquietan en su mazo. Te extra\xF1an. Yo no, pero ellas s\xED."]
+  ],
+  level: [
+    ["Level up! Your title improves. Your responsibilities, tragically, also.", "\xA1Nivel superado! Tu t\xEDtulo mejora. Tus responsabilidades, por desgracia, tambi\xE9n."],
+    ["A new rank! I shall polish your name in the ledger accordingly.", "\xA1Un nuevo rango! Voy a sacarle brillo a tu nombre en el libro."]
+  ]
 };
 const RANKS = ["Peregrino", "Aprendiz", "Escudero", "Callejero", "Charlador", "Cuate", "Compadre", "Cronista", "Trovador", "Erudito", "Maestro", "Leyenda del Barrio"];
+const RANKS_EN = ["Pilgrim", "Apprentice", "Squire", "Street-smart", "Chatterbox", "Buddy", "Pal", "Chronicler", "Troubadour", "Scholar", "Master", "Neighborhood Legend"];
+function rankName(l) {
+  return RANKS[l - 1] + " (" + RANKS_EN[l - 1] + ")";
+}
 const LV = [0, 150, 400, 800, 1400, 2200, 3200, 4500, 6e3, 8e3, 10500, 13500];
 const ACH = [
   ["r1", "Primeras Palabras", "Complete your first review", (s) => s.stats.reviews >= 1],
@@ -5713,8 +5762,8 @@ function addXP(n) {
   const after = lvlOf(S.xp);
   renderHeader();
   if (after > before) {
-    buddy(pick(AN.level) + " " + t("buddy.level", { rank: RANKS[after - 1] }));
-    toast("\u2191 " + t("level.up", { n: after, rank: RANKS[after - 1] }));
+    buddy(pick(AN.level), bi("buddy.level", { rank: rankName(after) }));
+    toast("\u2191 " + t("level.up", { n: after, rank: rankName(after) }));
     const xf = document.getElementById("xp-fill");
     if (xf) {
       xf.classList.add("leveling");
@@ -5921,8 +5970,15 @@ function toast(t2) {
   setTimeout(() => e.remove(), 2600);
 }
 let buddyT = null;
-function buddy(t2) {
-  $("#buddy-txt").textContent = t2;
+function buddy() {
+  const en = [], es = [];
+  [].slice.call(arguments).forEach((a) => {
+    if (Array.isArray(a)) {
+      en.push(a[0]);
+      if (a[1]) es.push(a[1]);
+    } else if (a) en.push(String(a));
+  });
+  $("#buddy-txt").innerHTML = '<span class="bd-en">' + esc(en.join(" ")) + "</span>" + (es.length ? '<span class="bd-es" lang="es">' + esc(es.join(" ")) + "</span>" : "");
   $("#buddy").classList.add("show");
   clearTimeout(buddyT);
   buddyT = setTimeout(hideBuddy, 9e3);
@@ -5948,7 +6004,7 @@ function renderHeader() {
   }
   const sb = $("#btn-settings");
   if (sb) {
-    sb.innerHTML = ic("gear");
+    sb.innerHTML = ic("sliders");
     if (sb.setAttribute) sb.setAttribute("aria-label", t("hdr.settings"));
   }
 }
@@ -5997,14 +6053,18 @@ function openChest() {
   modal('<div class="chest"><div class="cico">\u25A3</div><h3>' + esc(t("chest.title")) + '</h3><div class="cre">' + esc(re) + '</div><p class="muted" style="margin-top:8px">' + esc(t("chest.body")) + '</p><button class="btn wide" style="margin-top:14px" onclick="closeModal()">' + esc(t("chest.ok")) + "</button></div>");
 }
 let VIEW = "panel";
-const NAV = [["panel", "today", 1], ["lessons", "lessons", 1], ["learn", "review", 1], ["arena", "arena", 0], ["codex", "codex", 0], ["cantina", "cantina", 0]];
+const NAV = [["panel", "today"], ["lessons", "lessons"], ["learn", "review"], ["more", "more"]];
+const MORE_VIEWS = ["more", "arena", "codex", "cantina"];
+function navOn(tab, v) {
+  return tab === v || tab === "more" && MORE_VIEWS.includes(v);
+}
 function renderNav() {
   const n = $("#nav");
   if (!n) return;
   const other = UI.lang === "en" ? "es" : "en";
   n.innerHTML = NAV.map((x) => {
     const a = t("nav." + x[1]), b = TXT[other]["nav." + x[1]];
-    return '<button data-v="' + x[0] + '" class="' + (VIEW === x[0] ? "on" : "") + '" aria-label="' + esc(x[2] ? TXT.en["nav." + x[1]] + " / " + TXT.es["nav." + x[1]] : a) + `" onclick="go('` + x[0] + `')">` + ic(x[1]) + '<span class="nl">' + esc(a) + (x[2] ? "<i>" + esc(b) + "</i>" : "") + "</span></button>";
+    return '<button data-v="' + x[0] + '" class="' + (navOn(x[0], VIEW) ? "on" : "") + '" aria-label="' + esc(TXT.en["nav." + x[1]] + " / " + TXT.es["nav." + x[1]]) + `" onclick="go('` + x[0] + `')">` + ic(x[1]) + '<span class="nl">' + esc(a) + "<i>" + esc(b) + "</i></span></button>";
   }).join("");
   if (n.setAttribute) n.setAttribute("aria-label", t("nav.aria"));
 }
@@ -6012,8 +6072,8 @@ function go(v) {
   recReset();
   VIEW = v;
   document.body.dataset.zone = v;
-  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-  ({ panel: renderPanel, lessons: renderLessonList, learn: renderLearn, arena: renderArena, codex: renderCodex, cantina: renderCantina })[v]();
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", navOn(b.dataset.v, v)));
+  ({ panel: renderPanel, lessons: renderLessonList, learn: renderLearn, more: renderMore, arena: renderArena, codex: renderCodex, cantina: renderCantina })[v]();
   const vw = $("#view");
   vw.classList.remove("fade");
   void vw.offsetWidth;
@@ -6066,211 +6126,6 @@ function drawDays() {
     ctx.font = "20px monospace";
     ctx.textAlign = "center";
     ctx.fillText(d[0], i * bw + bw / 2, H2 - 8);
-  });
-}
-let ADEMO = null;
-function AS() {
-  return ADEMO || S;
-}
-function dayKey(back) {
-  const d = new Date(Date.now() - back * 864e5);
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
-function analyticsDemo() {
-  ADEMO = ADEMO ? null : seedDemoState();
-  renderAnalytics();
-  toast(ADEMO ? "Datos de demostraci\xF3n \u2014 nada se guarda" : "De vuelta a tus datos reales");
-}
-function seedDemoState() {
-  const d = fresh();
-  d.week = 14;
-  let rnd = 42;
-  const rand = () => {
-    rnd = (rnd * 1103515245 + 12345) % 2147483648;
-    return rnd / 2147483648;
-  };
-  const e0 = eday();
-  for (let i = 89; i >= 0; i--) {
-    if (rand() < 0.82) {
-      const rev = 8 + Math.floor(rand() * 22);
-      d.days[dayKey(i)] = { min: 25 + Math.floor(rand() * 50), rev, game: 1, shadow: 1, nw: 5, chest: false, conj: 1, dlg: 0 };
-      for (let r = 0; r < rev; r++) {
-        const ok = rand() < 0.62 + (89 - i) / 89 * 0.25;
-        d.log.push([e0 - i, V[Math.floor(rand() * 300)][3], ok ? rand() < 0.5 ? 2 : 3 : rand() < 0.6 ? 1 : 0]);
-      }
-    }
-  }
-  DECK.slice(0, 420).forEach((c) => {
-    if (rand() < 0.8) {
-      const iv = [1, 2, 4, 8, 15, 25, 40][Math.floor(rand() * 7)];
-      d.cards[c.id] = { e: 2.5, iv, reps: 3, lapses: 0, due: Date.now() + (Math.floor(rand() * 15) - 2) * 864e5 };
-    }
-  });
-  return d;
-}
-function hoursProjection(st) {
-  const tot = Object.values(st.days).reduce((a, x) => a + x.min, 0);
-  let recent = 0;
-  for (let i = 0; i < 28; i++) recent += (st.days[dayKey(i)] || { min: 0 }).min;
-  const pace = Math.round(recent / 28);
-  const remain = Math.max(0, 170 * 60 - tot);
-  if (remain <= 0) return { pace, eta: "\xA1Hecha!", note: "Meta de 170 horas alcanzada. La siguiente parada son las 350 horas (B2 s\xF3lido) \u2014 mismo motor, misma hora diaria." };
-  if (pace < 1) return { pace: 0, eta: "\u2014", note: "Sin actividad en los \xFAltimos 28 d\xEDas, no hay ritmo que proyectar. Un repaso hoy reinicia la m\xE1quina." };
-  const days = Math.ceil(remain / pace);
-  const eta = new Date(Date.now() + days * 864e5);
-  let fmt;
-  try {
-    fmt = eta.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
-  } catch (e) {
-    fmt = eta.toISOString().slice(0, 10);
-  }
-  return { pace, eta: fmt, note: "A tu ritmo de los \xFAltimos 28 d\xEDas (" + pace + " min/d\xEDa) faltan ~" + days + " d\xEDas para las 170 horas. A la hora diaria del plan llegar\xEDas en " + Math.ceil(remain / 60) + " d\xEDas." };
-}
-function weekHeatmap(st) {
-  const per = {};
-  DECK.forEach((c) => {
-    per[c.wk] = per[c.wk] || [0, 0];
-    per[c.wk][1]++;
-    const cs = st.cards[c.id];
-    if (cs && cs.iv >= 7) per[c.wk][0]++;
-  });
-  let cells = "";
-  for (let w = 1; w <= 26; w++) {
-    const p = per[w] || [0, 0];
-    const pct = p[1] ? p[0] / p[1] : 0;
-    const locked = w > st.week;
-    const bg = pct === 0 ? "var(--ink3)" : pct < 0.25 ? "#3e8fb055" : pct < 0.5 ? "#3e8fb0aa" : pct < 0.75 ? "#f2a33c99" : "#8fbf4dcc";
-    cells += '<div class="cell' + (locked ? " lk" : "") + '" style="background:' + bg + '" title="Semana ' + w + (locked ? " (cerrada)" : "") + " \xB7 " + p[0] + "/" + p[1] + ' tarjetas con intervalo \u22657 d\xEDas"><b>' + w + "</b>" + Math.round(pct * 100) + "%</div>";
-  }
-  return '<div class="hm">' + cells + "</div>";
-}
-function buildReviewCSV(st) {
-  const G = ["otra_vez", "dificil", "bien", "facil"];
-  let csv = "fecha,tarjeta_id,espanol,ingles,calificacion\n";
-  (st.log || []).forEach((r) => {
-    const c = BYID[r[1]];
-    csv += edayISO(r[0]) + "," + r[1] + ',"' + String(c ? c.es : "?").replace(/"/g, '""') + '","' + String(c ? c.en : "?").replace(/"/g, '""') + '",' + (G[r[2]] || r[2]) + "\n";
-  });
-  return csv;
-}
-function exportReviewCSV() {
-  const st = AS();
-  if (!(st.log || []).length) return toast("La bit\xE1cora est\xE1 vac\xEDa \u2014 empieza a repasar");
-  const blob = new Blob(["\uFEFF" + buildReviewCSV(st)], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "orale-repasos-" + today() + ".csv";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2e3);
-  toast("CSV exportado: " + st.log.length + " repasos");
-}
-function renderAnalytics() {
-  const st = AS();
-  const hrs = Object.values(st.days).reduce((a, x) => a + x.min, 0) / 60;
-  const proj = hoursProjection(st);
-  let html = '<h2 class="sect"><small>Panel \xB7 An\xE1lisis</small>La sala de mapas</h2>';
-  html += `<div class="grid2" style="margin-bottom:12px"><button class="btn sm ghost" onclick="ADEMO=null;go('panel')">\u2190 Volver al panel</button><button class="btn sm ghost" onclick="analyticsDemo()">` + (ADEMO ? "Ver mis datos" : "Demo con datos de prueba") + "</button></div>";
-  if (ADEMO) html += '<p class="muted" style="margin-bottom:10px"><b>Modo demostraci\xF3n:</b> 90 d\xEDas de datos generados para probar las gr\xE1ficas. Nada se guarda.</p>';
-  html += '<div class="statgrid"><div class="stat"><div class="n">' + hrs.toFixed(1) + 'h</div><div class="l">de 170h meta</div></div><div class="stat"><div class="n">' + proj.pace + '</div><div class="l">min/d\xEDa (28d)</div></div><div class="stat"><div class="n" style="font-size:.95rem;line-height:2">' + esc(proj.eta) + '</div><div class="l">meta estimada</div></div></div>';
-  html += '<div class="card"><h3>Camino a las 170 horas</h3><div class="bar" style="height:10px"><i style="width:' + Math.min(100, hrs / 170 * 100).toFixed(1) + '%"></i></div><p class="muted" style="margin-top:8px">' + esc(proj.note) + "</p></div>";
-  html += '<div class="card"><h3>Retenci\xF3n \xB7 90 d\xEDas</h3><p class="muted">% de repasos acertados por d\xEDa (todo lo que no fue "Otra vez"). La l\xEDnea punteada es la referencia sana: 85%.</p><canvas class="chart" id="ch-ret" style="height:150px"></canvas></div>';
-  html += '<div class="card"><h3>Carga de repasos \xB7 pr\xF3ximos 14 d\xEDas</h3><p class="muted">Tarjetas que vencen cada d\xEDa si no repasas antes. La barra roja es lo ya pendiente hoy.</p><canvas class="chart" id="ch-due" style="height:150px"></canvas></div>';
-  html += '<div class="card"><h3>Dominio por semana</h3><p class="muted">Porcentaje de tarjetas de cada semana con intervalo \u22657 d\xEDas (memoria estable).</p>' + weekHeatmap(st) + '<div class="legend"><span><i style="background:var(--ink3)"></i>sin ver</span><span><i style="background:#3e8fb055"></i>&lt;25%</span><span><i style="background:#3e8fb0aa"></i>&lt;50%</span><span><i style="background:#f2a33c99"></i>&lt;75%</span><span><i style="background:#8fbf4dcc"></i>\u226575%</span></div></div>';
-  html += '<div class="card"><h3>Bit\xE1cora de repasos</h3><p class="muted">' + (st.log || []).length + ' repasos registrados (se conservan los \xFAltimos ~2000). Exporta el historial como CSV para hoja de c\xE1lculo o Anki.</p><button class="btn ghost wide" style="margin-top:10px" onclick="exportReviewCSV()" ' + ((st.log || []).length ? "" : "disabled") + ">Descargar CSV</button></div>";
-  $("#view").innerHTML = html;
-  drawRetention(st);
-  drawDueLoad(st);
-}
-function drawRetention(st) {
-  const cv = $("#ch-ret");
-  if (!cv || !cv.getContext) return;
-  const ctx = cv.getContext("2d");
-  const W2 = cv.width = cv.offsetWidth * 2, H2 = cv.height = 300;
-  const e0 = eday();
-  const agg = {};
-  (st.log || []).forEach((r) => {
-    if (r[0] > e0 - 90) {
-      const k = e0 - r[0];
-      agg[k] = agg[k] || [0, 0];
-      agg[k][1]++;
-      if (r[2] > 0) agg[k][0]++;
-    }
-  });
-  const pts = [];
-  for (let i = 89; i >= 0; i--) {
-    if (agg[i]) pts.push([89 - i, agg[i][0] / agg[i][1]]);
-  }
-  if (!pts.length) {
-    ctx.fillStyle = "#8b94a6";
-    ctx.font = "22px monospace";
-    ctx.textAlign = "center";
-    ctx.fillText("A\xFAn no hay repasos en la bit\xE1cora \u2014 empieza hoy.", W2 / 2, H2 / 2);
-    return;
-  }
-  const x = (i) => 10 + i / 89 * (W2 - 20), y = (p) => H2 - 26 + -p * (H2 - 52);
-  ctx.strokeStyle = "rgba(139,148,166,.35)";
-  ctx.setLineDash([6, 6]);
-  ctx.beginPath();
-  ctx.moveTo(0, y(0.85));
-  ctx.lineTo(W2, y(0.85));
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = "#3e8fb0";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  pts.forEach((p, ix) => {
-    ix ? ctx.lineTo(x(p[0]), y(p[1])) : ctx.moveTo(x(p[0]), y(p[1]));
-  });
-  ctx.stroke();
-  ctx.fillStyle = "#f2a33c";
-  pts.forEach((p) => {
-    ctx.beginPath();
-    ctx.arc(x(p[0]), y(p[1]), 4, 0, 7);
-    ctx.fill();
-  });
-  ctx.fillStyle = "#8b94a6";
-  ctx.font = "20px monospace";
-  ctx.textAlign = "left";
-  ctx.fillText("hace 90 d\xEDas", 10, H2 - 6);
-  ctx.textAlign = "right";
-  ctx.fillText("hoy", W2 - 10, H2 - 6);
-  const last = pts[pts.length - 1];
-  ctx.fillStyle = "#e9e4d8";
-  ctx.fillText(Math.round(last[1] * 100) + "%", W2 - 10, Math.max(20, y(last[1]) - 12));
-}
-function drawDueLoad(st) {
-  const cv = $("#ch-due");
-  if (!cv || !cv.getContext) return;
-  const ctx = cv.getContext("2d");
-  const W2 = cv.width = cv.offsetWidth * 2, H2 = cv.height = 300;
-  const now = Date.now();
-  const buckets = new Array(14).fill(0);
-  Object.entries(st.cards).forEach(([id, c]) => {
-    const card = BYID[id];
-    if (!card || card.wk > st.week) return;
-    const dd = Math.floor((c.due - now) / 864e5);
-    if (dd < 0) buckets[0]++;
-    else if (dd < 14) buckets[dd]++;
-  });
-  const max = Math.max(5, ...buckets);
-  const bw = W2 / 14;
-  buckets.forEach((v, i) => {
-    const h = v / max * (H2 - 64);
-    ctx.fillStyle = i === 0 ? "#e05252" : "#3e8fb0";
-    ctx.beginPath();
-    ctx.roundRect(i * bw + bw * 0.2, H2 - 30 - h, bw * 0.6, Math.max(h, 3), 6);
-    ctx.fill();
-    ctx.fillStyle = "#8b94a6";
-    ctx.font = "20px monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(i === 0 ? "hoy" : "+" + i, i * bw + bw / 2, H2 - 8);
-    if (v) {
-      ctx.fillStyle = "#e9e4d8";
-      ctx.fillText(v, i * bw + bw / 2, H2 - 38 - h);
-    }
   });
 }
 function renderLearn() {
@@ -6368,7 +6223,7 @@ function renderPanel() {
   const hrs = Object.values(S.days).reduce((a, x) => a + x.min, 0) / 60, min = d.min || 0;
   const gh = (/* @__PURE__ */ new Date()).getHours(), greet = t(gh < 12 ? "greet.morning" : gh < 19 ? "greet.afternoon" : "greet.evening");
   const L = nextLesson(), n = L ? lessonNum(L.id) : 0, started = (S.lessonsDone || []).length > 0;
-  let h = '<div class="t-top"><h1 class="t-h">' + esc(t("home.hello", { greet, name: S.name })) + '</h1><p class="muted">' + esc(t("home.week", { w: S.week })) + " \xB7 " + esc(due ? t("home.due", { n: due }) : t("home.caught")) + "</p></div>";
+  let h = '<div class="t-top"><h1 class="t-h">' + esc(userName() ? t("home.hello", { greet, name: userName() }) : t("home.hello0", { greet })) + '</h1><p class="muted">' + esc(t("home.week", { w: S.week })) + " \xB7 " + esc(due ? t("home.due", { n: due }) : t("home.caught")) + "</p></div>";
   h += '<section class="next-card"><svg class="tile-strip" aria-hidden="true" focusable="false"><rect width="100%" height="14" fill="url(#pat-tile)"/></svg><div class="nx-row"><div class="nx-txt">';
   if (L) {
     h += '<span class="kick">' + esc(t("lsn.kicker", { n })) + "</span><h2>" + esc(L.title) + "</h2><p>" + esc(L.goal) + "</p>";
@@ -6379,7 +6234,7 @@ function renderPanel() {
   h += '<h2 class="sect2">' + esc(t("home.plan")) + '</h2><ol class="plan">' + planStep(1, t("plan.review"), due ? t("plan.review.n", { n: due }) : t("plan.review.0"), 7, due === 0, due ? "startReview()" : "go('learn')") + planStep(2, L ? t("plan.lesson", { n, title: L.title }) : t("home.alldone"), t("plan.lesson.d"), 18, !L, L ? "openLesson('" + L.id + "')" : "startLessons()") + planStep(3, t("plan.speak"), t("plan.speak.d"), 5, !L, L ? "openLesson('" + L.id + "')" : "startLessons()") + "</ol>";
   h += '<section class="how"><h3>' + esc(t("home.how")) + "</h3><ol><li><span>1</span>" + esc(t("how.1")) + "</li><li><span>2</span>" + esc(t("how.2")) + "</li><li><span>3</span>" + esc(t("how.3")) + "</li></ol></section>";
   const l = lvlOf(S.xp), lo = LV[l - 1], hi = LV[l] || LV[11] + 3e3, pc = Math.min(100, Math.round((S.xp - lo) / (hi - lo) * 100));
-  h += '<h2 class="sect2">' + esc(t("home.more")) + '</h2><div class="card"><div class="spread"><b>' + esc(t("hdr.level", { n: l, rank: RANKS[l - 1] })) + '</b><span class="muted">' + S.xp + " XP \xB7 $" + S.pesos + '</span></div><div class="bar" style="margin-top:8px"><i style="width:' + pc + '%"></i></div><div class="statrow"><div><span class="n">' + known + '</span><span class="l">' + esc(t("home.words")) + '</span></div><div><span class="n">' + mast + '</span><span class="l">' + esc(t("home.mastered")) + '</span></div><div><span class="n">' + hrs.toFixed(1) + 'h</span><span class="l">' + esc(t("home.total")) + "</span></div></div></div>";
+  h += '<h2 class="sect2">' + esc(t("home.more")) + '</h2><div class="card"><div class="spread"><b>' + esc(t("hdr.level", { n: l, rank: rankName(l) })) + '</b><span class="muted">' + S.xp + " XP \xB7 $" + S.pesos + '</span></div><div class="bar" style="margin-top:8px"><i style="width:' + pc + '%"></i></div><div class="statrow"><div><span class="n">' + known + '</span><span class="l">' + esc(t("home.words")) + '</span></div><div><span class="n">' + mast + '</span><span class="l">' + esc(t("home.mastered")) + '</span></div><div><span class="n">' + hrs.toFixed(1) + 'h</span><span class="l">' + esc(t("home.total")) + "</span></div></div></div>";
   h += '<div class="card"><h3>' + esc(t("quest.title")) + "</h3>" + quests().map((x) => '<div class="quest' + (x.done ? " done" : "") + '"><div class="chk" aria-hidden="true">' + (x.done ? ic("check") : "") + '</div><div class="qt">' + esc(x.t) + ' <span class="muted">(' + x.p + ')</span></div><div class="qxp">+' + x.xp + "</div></div>").join("") + '<p class="muted" style="margin-top:8px">' + esc(t("quest.hint")) + "</p></div>";
   h += '<div class="grid2" style="margin-bottom:12px"><button class="btn ghost wide" onclick="startReview()">' + esc(t("rev.srs.btn", { n: due })) + '</button><button class="btn ghost wide" onclick="startNew()">' + esc(t("rev.new.btn", { n: Math.min(nw, 15) })) + "</button></div>";
   h += '<div class="card"><h3>' + esc(t("chart.days")) + '</h3><canvas class="chart" id="ch-days"></canvas></div>';
@@ -6395,23 +6250,251 @@ function renderPanel() {
   drawDays();
   questCheck();
 }
+function moreBack() {
+  return `<button class="btn sm ghost more-back" onclick="go('more')">` + ic("back") + esc(t("more.back")) + "</button>";
+}
+function renderMore() {
+  const row = (fn, icn, k, cls) => '<li class="' + (cls || "") + '"><button onclick="' + fn + '"><span class="mr-ic">' + ic(icn) + '</span><span class="mr-t"><b>' + esc(t("more." + k)) + '</b><span class="muted">' + esc(t("more." + k + ".d")) + "</span></span>" + ic("arrow", "go") + "</button></li>";
+  $("#view").innerHTML = '<h2 class="sect"><small>' + esc(t("more.kicker")) + "</small>" + esc(t("more.title")) + '</h2><ul class="morelist">' + row("go('arena')", "arena", "arena", "big") + row("go('codex')", "codex", "codex", "big") + row("go('cantina')", "cantina", "cantina", "big") + '</ul><ul class="morelist small">' + row("openSettings()", "sliders", "settings") + row("openTutorial()", "help", "help") + row("showIntro()", "replay", "intro") + "</ul>";
+}
+let ADEMO = null;
+function AS() {
+  return ADEMO || S;
+}
+function dayKey(back) {
+  const d = new Date(Date.now() - back * 864e5);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function analyticsDemo() {
+  ADEMO = ADEMO ? null : seedDemoState();
+  renderAnalytics();
+  toast(ADEMO ? t("an.demo.on") : t("an.demo.off"));
+}
+function seedDemoState() {
+  const d = fresh();
+  d.week = 14;
+  let rnd = 42;
+  const rand = () => {
+    rnd = (rnd * 1103515245 + 12345) % 2147483648;
+    return rnd / 2147483648;
+  };
+  const e0 = eday();
+  for (let i = 89; i >= 0; i--) {
+    if (rand() < 0.82) {
+      const rev = 8 + Math.floor(rand() * 22);
+      d.days[dayKey(i)] = { min: 25 + Math.floor(rand() * 50), rev, game: 1, shadow: 1, nw: 5, chest: false, conj: 1, dlg: 0 };
+      for (let r = 0; r < rev; r++) {
+        const ok = rand() < 0.62 + (89 - i) / 89 * 0.25;
+        d.log.push([e0 - i, V[Math.floor(rand() * 300)][3], ok ? rand() < 0.5 ? 2 : 3 : rand() < 0.6 ? 1 : 0]);
+      }
+    }
+  }
+  DECK.slice(0, 420).forEach((c) => {
+    if (rand() < 0.8) {
+      const iv = [1, 2, 4, 8, 15, 25, 40][Math.floor(rand() * 7)];
+      d.cards[c.id] = { e: 2.5, iv, reps: 3, lapses: 0, due: Date.now() + (Math.floor(rand() * 15) - 2) * 864e5 };
+    }
+  });
+  return d;
+}
+function hoursProjection(st) {
+  const tot = Object.values(st.days).reduce((a, x) => a + x.min, 0);
+  let recent = 0;
+  for (let i = 0; i < 28; i++) recent += (st.days[dayKey(i)] || { min: 0 }).min;
+  const pace = Math.round(recent / 28);
+  const remain = Math.max(0, 170 * 60 - tot);
+  if (remain <= 0) return { pace, eta: t("an.done"), note: t("an.done.n") };
+  if (pace < 1) return { pace: 0, eta: "\u2014", note: t("an.none") };
+  const days = Math.ceil(remain / pace);
+  const eta = new Date(Date.now() + days * 864e5);
+  let fmt;
+  try {
+    fmt = eta.toLocaleDateString(UI.lang === "es" ? "es-MX" : "en-US", { day: "numeric", month: "short", year: "numeric" });
+  } catch (e) {
+    fmt = eta.toISOString().slice(0, 10);
+  }
+  return { pace, eta: fmt, note: t("an.proj", { pace, days, plan: Math.ceil(remain / 60) }) };
+}
+function weekHeatmap(st) {
+  const per = {};
+  DECK.forEach((c) => {
+    per[c.wk] = per[c.wk] || [0, 0];
+    per[c.wk][1]++;
+    const cs = st.cards[c.id];
+    if (cs && cs.iv >= 7) per[c.wk][0]++;
+  });
+  let cells = "";
+  for (let w = 1; w <= 26; w++) {
+    const p = per[w] || [0, 0];
+    const pct = p[1] ? p[0] / p[1] : 0;
+    const locked = w > st.week;
+    const lv = pct === 0 ? 0 : pct < 0.25 ? 1 : pct < 0.5 ? 2 : pct < 0.75 ? 3 : 4;
+    cells += '<div class="cell l' + lv + (locked ? " lk" : "") + '" title="' + esc(t("an.hm.cell", { w, a: p[0], b: p[1] }) + (locked ? t("an.locked") : "")) + '"><b>' + w + "</b>" + Math.round(pct * 100) + "%</div>";
+  }
+  return '<div class="hm">' + cells + "</div>";
+}
+function buildReviewCSV(st) {
+  const G = ["otra_vez", "dificil", "bien", "facil"];
+  let csv = "fecha,tarjeta_id,espanol,ingles,calificacion\n";
+  (st.log || []).forEach((r) => {
+    const c = BYID[r[1]];
+    csv += edayISO(r[0]) + "," + r[1] + ',"' + String(c ? c.es : "?").replace(/"/g, '""') + '","' + String(c ? c.en : "?").replace(/"/g, '""') + '",' + (G[r[2]] || r[2]) + "\n";
+  });
+  return csv;
+}
+function exportReviewCSV() {
+  const st = AS();
+  if (!(st.log || []).length) return toast(t("an.empty"));
+  const blob = new Blob(["\uFEFF" + buildReviewCSV(st)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "orale-repasos-" + today() + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2e3);
+  toast(t("an.csvdone", { n: st.log.length }));
+}
+function renderAnalytics() {
+  const st = AS();
+  const hrs = Object.values(st.days).reduce((a, x) => a + x.min, 0) / 60;
+  const proj = hoursProjection(st);
+  let html = '<h2 class="sect"><small>' + esc(t("an.kicker")) + "</small>" + esc(t("an.title2")) + "</h2>";
+  html += `<div class="grid2 keep" style="margin-bottom:12px"><button class="btn sm ghost" onclick="ADEMO=null;go('panel')">` + ic("back") + esc(t("an.back")) + '</button><button class="btn sm ghost" onclick="analyticsDemo()">' + esc(t(ADEMO ? "an.mine" : "an.demo")) + "</button></div>";
+  if (ADEMO) html += '<div class="note"><span>' + t("an.demonote") + "</span></div>";
+  html += '<div class="statrow big"><div><span class="n">' + hrs.toFixed(1) + 'h</span><span class="l">' + esc(t("an.s.goal")) + '</span></div><div><span class="n">' + proj.pace + '</span><span class="l">' + esc(t("an.s.pace")) + '</span></div><div><span class="n eta">' + esc(proj.eta) + '</span><span class="l">' + esc(t("an.s.eta")) + "</span></div></div>";
+  html += '<div class="card"><h3>' + esc(t("an.h170")) + '</h3><div class="bar" style="height:12px"><i style="width:' + Math.min(100, hrs / 170 * 100).toFixed(1) + '%"></i></div><p class="muted" style="margin-top:8px">' + esc(proj.note) + "</p></div>";
+  html += '<div class="card"><h3>' + esc(t("an.ret")) + '</h3><p class="muted">' + esc(t("an.ret.b")) + '</p><canvas class="chart" id="ch-ret" role="img" aria-label="' + esc(t("an.ret")) + '" style="height:150px"></canvas></div>';
+  html += '<div class="card"><h3>' + esc(t("an.load")) + '</h3><p class="muted">' + esc(t("an.load.b")) + '</p><canvas class="chart" id="ch-due" role="img" aria-label="' + esc(t("an.load")) + '" style="height:150px"></canvas></div>';
+  html += '<div class="card"><h3>' + esc(t("an.hm")) + '</h3><p class="muted">' + esc(t("an.hm.b")) + "</p>" + weekHeatmap(st) + '<div class="legend"><span><i class="l0"></i>' + esc(t("an.lg0")) + '</span><span><i class="l1"></i>&lt;25%</span><span><i class="l2"></i>&lt;50%</span><span><i class="l3"></i>&lt;75%</span><span><i class="l4"></i>\u226575%</span></div></div>';
+  html += '<div class="card"><h3>' + esc(t("an.log")) + '</h3><p class="muted">' + esc(t("an.log.b", { n: (st.log || []).length })) + '</p><button class="btn ghost wide" style="margin-top:10px" onclick="exportReviewCSV()" ' + ((st.log || []).length ? "" : "disabled") + ">" + esc(t("an.csv")) + "</button></div>";
+  $("#view").innerHTML = html;
+  drawRetention(st);
+  drawDueLoad(st);
+}
+function chartPalette() {
+  return { text: cssv("--text", "#14213D"), muted: cssv("--muted", "#4A5573"), line: cssv("--prog", "#1A4B8C"), dot: cssv("--streak", "#F5A623"), bad: cssv("--bad", "#A8123A"), font: "700 20px Nunito, ui-rounded, system-ui, sans-serif" };
+}
+function drawRetention(st) {
+  const cv = $("#ch-ret");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+  const W2 = cv.width = cv.offsetWidth * 2, H2 = cv.height = 300, C = chartPalette();
+  const e0 = eday();
+  const agg = {};
+  (st.log || []).forEach((r) => {
+    if (r[0] > e0 - 90) {
+      const k = e0 - r[0];
+      agg[k] = agg[k] || [0, 0];
+      agg[k][1]++;
+      if (r[2] > 0) agg[k][0]++;
+    }
+  });
+  const pts = [];
+  for (let i = 89; i >= 0; i--) {
+    if (agg[i]) pts.push([89 - i, agg[i][0] / agg[i][1]]);
+  }
+  if (!pts.length) {
+    ctx.fillStyle = C.muted;
+    ctx.font = C.font;
+    ctx.textAlign = "center";
+    ctx.fillText(t("an.c.none"), W2 / 2, H2 / 2);
+    return;
+  }
+  const x = (i) => 10 + i / 89 * (W2 - 20), y = (p) => H2 - 26 + -p * (H2 - 52);
+  ctx.strokeStyle = C.muted;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(0, y(0.85));
+  ctx.lineTo(W2, y(0.85));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = C.line;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  pts.forEach((p, ix) => {
+    ix ? ctx.lineTo(x(p[0]), y(p[1])) : ctx.moveTo(x(p[0]), y(p[1]));
+  });
+  ctx.stroke();
+  ctx.fillStyle = C.dot;
+  ctx.strokeStyle = C.text;
+  ctx.lineWidth = 1.5;
+  pts.forEach((p) => {
+    ctx.beginPath();
+    ctx.arc(x(p[0]), y(p[1]), 5, 0, 7);
+    ctx.fill();
+    ctx.stroke();
+  });
+  ctx.fillStyle = C.muted;
+  ctx.font = C.font;
+  ctx.textAlign = "left";
+  ctx.fillText(t("an.c.ago"), 10, H2 - 6);
+  ctx.textAlign = "right";
+  ctx.fillText(t("an.c.today"), W2 - 10, H2 - 6);
+  const last = pts[pts.length - 1];
+  ctx.fillStyle = C.text;
+  ctx.fillText(Math.round(last[1] * 100) + "%", W2 - 10, Math.max(20, y(last[1]) - 12));
+}
+function drawDueLoad(st) {
+  const cv = $("#ch-due");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+  const W2 = cv.width = cv.offsetWidth * 2, H2 = cv.height = 300, C = chartPalette();
+  const now = Date.now();
+  const buckets = new Array(14).fill(0);
+  Object.entries(st.cards).forEach(([id, c]) => {
+    const card = BYID[id];
+    if (!card || card.wk > st.week) return;
+    const dd = Math.floor((c.due - now) / 864e5);
+    if (dd < 0) buckets[0]++;
+    else if (dd < 14) buckets[dd]++;
+  });
+  const max = Math.max(5, ...buckets);
+  const bw = W2 / 14;
+  buckets.forEach((v, i) => {
+    const h = v / max * (H2 - 64);
+    ctx.fillStyle = i === 0 ? C.bad : C.line;
+    ctx.beginPath();
+    ctx.roundRect(i * bw + bw * 0.2, H2 - 30 - h, bw * 0.6, Math.max(h, 3), 6);
+    ctx.fill();
+    ctx.fillStyle = C.muted;
+    ctx.font = C.font;
+    ctx.textAlign = "center";
+    ctx.fillText(i === 0 ? t("an.c.today") : "+" + i, i * bw + bw / 2, H2 - 8);
+    if (v) {
+      ctx.fillStyle = C.text;
+      ctx.fillText(v, i * bw + bw / 2, H2 - 38 - h);
+    }
+  });
+}
 let SHR = 0.85, CURP = null;
 function startShadow() {
   go("learn");
   shadowCard();
+}
+function speedBtns(v, lbl) {
+  return '<div class="speed" role="group" aria-label="' + esc(t("sh.speedl")) + '"><button class="btn ghost sm" onclick="' + v + "=Math.max(0.55," + v + "-0.1);toast(t('sh.speed',{n:" + v + '.toFixed(2)}))">' + esc(t("sh.slower")) + '</button><button class="btn ghost sm" onclick="' + v + "=Math.min(1.3," + v + "+0.1);toast(t('sh.speed',{n:" + v + '.toFixed(2)}))">' + esc(t("sh.faster")) + "</button></div>";
+}
+function backRev() {
+  return '<button class="btn sm ghost more-back" onclick="renderLearn()">' + ic("back") + esc(t("nav.review")) + "</button>";
 }
 function shadowCard() {
   recReset();
   const pool = PH.filter((p2) => p2[0] <= S.week);
   const p = pick(pool);
   CURP = p;
-  $("#view").innerHTML = '<h2 class="sect"><small>Cabina de sombra</small>Escucha. Imita. Iguala.</h2><div class="card" style="text-align:center;padding:26px 16px"><div class="fc-word es" style="margin-bottom:6px">' + esc(p[1]) + '</div><p class="muted">' + esc(p[2]) + '</p><div class="row" style="justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn" onclick="speak(' + JSON.stringify(p[1]).replace(/"/g, "&quot;") + `,SHR)">\u266A Escuchar</button><button class="btn ghost sm" onclick="SHR=Math.max(0.55,SHR-0.1);toast('Velocidad '+SHR.toFixed(2))">\u2212 lento</button><button class="btn ghost sm" onclick="SHR=Math.min(1.3,SHR+0.1);toast('Velocidad '+SHR.toFixed(2))">+ r\xE1pido</button></div><div id="rec-area">` + recArea() + '</div><p class="muted" style="margin-top:14px">Protocolo: esc\xFAchala 2 veces \u2192 dila en voz alta pegado al audio \u2192 repite hasta igualar ritmo y m\xFAsica de la frase. Despu\xE9s gr\xE1bate e intenta igualar el audio original.</p><div class="grid2" style="margin-top:14px"><button class="btn ghost" onclick="shadowCard()">Otra frase</button><button class="btn" onclick="shadowDone()">Rep lograda \u2713</button></div></div>';
+  $("#view").innerHTML = backRev() + '<h2 class="sect"><small>' + esc(t("sh.kicker")) + "</small>" + esc(t("sh.title")) + '</h2><section class="booth"><div class="booth-phrase es">' + esc(p[1]) + '</div><p class="muted">' + esc(p[2]) + '</p><div class="booth-ctl"><button class="btn big" onclick="speak(' + JSON.stringify(p[1]).replace(/"/g, "&quot;") + ',SHR)">' + ic("sound") + esc(t("card.hear")) + "</button>" + speedBtns("SHR") + '</div><div id="rec-area">' + recArea() + '</div></section><ol class="steps"><li>' + esc(t("sh.s1")) + "</li><li>" + esc(t("sh.s2")) + "</li><li>" + esc(t("sh.s3")) + '</li></ol><div class="grid2 keep"><button class="btn ghost" onclick="shadowCard()">' + esc(t("sh.other")) + '</button><button class="btn" onclick="shadowDone()">' + ic("check") + esc(t("sh.done")) + "</button></div>";
 }
 function shadowDone() {
   S.stats.shadow++;
   day().shadow++;
   addXP(8);
-  toast("+8 XP \xB7 sombra registrada");
+  toast(t("sh.xp"));
+  floatFb("ok");
   questCheck();
   shadowCard();
 }
@@ -6427,7 +6510,7 @@ function recReset() {
   BOSS = null;
   clearInterval(BOSST);
   if (REC.url) URL.revokeObjectURL(REC.url);
-  if (REC.stream) REC.stream.getTracks().forEach((t2) => t2.stop());
+  if (REC.stream) REC.stream.getTracks().forEach((tr) => tr.stop());
   REC = { stream: null, recorder: null, chunks: [], url: null, recording: false };
 }
 function renderRecArea() {
@@ -6435,10 +6518,10 @@ function renderRecArea() {
   if (el) el.innerHTML = recArea();
 }
 function recArea() {
-  if (!recSupported()) return '<p class="muted" style="margin-top:14px">Grabaci\xF3n no disponible en este navegador (usa Chrome o Edge).</p>';
-  if (REC.recording) return '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" style="background:var(--rojo)" onclick="recStop()">\u23F9 Detener grabaci\xF3n</button></div><p class="muted" style="text-align:center;margin-top:6px">Grabando\u2026 di la frase en voz alta.</p>';
-  if (REC.url) return '<div class="grid2" style="margin-top:14px"><button class="btn ghost" onclick="recPlay()">\u25B6 Escuchar mi grabaci\xF3n</button><button class="btn ghost" onclick="speak(' + JSON.stringify(CURP[1]).replace(/"/g, "&quot;") + ',SHR)">\u266A Comparar con nativo</button></div><button class="btn sm ghost wide" style="margin-top:8px" onclick="recDiscard()">\u{1F5D1} Descartar y grabar de nuevo</button>';
-  return '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" onclick="recStart()">\u{1F399} Grabar mi voz</button></div>';
+  if (!recSupported()) return '<p class="muted" style="margin-top:14px">' + esc(t("rec.na")) + "</p>";
+  if (REC.recording) return '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn rec-stop" onclick="recStop()">' + ic("x") + esc(t("rec.stop")) + '</button></div><p class="muted" style="text-align:center;margin-top:6px">' + esc(t("rec.going")) + "</p>";
+  if (REC.url) return '<div class="grid2" style="margin-top:14px"><button class="btn ghost" onclick="recPlay()">' + ic("play") + esc(t("rec.play")) + '</button><button class="btn ghost" onclick="speak(' + JSON.stringify(CURP[1]).replace(/"/g, "&quot;") + ',SHR)">' + ic("sound") + esc(t("rec.compare")) + '</button></div><button class="btn sm ghost wide" style="margin-top:8px" onclick="recDiscard()">' + ic("replay") + esc(t("rec.discard")) + "</button>";
+  return '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" onclick="recStart()">' + ic("mic") + esc(t("rec.start")) + "</button></div>";
 }
 async function recStart() {
   try {
@@ -6453,7 +6536,7 @@ async function recStart() {
     REC.recorder.onstop = () => {
       const blob = new Blob(REC.chunks, { type: REC.recorder.mimeType || "audio/webm" });
       REC.url = URL.createObjectURL(blob);
-      if (REC.stream) REC.stream.getTracks().forEach((t2) => t2.stop());
+      if (REC.stream) REC.stream.getTracks().forEach((tr) => tr.stop());
       REC.stream = null;
       REC.recording = false;
       renderRecArea();
@@ -6462,7 +6545,7 @@ async function recStart() {
     REC.recording = true;
     renderRecArea();
   } catch (e) {
-    toast("No se pudo acceder al micr\xF3fono. Revisa permisos (o abre la app desde HTTPS/localhost).");
+    toast(t("rec.err"));
   }
 }
 function recStop() {
@@ -6512,18 +6595,24 @@ function startConj() {
   CQ = { items: conjBuild(10), i: 0, score: 0 };
   conjQ();
 }
+function tenseTag(ti) {
+  return '<span class="tag">' + esc(t("tn." + ti)) + ' <small lang="es">' + esc(TENSE_NAMES[ti]) + "</small></span>";
+}
+function conjHead(z, it, v) {
+  return '<div class="q-meta"><span>' + esc(t("cj.title")) + "</span><span>" + (z.i + 1) + "/" + z.items.length + '</span></div><div class="progbar" aria-hidden="true"><i style="width:' + Math.round(z.i / z.items.length * 100) + '%"></i></div><div class="cj-q">' + tenseTag(it.ti) + '<div class="q-word" style="margin:12px 0">' + esc(PERSONS[it.pi]) + ' + <span class="es">' + esc(v[0]) + "</span> + " + esc(it.cue) + "</div></div>";
+}
 function conjQ() {
   const z = CQ;
   if (!z) return;
   if (z.i >= z.items.length) return conjEnd();
   const it = z.items[z.i], v = CJ[it.vi];
-  $("#view").innerHTML = '<div class="q-meta"><span>CONJUGACI\xD3N</span><span>' + (z.i + 1) + "/" + z.items.length + '</span></div><div class="card" style="text-align:center"><div class="tag">' + esc(TENSE_NAMES[it.ti]) + '</div><div class="q-word" style="margin:14px 0">' + esc(PERSONS[it.pi]) + ' + <span class="es">' + esc(v[0]) + "</span> + " + esc(it.cue) + '</div><button class="speak-ico" aria-label="Escuchar" onclick="speak(' + JSON.stringify(PERSONS[it.pi] + " " + v[0] + " " + it.cue).replace(/"/g, "&quot;") + `)">\u266A</button><div style="margin-top:16px"><input type="text" id="cj-in" placeholder="escribe la forma conjugada\u2026" autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')conjSubmit()"></div><div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="conjOptions()">No s\xE9, dame opciones</button><button class="btn" onclick="conjSubmit()">Confirmar</button></div></div>`;
+  $("#view").innerHTML = conjHead(z, it, v) + '<div class="card" style="text-align:center"><button class="speak-ico" aria-label="' + esc(t("card.hear")) + '" onclick="speak(' + JSON.stringify(PERSONS[it.pi] + " " + v[0] + " " + it.cue).replace(/"/g, "&quot;") + ')">' + ic("sound") + '</button><div style="margin-top:14px"><input type="text" id="cj-in" aria-label="' + esc(t("cj.ph")) + '" placeholder="' + esc(t("cj.ph")) + `" autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')conjSubmit()"></div><div class="grid2 keep" style="margin-top:12px"><button class="btn ghost" onclick="conjOptions()">` + esc(t("cj.opts")) + '</button><button class="btn" onclick="conjSubmit()">' + esc(t("cj.ok")) + "</button></div></div>";
 }
 function conjDistractors(it) {
   const v = CJ[it.vi], ans2 = it.ans;
   let pool = [];
-  for (let t2 = 0; t2 < 4; t2++) for (let p = 0; p < 6; p++) {
-    const f = v[2 + t2][p];
+  for (let tt = 0; tt < 4; tt++) for (let p = 0; p < 6; p++) {
+    const f = v[2 + tt][p];
     if (f !== ans2 && pool.indexOf(f) < 0) pool.push(f);
   }
   pool = shuffle(pool);
@@ -6539,7 +6628,7 @@ function conjDistractors(it) {
 function conjOptions() {
   const z = CQ, it = z.items[z.i], v = CJ[it.vi];
   CQOPTS = shuffle([it.ans].concat(conjDistractors(it)));
-  $("#view").innerHTML = '<div class="q-meta"><span>CONJUGACI\xD3N</span><span>' + (z.i + 1) + "/" + z.items.length + '</span></div><div class="tag">' + esc(TENSE_NAMES[it.ti]) + '</div><div class="q-word" style="margin:14px 0">' + esc(PERSONS[it.pi]) + ' + <span class="es">' + esc(v[0]) + "</span> + " + esc(it.cue) + "</div>" + CQOPTS.map((o, i) => '<button class="opt" onclick="conjPick(' + i + ')">' + esc(o) + "</button>").join("");
+  $("#view").innerHTML = conjHead(z, it, v) + CQOPTS.map((o, i) => '<button class="opt" onclick="conjPick(' + i + ')"><span class="opt-t">' + esc(o) + "</span></button>").join("");
 }
 function conjPick(i) {
   conjGrade(CQOPTS[i] === CQ.items[CQ.i].ans);
@@ -6556,12 +6645,13 @@ function conjGrade(correct) {
   } else {
     S.miss[it.id] = (S.miss[it.id] || 0) + 1;
   }
-  $("#view").innerHTML = '<div class="card" aria-live="polite" style="text-align:center;border-color:' + (correct ? "var(--lima)" : "var(--rojo)") + '"><div class="bigscore" style="color:' + (correct ? "var(--lima)" : "var(--rojo)") + '">' + (correct ? "\u2713" : "\u2717") + '</div><div class="q-word es">' + esc(it.ans) + "</div></div>";
+  $("#view").innerHTML = '<div class="card complete-card cj-res ' + (correct ? "win" : "lose") + '" aria-live="polite">' + fbBadge(correct ? "ok" : "bad") + '<div class="q-word es">' + esc(it.ans) + "</div></div>";
+  feedback(correct ? "ok" : "bad", $(".cj-res"));
   speak(it.ans);
   setTimeout(() => {
     z.i++;
     conjQ();
-  }, 1100);
+  }, 1300);
 }
 function conjEnd() {
   const z = CQ, total = z.items.length;
@@ -6570,7 +6660,7 @@ function conjEnd() {
   addXP(z.score * 4);
   questCheck();
   checkAch();
-  $("#view").innerHTML = '<div class="card" aria-live="polite" style="text-align:center;padding:30px 16px"><div class="bigscore">' + z.score + "/" + total + '</div><h3>Conjugaci\xF3n \xB7 ronda completa</h3><p class="muted">+' + z.score * 4 + ' XP</p><button class="btn" style="margin-top:14px" onclick="renderLearn()">Volver</button></div>';
+  $("#view").innerHTML = endCard(z.score, total, t("cj.end"), '<p class="muted" style="margin-bottom:12px">' + esc(t("gm.xp", { n: z.score * 4 })) + "</p>", '<button class="btn big wide" onclick="renderLearn()">' + esc(t("card.back")) + ic("arrow") + "</button>");
   if (z.score === total) buddy(pick(AN.win));
   else if (z.score < total * 0.5) buddy(pick(AN.fail));
   renderHeader();
@@ -6586,7 +6676,10 @@ function startListening() {
 }
 function renderDlgList() {
   const items = dlgUnlocked();
-  $("#view").innerHTML = '<h2 class="sect"><small>Cabina de escucha</small>Di\xE1logos de \xD3ralelandia</h2>' + (items.length ? items.map((x) => '<div class="card"><h3>' + esc(x.d.t) + ' <span class="tag">sem ' + x.d.wk + "</span>" + ((S.dlgDone || []).includes(x.i) ? ' <span class="tag" style="border-color:var(--lima);color:var(--lima)">\u2713 hecho</span>' : "") + '</h3><p class="muted">' + esc(x.d.note) + '</p><button class="btn ghost wide" style="margin-top:8px" onclick="dlgPlay(' + x.i + ')">Escuchar di\xE1logo</button></div>').join("") : '<p class="muted">Todav\xEDa no hay di\xE1logos desbloqueados. Sigue avanzando de semana.</p>');
+  $("#view").innerHTML = backRev() + '<h2 class="sect"><small>' + esc(t("dl.kicker")) + "</small>" + esc(t("dl.title")) + "</h2>" + (items.length ? '<ol class="lpath">' + items.map((x) => {
+    const dn = (S.dlgDone || []).includes(x.i);
+    return '<li class="lrow' + (dn ? " is-done" : "") + '"><button onclick="dlgPlay(' + x.i + ')" aria-label="' + esc(t("dl.play")) + ": " + esc(x.d.t) + '"><span class="lnum" aria-hidden="true">' + (dn ? ic("check") : "<span>" + (x.i + 1) + "</span>") + '</span><span class="lbody"><span class="lt">' + esc(x.d.t) + ' <span class="tag">' + esc(t("card.week", { n: x.d.wk })) + '</span></span><span class="muted">' + esc(x.d.note) + "</span></span>" + (dn ? '<span class="state ok">' + ic("check") + esc(t("lsn.done.chip")) + "</span>" : ic("arrow", "go")) + "</button></li>";
+  }).join("") + "</ol>" : '<p class="muted">' + esc(t("dl.none")) + "</p>");
 }
 function dlgPlay(i) {
   DLGQ = { i, li: 0 };
@@ -6608,13 +6701,13 @@ function dlgLine() {
   const z = DLGQ, d = DLG[z.i];
   if (z.li >= d.lines.length) return dlgMCQ();
   const ln = d.lines[z.li];
-  $("#view").innerHTML = '<div class="q-meta"><span>' + esc(d.t) + "</span><span>" + (z.li + 1) + "/" + d.lines.length + '</span></div><div class="card" style="text-align:center"><div class="tag">' + esc(ln[0]) + '</div><div class="q-word es" style="margin:12px 0">' + esc(ln[1]) + '</div><div class="muted">' + esc(ln[2]) + '</div><div class="row" style="justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn" onclick="dlgSpeakLine(' + z.li + `)">\u266A Escuchar</button><button class="btn ghost sm" onclick="DLR=Math.max(0.55,DLR-0.1);toast('Velocidad '+DLR.toFixed(2))">\u2212 lento</button><button class="btn ghost sm" onclick="DLR=Math.min(1.3,DLR+0.1);toast('Velocidad '+DLR.toFixed(2))">+ r\xE1pido</button></div><div class="grid2" style="margin-top:14px"><button class="btn ghost" ` + (z.li === 0 ? "disabled" : "") + ' onclick="DLGQ.li--;dlgLine()">\u25C0 Anterior</button><button class="btn" onclick="DLGQ.li++;dlgLine()">' + (z.li === d.lines.length - 1 ? "Ir a las preguntas" : "Siguiente \u25B6") + "</button></div></div>";
+  $("#view").innerHTML = '<div class="q-meta"><span>' + esc(d.t) + "</span><span>" + (z.li + 1) + "/" + d.lines.length + '</span></div><div class="progbar" aria-hidden="true"><i style="width:' + Math.round(z.li / d.lines.length * 100) + '%"></i></div><div class="chat"><div class="bubble ' + (z.li % 2 === 0 ? "me" : "them") + ' big"><span class="who">' + esc(ln[0]) + " \xB7 " + esc(t(z.li % 2 === 0 ? "lsn.voice.m" : "lsn.voice.f")) + '</span><div class="q-word es" style="margin:8px 0">' + esc(ln[1]) + '</div><div class="muted">' + esc(ln[2]) + '</div></div></div><div class="booth-ctl"><button class="btn big" onclick="dlgSpeakLine(' + z.li + ')">' + ic("sound") + esc(t("card.hear")) + "</button>" + speedBtns("DLR") + '</div><div class="grid2 keep" style="margin-top:14px"><button class="btn ghost" ' + (z.li === 0 ? "disabled" : "") + ' onclick="DLGQ.li--;dlgLine()">' + ic("back") + esc(t("dl.prev")) + '</button><button class="btn" onclick="DLGQ.li++;dlgLine()">' + esc(t(z.li === d.lines.length - 1 ? "dl.q" : "dl.next")) + ic("arrow") + "</button></div>";
   dlgSpeakLine(z.li);
 }
 function dlgMCQ() {
   const z = DLGQ, d = DLG[z.i];
   const items = d.mcqs.map((m, j) => ({ q: m.q, opts: m.o, a: m.a, id: "dlg" + z.i + "_" + j }));
-  quizRun(items, "Comprensi\xF3n \xB7 " + d.t, (score, total) => {
+  quizRun(items, t("qz.comp", { t: d.t }), (score, total) => {
     S.stats.dlg = (S.stats.dlg || 0) + 1;
     day().dlg = (day().dlg || 0) + 1;
     S.dlgDone = S.dlgDone || [];
@@ -6636,14 +6729,17 @@ function startStories() {
 function renderStoryList() {
   const items = storyUnlocked();
   const done = S.storyDone || [];
-  let html = '<h2 class="sect"><small>Story Mode \xB7 La campa\xF1a</small>Las cr\xF3nicas de \xD3ralelandia</h2><div class="marginalia">Anselmo narra la saga de Mateo, un viajero como t\xFA: seis cr\xF3nicas, una por fase. Esc\xFAchalas p\xE1rrafo por p\xE1rrafo y demuestra que entendiste.</div>';
+  let html = backRev() + '<h2 class="sect"><small>' + esc(t("st.kicker")) + "</small>" + esc(t("st.title")) + '</h2><div class="note"><span>' + esc(t("st.note")) + '</span><small lang="es">' + esc(TXT.es["st.note"]) + "</small></div>";
   if (!items.length) {
-    html += '<p class="muted">Todav\xEDa no hay cr\xF3nicas abiertas. Avanza de semana para desbloquear la primera (semana 4).</p>';
+    html += '<p class="muted">' + esc(t("st.none")) + "</p>";
   } else {
-    html += items.map((x) => '<div class="card"><h3>' + esc(x.s.t) + ' <span class="tag">fase ' + (x.s.ph || "?") + " \xB7 sem " + x.s.wk + "</span>" + (done.includes(x.i) ? ' <span class="tag" style="border-color:var(--lima);color:var(--lima)">\u2713 le\xEDda</span>' : "") + '</h3><p class="muted">' + esc(x.s.note) + '</p><button class="btn ghost wide" style="margin-top:8px" onclick="storyOpen(' + x.i + ')">Leer y escuchar</button></div>').join("");
+    html += '<ol class="lpath">' + items.map((x) => {
+      const dn = done.includes(x.i);
+      return '<li class="lrow' + (dn ? " is-done" : "") + '"><button onclick="storyOpen(' + x.i + ')" aria-label="' + esc(t("st.read")) + ": " + esc(x.s.t) + '"><span class="lnum" aria-hidden="true">' + (dn ? ic("check") : "<span>" + (x.i + 1) + "</span>") + '</span><span class="lbody"><span class="lt">' + esc(x.s.t) + ' <span class="tag">' + esc(t("st.phase", { p: x.s.ph || "?", w: x.s.wk })) + '</span></span><span class="muted">' + esc(x.s.note) + "</span></span>" + (dn ? '<span class="state ok">' + ic("check") + esc(t("st.readdone")) + "</span>" : ic("arrow", "go")) + "</button></li>";
+    }).join("") + "</ol>";
   }
   const next = ST.map((s, i) => ({ s, i })).find((x) => x.s.wk > S.week);
-  if (next) html += '<div class="card" style="opacity:.5"><h3>??? <span class="tag">sem ' + next.s.wk + '</span></h3><p class="muted">La siguiente cr\xF3nica se abre en la semana ' + next.s.wk + ". Sigue avanzando.</p></div>";
+  if (next) html += '<div class="card locked-card"><h3>' + ic("clock") + '??? <span class="tag">' + esc(t("card.week", { n: next.s.wk })) + '</span></h3><p class="muted">' + esc(t("st.next", { n: next.s.wk })) + "</p></div>";
   $("#view").innerHTML = html;
 }
 function storyOpen(i) {
@@ -6652,8 +6748,8 @@ function storyOpen(i) {
 }
 function storyIntro() {
   const s = ST[STQ.i];
-  $("#view").innerHTML = '<div class="q-meta"><span>STORY MODE</span><span>fase ' + (s.ph || "?") + " \xB7 sem " + s.wk + '</span></div><h2 class="sect" style="margin-top:2px">' + esc(s.t) + '</h2><div class="marginalia">' + esc(s.quest) + '</div><div class="card"><p class="muted">' + esc(s.note) + '</p><p class="muted" style="margin-top:8px">' + s.paras.length + " p\xE1rrafos \xB7 " + s.mcqs.length + ' preguntas de comprensi\xF3n al final.</p><div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="renderStoryList()">\u25C0 Volver</button><button class="btn" onclick="STQ.pi=0;storyPage()">Empezar la cr\xF3nica</button></div></div>';
-  buddy("A tale for you, escudero. Listen well \u2014 the questions await at the end.");
+  $("#view").innerHTML = '<div class="q-meta"><span>' + esc(t("st.meta")) + "</span><span>" + esc(t("st.phase", { p: s.ph || "?", w: s.wk })) + '</span></div><h2 class="sect" style="margin-top:2px">' + esc(s.t) + '</h2><div class="note"><span>' + esc(s.quest) + '</span></div><div class="card"><p class="muted">' + esc(s.note) + '</p><p class="muted" style="margin-top:8px">' + esc(t("st.intro", { p: s.paras.length, q: s.mcqs.length })) + '</p><div class="grid2 keep" style="margin-top:12px"><button class="btn ghost" onclick="renderStoryList()">' + ic("back") + esc(t("gm.back")) + '</button><button class="btn" onclick="STQ.pi=0;storyPage()">' + esc(t("st.begin")) + "</button></div></div>";
+  buddy(bi("st.say"));
 }
 function storySpeak(pi) {
   const s = ST[STQ.i];
@@ -6662,13 +6758,13 @@ function storySpeak(pi) {
 function storyPage() {
   const z = STQ, s = ST[z.i];
   if (z.pi >= s.paras.length) return storyMCQ();
-  $("#view").innerHTML = '<div class="q-meta"><span>' + esc(s.t) + "</span><span>p\xE1rrafo " + (z.pi + 1) + "/" + s.paras.length + '</span></div><div class="card"><p class="story-para es">' + esc(s.paras[z.pi]) + '</p><div class="row" style="justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="storySpeak(' + z.pi + `)">\u266A Escuchar</button><button class="btn ghost sm" onclick="STR=Math.max(0.55,STR-0.1);toast('Velocidad '+STR.toFixed(2))">\u2212 lento</button><button class="btn ghost sm" onclick="STR=Math.min(1.3,STR+0.1);toast('Velocidad '+STR.toFixed(2))">+ r\xE1pido</button></div><div class="grid2" style="margin-top:14px"><button class="btn ghost" ` + (z.pi === 0 ? "disabled" : "") + ' onclick="STQ.pi--;storyPage()">\u25C0 Anterior</button><button class="btn" onclick="STQ.pi++;storyPage()">' + (z.pi === s.paras.length - 1 ? "Ir a las preguntas \u25B6" : "Siguiente \u25B6") + "</button></div></div>";
+  $("#view").innerHTML = '<div class="q-meta"><span>' + esc(s.t) + "</span><span>" + esc(t("st.par", { i: z.pi + 1, n: s.paras.length })) + '</span></div><div class="progbar" aria-hidden="true"><i style="width:' + Math.round(z.pi / s.paras.length * 100) + '%"></i></div><article class="storypage"><p class="story-para es">' + esc(s.paras[z.pi]) + '</p></article><div class="booth-ctl"><button class="btn big" onclick="storySpeak(' + z.pi + ')">' + ic("sound") + esc(t("card.hear")) + "</button>" + speedBtns("STR") + '</div><div class="grid2 keep" style="margin-top:14px"><button class="btn ghost" ' + (z.pi === 0 ? "disabled" : "") + ' onclick="STQ.pi--;storyPage()">' + ic("back") + esc(t("dl.prev")) + '</button><button class="btn" onclick="STQ.pi++;storyPage()">' + esc(t(z.pi === s.paras.length - 1 ? "dl.q" : "dl.next")) + ic("arrow") + "</button></div>";
   storySpeak(z.pi);
 }
 function storyMCQ() {
   const z = STQ, s = ST[z.i];
   const items = s.mcqs.map((m, j) => ({ q: m.q, opts: m.o, a: m.a, id: "st" + z.i + "_" + j }));
-  quizRun(items, "Comprensi\xF3n \xB7 " + s.t, function(score, total) {
+  quizRun(items, t("qz.comp", { t: s.t }), function(score, total) {
     S.stats.story = (S.stats.story || 0) + 1;
     day().story = (day().story || 0) + 1;
     S.storyDone = S.storyDone || [];
@@ -6690,26 +6786,29 @@ function mcq(c, dir) {
 function listenQ(c) {
   const wrong = shuffle(DECK.filter((x) => x.id !== c.id)).slice(0, 3);
   const opts = shuffle([c.en, ...wrong.map((w) => w.en)]);
-  return { q: "\u266A (escucha)", say: c.es, listen: true, opts, a: opts.indexOf(c.en), id: c.id, es: c.es };
+  return { q: "\u266A " + t("qz.listen"), say: c.es, listen: true, opts, a: opts.indexOf(c.en), id: c.id, es: c.es };
 }
 let QZ = null;
 function quizRun(items, title, onEnd, trackRepair) {
   QZ = { items, i: 0, score: 0, title, onEnd, rep: trackRepair };
   quizQ();
 }
+function endCard(score, total, title, extra, back) {
+  const pct = total ? Math.round(score / total * 100) : 0;
+  return '<div class="card complete-card" aria-live="polite"><div class="cm-mascot">' + axolotl(pct >= 60 ? "cheer" : "idle", 96) + '</div><div class="bigscore">' + score + (total ? "/" + total : "") + "</div><h3>" + esc(title) + (total ? " \xB7 " + pct + "%" : "") + "</h3>" + (extra || "") + (back || '<button class="btn big wide" onclick="go(VIEW)">' + esc(t("qz.continue")) + ic("arrow") + "</button>") + "</div>";
+}
 function quizQ() {
   const z = QZ;
   if (!z) return;
   if (z.i >= z.items.length) {
-    const pct = Math.round(z.score / z.items.length * 100);
-    $("#view").innerHTML = '<div class="card" aria-live="polite" style="text-align:center;padding:30px 16px"><div class="bigscore">' + z.score + "/" + z.items.length + "</div><h3>" + esc(z.title) + " \xB7 " + pct + '%</h3><button class="btn" style="margin-top:14px" onclick="go(VIEW)">Continuar</button></div>';
+    $("#view").innerHTML = endCard(z.score, z.items.length, z.title);
     z.onEnd(z.score, z.items.length);
     renderHeader();
     save();
     return;
   }
   const it = z.items[z.i];
-  $("#view").innerHTML = '<div class="q-meta"><span>' + esc(z.title) + "</span><span>" + (z.i + 1) + "/" + z.items.length + '</span></div><div class="q-word es">' + esc(it.q) + (it.say ? ' <button class="speak-ico" aria-label="Escuchar" onclick="speak(QZ.items[QZ.i].say)">\u266A</button>' : "") + "</div>" + it.opts.map((o, i) => '<button class="opt" onclick="quizAns(' + i + ',this)">' + esc(o) + "</button>").join("");
+  $("#view").innerHTML = '<div class="q-meta"><span>' + esc(z.title) + "</span><span>" + (z.i + 1) + "/" + z.items.length + '</span></div><div class="progbar" aria-hidden="true"><i style="width:' + Math.round(z.i / z.items.length * 100) + '%"></i></div><div class="q-word es">' + esc(it.q) + (it.say ? ' <button class="speak-ico" aria-label="' + esc(t("card.hear")) + '" onclick="speak(QZ.items[QZ.i].say)">' + ic("sound") + "</button>" : "") + "</div>" + it.opts.map((o, i) => '<button class="opt" onclick="quizAns(' + i + ',this)"><span class="opt-t">' + esc(o) + "</span></button>").join("");
   if (it.listen) speak(it.say);
 }
 function quizAns(i, el) {
@@ -6719,24 +6818,27 @@ function quizAns(i, el) {
   const btns = document.querySelectorAll(".opt");
   btns.forEach((b) => b.onclick = null);
   if (i === it.a) {
-    el.classList.add("right");
+    markOpt(el, "ok");
     z.score++;
     if (z.rep && it.id && S.miss[it.id]) S.miss[it.id] = Math.max(0, S.miss[it.id] - 1);
   } else {
-    el.classList.add("wrong");
-    btns[it.a].classList.add("right");
+    markOpt(el, "bad");
+    markOpt(btns[it.a], "ok", true);
     if (it.id) S.miss[it.id] = (S.miss[it.id] || 0) + 1;
   }
   setTimeout(() => {
     z.i++;
     quizQ();
-  }, 900);
+  }, 1100);
 }
+function nm2(k) {
+  const o = UI.lang === "en" ? "es" : "en";
+  return esc(t(k)) + ' <small lang="' + o + '">' + esc(TXT[o][k]) + "</small>";
+}
+const GAMES = [["rayo", "gameRayo()", "arena"], ["oido", "gameOido()", "sound"], ["trampa", "gameTrampa()", "x"], ["build", "gameBuild()", "lessons"], ["cog", "gameCog()", "check"], ["raid", "memoryRaid(true)", "review"]];
 function renderArena() {
-  $("#view").innerHTML = '<h2 class="sect"><small>Arena</small>Cinco minutos, una pelea</h2><p class="muted" style="margin-bottom:12px">Para los d\xEDas sin tiempo: cada juego dura 2-4 minutos y cuenta para la misi\xF3n diaria.</p><div class="card"><h3>\u2694 Jefes de Fase</h3><p class="muted">Al final de cada fase te espera un guardi\xE1n: examen mixto, a contrarreloj y con barra de vida. Derr\xF3talo con 80% o m\xE1s para ganar su insignia.</p><button class="btn wide" style="margin-top:10px" onclick="renderBossList()">Ver los seis jefes</button></div><div class="card"><h3>\u2767 \xC1rbol de Habilidades</h3><p class="muted">Tus cinco ramas de poder \u2014 Vocabulario, O\xEDdo, Voz, Gram\xE1tica y Callejero \u2014 suben solas con todo lo que practicas.</p><button class="btn ghost wide" style="margin-top:10px" onclick="renderSkillTree()">Ver mi \xE1rbol</button></div><div class="grid2">' + gt("Rayo", "45 segundos, traducciones a m\xE1xima velocidad. Puro reflejo.", "+2 XP por acierto", "gameRayo()") + gt("O\xEDdo", "Escucha la palabra, elige el significado. Entrena el radar.", "+4 XP por acierto", "gameOido()") + gt("Trampa", "Falsos amigos: palabras que parecen ingl\xE9s y te traicionan.", "+4 XP por acierto", "gameTrampa()") + gt("Constructor", "Arma la frase mexicana con las piezas en orden.", "+10 XP por frase", "gameBuild()") + gt("\xBFAmigo o Traidor?", "\xBFCognado gratis o falso amigo? Decide en un segundo.", "+3 XP por acierto", "gameCog()") + gt("Asalto de Memoria", "5 tarjetas viejas al azar. \xBFSiguen contigo?", "+5 XP por acierto", "memoryRaid(true)") + "</div>";
-}
-function gt(t2, d, x, fn) {
-  return '<div class="game-tile" onclick="' + fn + '"><div class="gt">' + t2 + '</div><div class="gd">' + d + '</div><div class="gx">' + x + "</div></div>";
+  const feat = (k, fn, icn) => '<button class="feat" onclick="' + fn + '"><span class="feat-ic">' + ic(icn) + '</span><span class="feat-t"><b>' + nm2("ar." + k) + "</b><span>" + esc(t("ar." + k + ".b")) + '</span></span><span class="feat-go">' + esc(t("ar." + k + ".btn")) + ic("arrow") + "</span></button>";
+  $("#view").innerHTML = moreBack() + '<h2 class="sect"><small>' + esc(t("ar.kicker")) + "</small>" + esc(t("ar.title")) + '</h2><p class="muted" style="margin-bottom:14px">' + esc(t("ar.intro")) + "</p>" + feat("boss", "renderBossList()", "arena") + feat("skills", "renderSkillTree()", "codex") + '<h3 class="sect2">' + esc(t("ar.games")) + '</h3><ul class="gamelist">' + GAMES.map((g) => '<li><button onclick="' + g[1] + '"><span class="g-ic">' + ic(g[2]) + '</span><span class="g-t"><b>' + nm2("gm." + g[0]) + '</b><span class="muted">' + esc(t("gm." + g[0] + ".d")) + '</span></span><span class="g-xp">' + esc(t("gm." + g[0] + ".xp")) + "</span></button></li>").join("") + "</ul>";
 }
 function gameDone(name, score, total, xpPer) {
   S.stats.games++;
@@ -6747,14 +6849,14 @@ function gameDone(name, score, total, xpPer) {
 }
 function gameRayo() {
   const pool = shuffle(knownCards().length >= 10 ? knownCards() : unlocked()).slice(0, 40);
-  let i = 0, score = 0, t2 = 45, tm = null;
+  let i = 0, score = 0, t_ = 45, tm = null;
   const gen = NAVGEN;
   function tick() {
     if (gen !== NAVGEN) return;
-    t2--;
+    t_--;
     const b = $("#tbar");
-    if (b) b.style.width = t2 / 45 * 100 + "%";
-    if (t2 <= 0) end();
+    if (b) b.style.width = t_ / 45 * 100 + "%";
+    if (t_ <= 0) end();
     else tm = setTimeout(tick, 1e3);
   }
   function q() {
@@ -6762,7 +6864,7 @@ function gameRayo() {
     if (i >= pool.length) return end();
     const c = pool[i];
     const item = mcq(c);
-    $("#view").innerHTML = '<div class="q-meta"><span>RAYO</span><span>' + score + ' pts</span></div><div class="timerbar"><i id="tbar" style="width:' + t2 / 45 * 100 + '%"></i></div><div class="q-word es">' + esc(item.q) + "</div>" + item.opts.map((o, j) => '<button class="opt" onclick="window.__rayo(' + j + "," + item.a + ')">' + esc(o) + "</button>").join("");
+    $("#view").innerHTML = '<div class="q-meta"><span>' + esc(t("gm.rayo")) + "</span><span>" + esc(t("gm.pts", { n: score })) + '</span></div><div class="timerbar"><i id="tbar" style="width:' + t_ / 45 * 100 + '%"></i></div><div class="q-word es">' + esc(item.q) + "</div>" + item.opts.map((o, j) => '<button class="opt" onclick="window.__rayo(' + j + "," + item.a + ')"><span class="opt-t">' + esc(o) + "</span></button>").join("");
   }
   window.__rayo = (j, a) => {
     if (gen !== NAVGEN) return;
@@ -6771,21 +6873,25 @@ function gameRayo() {
       const c = pool[i];
       S.miss[c.id] = (S.miss[c.id] || 0) + 1;
     }
+    floatFb(j === a ? "ok" : "bad");
     i++;
     q();
   };
   function end() {
     clearTimeout(tm);
     window.__rayo = null;
-    $("#view").innerHTML = '<div class="card" aria-live="polite" style="text-align:center;padding:30px"><div class="bigscore">' + score + '</div><h3>Rayo terminado</h3><p class="muted">+' + score * 2 + ' XP</p><button class="btn" style="margin-top:12px" onclick="renderArena()">Volver</button></div>';
+    $("#view").innerHTML = endCard(score, 0, t("gm.rayo.end"), '<p class="muted" style="margin-bottom:12px">' + esc(t("gm.xp", { n: score * 2 })) + "</p>", backBtn());
     gameDone("rayo", score, i, 2);
   }
   q();
   tm = setTimeout(tick, 1e3);
 }
+function backBtn() {
+  return '<button class="btn big wide" onclick="renderArena()">' + esc(t("gm.back")) + ic("arrow") + "</button>";
+}
 function gameOido() {
   const pool = shuffle(unlocked()).slice(0, 8);
-  quizRun(pool.map((c) => listenQ(c)), "O\xEDdo", (s, t2) => gameDone("oido", s, t2, 4), true);
+  quizRun(pool.map((c) => listenQ(c)), t("gm.oido"), (s, n) => gameDone("oido", s, n, 4), true);
 }
 function gameTrampa() {
   const pool = shuffle(FF).slice(0, 8);
@@ -6794,28 +6900,25 @@ function gameTrampa() {
     const opts = shuffle([f[2], f[1], ...wrong.slice(0, 2)]);
     return { q: f[0], opts, a: opts.indexOf(f[2]) };
   });
-  quizRun(items, "Trampa \xB7 \xBFqu\xE9 significa de verdad?", (s, t2) => gameDone("trampa", s, t2, 4));
+  quizRun(items, t("gm.trampa.t"), (s, n) => gameDone("trampa", s, n, 4));
 }
 function gameCog() {
   const items = shuffle([...shuffle(CG).slice(0, 6).map((w) => ({ w, cog: true })), ...shuffle(FF).slice(0, 6).map((f) => ({ w: f[0], cog: false, real: f[2] }))]);
   let i = 0, score = 0;
   function q() {
     if (i >= items.length) {
-      $("#view").innerHTML = '<div class="card" aria-live="polite" style="text-align:center;padding:30px"><div class="bigscore">' + score + '/12</div><h3>\xBFAmigo o Traidor?</h3><button class="btn" style="margin-top:12px" onclick="renderArena()">Volver</button></div>';
+      $("#view").innerHTML = endCard(score, 12, t("gm.cog"), "", backBtn());
       gameDone("cog", score, 12, 3);
       return;
     }
     const it = items[i];
-    $("#view").innerHTML = '<div class="q-meta"><span>\xBFAMIGO O TRAIDOR?</span><span>' + (i + 1) + "/12 \xB7 " + score + ' pts</span></div><div class="q-word es">' + esc(it.w) + '</div><p class="muted" style="text-align:center;margin-bottom:14px">\xBFSignifica lo mismo que en ingl\xE9s?</p><div class="grid2"><button class="btn" onclick="window.__cog(true)">Amigo (igual)</button><button class="btn ghost" onclick="window.__cog(false)">Traidor (falso)</button></div>';
+    $("#view").innerHTML = '<div class="q-meta"><span>' + esc(t("gm.cog")) + "</span><span>" + (i + 1) + "/12 \xB7 " + esc(t("gm.pts", { n: score })) + '</span></div><div class="progbar" aria-hidden="true"><i style="width:' + Math.round(i / 12 * 100) + '%"></i></div><div class="q-word es">' + esc(it.w) + '</div><p class="muted" style="text-align:center;margin-bottom:14px">' + esc(t("gm.cog.q")) + '</p><div class="grid2 keep"><button class="btn" onclick="window.__cog(true)">' + ic("check") + esc(t("gm.cog.yes")) + '</button><button class="btn ghost" onclick="window.__cog(false)">' + ic("x") + esc(t("gm.cog.no")) + "</button></div>";
   }
   window.__cog = (g) => {
-    const it = items[i];
-    if (g === it.cog) {
-      score++;
-      toast(it.cog ? "S\xED: gratis." : "Traidor: significa " + it.real);
-    } else {
-      toast(it.cog ? "Era amigo: significa lo mismo." : "\xA1Traici\xF3n! Significa: " + it.real);
-    }
+    const it = items[i], ok = g === it.cog;
+    if (ok) score++;
+    floatFb(ok ? "ok" : "bad");
+    toast(ok ? it.cog ? t("gm.cog.r1") : t("gm.cog.r2", { w: it.real }) : it.cog ? t("gm.cog.r3") : t("gm.cog.r4", { w: it.real }));
     i++;
     q();
   };
@@ -6829,7 +6932,7 @@ function gameBuild() {
     if (gen !== NAVGEN) return;
     if (i >= pool.length) {
       window.__bt = null;
-      $("#view").innerHTML = '<div class="card" aria-live="polite" style="text-align:center;padding:30px"><div class="bigscore">' + score + '/5</div><h3>Constructor</h3><button class="btn" style="margin-top:12px" onclick="renderArena()">Volver</button></div>';
+      $("#view").innerHTML = endCard(score, 5, t("gm.build"), "", backBtn());
       gameDone("build", score, 5, 10);
       return;
     }
@@ -6838,14 +6941,14 @@ function gameBuild() {
     const words = p[1].replace(/[¿¡]/g, "").split(" ");
     const tiles = shuffle(words.map((w, j) => ({ w, j })));
     window.__bt = (k) => {
-      const t2 = tiles[k];
-      if (t2.used) return;
-      t2.used = true;
-      out.push(t2.w);
+      const tl = tiles[k];
+      if (tl.used) return;
+      tl.used = true;
+      out.push(tl.w);
       draw(tiles, p);
     };
     window.__bres = () => {
-      tiles.forEach((t2) => t2.used = false);
+      tiles.forEach((x) => x.used = false);
       out = [];
       draw(tiles, p);
     };
@@ -6855,13 +6958,14 @@ function gameBuild() {
       if (ok) {
         score++;
         speak(p[1]);
-        toast("\xA1Exacto!");
-      } else toast("Era: " + p[1]);
+        toast(t("gm.build.ok"));
+      } else toast(t("gm.build.no", { p: p[1] }));
+      floatFb(ok ? "ok" : "bad");
       i++;
       setTimeout(q, ok ? 700 : 1600);
     };
     function draw(tiles2, p2) {
-      $("#view").innerHTML = '<div class="q-meta"><span>CONSTRUCTOR</span><span>' + (i + 1) + '/5</span></div><p class="muted" style="text-align:center">' + esc(p2[2]) + '</p><div class="build-out">' + out.map((w) => '<span class="tile">' + esc(w) + "</span>").join("") + '</div><div class="tiles">' + tiles2.map((t2, k) => '<button class="tile" ' + (t2.used ? "disabled" : "") + ' onclick="window.__bt(' + k + ')">' + esc(t2.w) + "</button>").join("") + '</div><div class="grid2"><button class="btn ghost" onclick="window.__bres()">Reiniciar</button><button class="btn" onclick="window.__bok()">Confirmar</button></div>';
+      $("#view").innerHTML = '<div class="q-meta"><span>' + esc(t("gm.build")) + "</span><span>" + (i + 1) + '/5</span></div><p class="muted" style="text-align:center">' + esc(p2[2]) + '</p><div class="build-out">' + out.map((w) => '<span class="tile">' + esc(w) + "</span>").join("") + '</div><div class="tiles">' + tiles2.map((tl, k) => '<button class="tile" ' + (tl.used ? "disabled" : "") + ' onclick="window.__bt(' + k + ')">' + esc(tl.w) + "</button>").join("") + '</div><div class="grid2 keep"><button class="btn ghost" onclick="window.__bres()">' + ic("replay") + esc(t("gm.build.reset")) + '</button><button class="btn" onclick="window.__bok()">' + ic("check") + esc(t("gm.build.confirm")) + "</button></div>";
     }
     draw(tiles, p);
   }
@@ -6870,14 +6974,14 @@ function gameBuild() {
 function memoryRaid(manual) {
   const m = masteredCards();
   if (m.length < 5) {
-    if (manual) toast("A\xFAn no tienes 5 tarjetas dominadas.");
+    if (manual) toast(t("gm.raid.few"));
     return;
   }
   const pool = shuffle(m).slice(0, 5);
-  buddy("\xA1Asalto de memoria! Veamos qu\xE9 sobrevivi\xF3 al olvido...");
-  quizRun(pool.map((c) => mcq(c)), "Asalto de Memoria", (s, t2) => {
+  buddy(bi("gm.raid.say"));
+  quizRun(pool.map((c) => mcq(c)), t("gm.raid"), (s, n) => {
     addXP(s * 5);
-    if (s < t2) {
+    if (s < n) {
       pool.forEach((c) => {
         const st = S.cards[c.id];
         if (st) {
@@ -6895,18 +6999,18 @@ function weekTest(n) {
   const vocabQ = shuffle(wk).slice(0, 8).map((c) => mcq(c));
   const lisQ = shuffle(wk).slice(0, 2).map((c) => listenQ(c));
   const gq = shuffle(GQ.filter((g) => g.w <= n && g.w > n - 6)).slice(0, 2).map((g) => ({ q: g.q, opts: g.o, a: g.a }));
-  quizRun(shuffle([...vocabQ, ...lisQ, ...gq]), "Examen \xB7 Semana " + n, (s, t2) => {
-    const pct = s / t2;
+  quizRun(shuffle([...vocabQ, ...lisQ, ...gq]), t("gm.test", { n }), (s, tot) => {
+    const pct = s / tot;
     if (pct >= 0.75) {
       if (!S.weeksDone.includes(n)) S.weeksDone.push(n);
       S.week = Math.max(S.week, Math.min(26, n + 1));
       S.stats.tests++;
       addXP(80);
       addPesos(30);
-      toast("Semana " + n + " superada \xB7 +80 XP");
-      buddy(pick(AN.win) + " La semana " + (n + 1 <= 26 ? n + 1 + " te espera." : "final... ha llegado."));
+      toast(t("gm.test.pass", { n }));
+      buddy(pick(AN.win), bi(n + 1 <= 26 ? "gm.test.next" : "gm.test.final", { n: n + 1 }));
     } else {
-      buddy(pick(AN.fail) + " Repara tus zonas d\xE9biles y vuelve al examen.");
+      buddy(pick(AN.fail), bi("gm.test.retry"));
     }
     save();
   }, true);
@@ -6962,6 +7066,7 @@ const BOSSES = [
     defeat: "La Duda vanishes. In her place, a mirror: you, speaking Spanish. \xD3ralelandia is conquered, Leyenda."
   }
 ];
+const BOSS_SUB_EN = ["Guardian of Sounds and Emergency Phrases", "Devourer of Routines and Taquerias", "Ghost of the Streets and the Past Tense", "Queen of Opinions and Gossip", "Monarch of Slang and Double Meanings", "The Final Boss: your own inner voice"];
 let BOSS = null, BOSST = null;
 function bossUnlocked(ph) {
   return S.week >= BOSSWK[ph - 1];
@@ -6970,13 +7075,13 @@ function startBossArena() {
   renderBossList();
 }
 function renderBossList() {
-  var html = '<h2 class="sect"><small>Jefes de Fase</small>Seis batallas, seis insignias</h2><div class="marginalia">Anselmo: cada fase termina con un guardi\xE1n. Examen mixto, a contrarreloj, con barra de vida. Vence con 80% o m\xE1s para arrancarle su insignia.</div>';
-  html += BOSSES.map(function(b) {
+  var html = '<button class="btn sm ghost more-back" onclick="renderArena()">' + ic("back") + esc(t("ar.kicker")) + '</button><h2 class="sect"><small>' + esc(t("ar.boss")) + "</small>" + esc(t("bs.title")) + '</h2><div class="note"><span>' + esc(t("bs.note")) + '</span><small lang="es">' + esc(TXT.es["bs.note"]) + "</small></div>";
+  html += '<ol class="bosspath">' + BOSSES.map(function(b) {
     var un = bossUnlocked(b.ph);
     var done = (S.bossDone || []).includes(b.ph);
     var best = (S.bossBest || {})[b.ph];
-    return '<div class="card"' + (un ? "" : ' style="opacity:.55"') + "><h3>\u2694 " + esc(b.name) + ' <span class="tag">fase ' + b.ph + "</span>" + (done ? ' <span class="tag" style="border-color:var(--lima);color:var(--lima)">\u2713 vencido</span>' : "") + '</h3><p class="muted">' + esc(b.sub) + "</p>" + (un ? '<button class="btn ' + (done ? "ghost " : "") + 'wide" style="margin-top:8px" onclick="startBoss(' + b.ph + ')">' + (done ? "Repetir batalla" : "Pelear") + "</button>" + (best ? '<p class="muted" style="margin-top:6px;font-size:.75rem">Mejor: ' + best + "/10</p>" : "") : '<p class="muted" style="margin-top:6px">Sellado hasta la semana ' + BOSSWK[b.ph - 1] + ".</p>") + "</div>";
-  }).join("");
+    return '<li class="boss' + (un ? "" : " sealed") + (done ? " is-done" : "") + '"><div class="boss-h"><span class="boss-n" aria-hidden="true"><span>' + b.ph + "</span></span><div><h3>" + esc(b.name) + '</h3><p class="muted">' + esc(b.sub) + "<br><i>" + esc(BOSS_SUB_EN[b.ph - 1]) + '</i></p></div></div><div class="boss-f"><span class="state ' + (done ? "ok" : un ? "prog" : "") + '">' + ic(done ? "check" : un ? "arrow" : "clock") + esc(t(done ? "bs.beaten" : un ? "bs.ready" : "bs.sealed", { n: BOSSWK[b.ph - 1] })) + "</span>" + (best ? '<span class="muted">' + esc(t("bs.best", { n: best })) + "</span>" : "") + (un ? '<button class="btn sm ' + (done ? "ghost" : "") + '" onclick="startBoss(' + b.ph + ')">' + esc(t(done ? "bs.again" : "bs.fight")) + "</button>" : "") + "</div></li>";
+  }).join("") + "</ol>";
   $("#view").innerHTML = html;
 }
 function bossConj(wkMax) {
@@ -6992,13 +7097,13 @@ function bossConj(wkMax) {
   var v = CJ[vi];
   var ans2 = v[2 + ti][pi];
   var pool = [];
-  for (var t2 = 0; t2 < 4; t2++) for (var p = 0; p < 6; p++) {
-    var f = v[2 + t2][p];
+  for (var tt = 0; tt < 4; tt++) for (var p = 0; p < 6; p++) {
+    var f = v[2 + tt][p];
     if (f !== ans2 && pool.indexOf(f) < 0) pool.push(f);
   }
   pool = shuffle(pool).slice(0, 3);
   var opts = shuffle([ans2].concat(pool));
-  return { q: PERSONS[pi] + " + " + v[0] + " + " + pick(TENSE_CUES[ti]), opts, a: opts.indexOf(ans2), skill: "Gram\xE1tica" };
+  return { q: PERSONS[pi] + " + " + v[0] + " + " + pick(TENSE_CUES[ti]), opts, a: opts.indexOf(ans2), skill: "sk.gram" };
 }
 function buildBossItems(ph) {
   var wkMax = BOSSWK[ph - 1];
@@ -7007,15 +7112,15 @@ function buildBossItems(ph) {
   });
   var items = [];
   shuffle(pool).slice(0, 4).forEach(function(c) {
-    items.push(Object.assign(mcq(c), { skill: "Vocabulario" }));
+    items.push(Object.assign(mcq(c), { skill: "sk.vocab" }));
   });
   shuffle(pool).slice(0, 2).forEach(function(c) {
-    items.push(Object.assign(listenQ(c), { skill: "O\xEDdo" }));
+    items.push(Object.assign(listenQ(c), { skill: "sk.listen" }));
   });
   shuffle(GQ.filter(function(g) {
     return g.w <= wkMax;
   })).slice(0, 2).forEach(function(g) {
-    items.push({ q: g.q, opts: g.o, a: g.a, skill: "Gram\xE1tica" });
+    items.push({ q: g.q, opts: g.o, a: g.a, skill: "sk.gram" });
   });
   if (wkMax >= 5) {
     for (var n = 0; n < 2; n++) items.push(bossConj(wkMax));
@@ -7027,7 +7132,7 @@ function buildBossItems(ph) {
       return x[2];
     }))).slice(0, 4);
     if (opts.indexOf(f[2]) < 0) opts[0] = f[2];
-    items.push({ q: '\xBFQu\xE9 significa de verdad "' + f[0] + '"?', opts, a: opts.indexOf(f[2]), skill: "Callejero" });
+    items.push({ q: t("bs.q.trap", { w: f[0] }), opts, a: opts.indexOf(f[2]), skill: "sk.street" });
   });
   if (wkMax >= 19) {
     shuffle(SL).slice(0, 1).forEach(function(s) {
@@ -7036,24 +7141,24 @@ function buildBossItems(ph) {
       })).slice(0, 3).map(function(x) {
         return x[1];
       })));
-      items.push({ q: 'En M\xE9xico, "' + s[0].split(" / ")[0] + '" quiere decir...', opts, a: opts.indexOf(s[1]), skill: "Callejero" });
+      items.push({ q: t("bs.q.slang", { w: s[0].split(" / ")[0] }), opts, a: opts.indexOf(s[1]), skill: "sk.street" });
     });
   }
   items = shuffle(items).slice(0, 10);
   while (items.length < 10) {
-    items.push(Object.assign(mcq(pick(pool)), { skill: "Vocabulario" }));
+    items.push(Object.assign(mcq(pick(pool)), { skill: "sk.vocab" }));
   }
   return items;
 }
 function bossBars(z) {
   var b = BOSSES[z.ph - 1];
-  return '<div class="bar-row"><div class="bl"><span>T\xFA</span><b>' + z.php + '</b></div><div class="bar"><i style="width:' + z.php + '%;background:var(--lima)"></i></div></div><div class="bar-row"><div class="bl"><span>' + esc(b.name) + "</span><b>" + z.bhp + '</b></div><div class="bar"><i style="width:' + z.bhp + '%;background:var(--rojo)"></i></div></div>';
+  return '<div class="bar-row"><div class="bl"><span>' + esc(t("bs.you")) + "</span><b>" + z.php + '</b></div><div class="bar hp-you"><i style="width:' + z.php + '%"></i></div></div><div class="bar-row"><div class="bl"><span>' + esc(b.name) + "</span><b>" + z.bhp + '</b></div><div class="bar hp-boss"><i style="width:' + z.bhp + '%"></i></div></div>';
 }
 function startBoss(ph) {
-  if (!bossUnlocked(ph)) return toast("Este jefe a\xFAn est\xE1 sellado.");
+  if (!bossUnlocked(ph)) return toast(t("bs.locked"));
   var b = BOSSES[ph - 1];
   BOSS = { ph, items: buildBossItems(ph), i: 0, score: 0, php: 100, bhp: 100, tmax: 15, t: 15 };
-  buddy("\u2694 " + b.intro);
+  buddy(b.intro);
   bossQ();
 }
 function bossTick() {
@@ -7073,8 +7178,8 @@ function bossQ() {
   var it = z.items[z.i], b = BOSSES[z.ph - 1];
   z.t = z.tmax;
   clearInterval(BOSST);
-  $("#view").innerHTML = '<div class="q-meta"><span>JEFE \xB7 ' + esc(b.name) + "</span><span>" + (z.i + 1) + "/" + z.items.length + " \xB7 " + z.score + " aciertos</span></div>" + bossBars(z) + '<div class="timerbar" style="margin-top:10px"><i id="btbar" style="width:100%"></i></div><div class="tag">' + esc(it.skill || "reto") + '</div><div class="q-word es">' + esc(it.q) + (it.say ? ' <button class="speak-ico" aria-label="Escuchar" onclick="speak(BOSS.items[BOSS.i].say)">\u266A</button>' : "") + "</div>" + it.opts.map(function(o, j) {
-    return '<button class="opt" onclick="window.__boss(' + j + ')">' + esc(o) + "</button>";
+  $("#view").innerHTML = '<div class="q-meta"><span>' + esc(t("bs.meta", { name: b.name })) + "</span><span>" + esc(t("bs.prog", { i: z.i + 1, n: z.items.length, s: z.score })) + "</span></div>" + bossBars(z) + '<div class="timerbar" style="margin-top:10px"><i id="btbar" style="width:100%"></i></div><div class="tag">' + esc(t(it.skill || "sk.vocab")) + '</div><div class="q-word es">' + esc(it.q) + (it.say ? ' <button class="speak-ico" aria-label="' + esc(t("card.hear")) + '" onclick="speak(BOSS.items[BOSS.i].say)">' + ic("sound") + "</button>" : "") + "</div>" + it.opts.map(function(o, j) {
+    return '<button class="opt" onclick="window.__boss(' + j + ')"><span class="opt-t">' + esc(o) + "</span></button>";
   }).join("");
   if (it.listen) speak(it.say);
   BOSST = setInterval(bossTick, 1e3);
@@ -7095,17 +7200,17 @@ function bossHit(j) {
     z.score++;
     z.bhp = Math.max(0, z.bhp - 13);
     if (it.id && S.miss[it.id]) S.miss[it.id] = Math.max(0, S.miss[it.id] - 1);
-    if (j >= 0 && btns[j]) btns[j].classList.add("right");
+    if (j >= 0 && btns[j]) markOpt(btns[j], "ok");
     if (Math.random() < 0.5) buddy(pick(b.taunt));
   } else {
     z.php = Math.max(0, z.php - 34);
     if (it.id) S.miss[it.id] = (S.miss[it.id] || 0) + 1;
-    if (j >= 0 && btns[j]) btns[j].classList.add("wrong");
-    if (btns[it.a]) btns[it.a].classList.add("right");
+    if (j >= 0 && btns[j]) markOpt(btns[j], "bad");
+    if (btns[it.a]) markOpt(btns[it.a], "ok", true);
     buddy(pick(b.taunt));
   }
   z.i++;
-  setTimeout(bossQ, 750);
+  setTimeout(bossQ, 950);
 }
 function bossEnd() {
   var z = BOSS;
@@ -7119,10 +7224,10 @@ function bossEnd() {
     S.bossBest[z.ph] = Math.max(S.bossBest[z.ph] || 0, z.score);
     addXP(z.score * 10 + 40);
     addPesos(50);
-    buddy("\u2694 " + b.defeat);
+    buddy(b.defeat);
     checkAch();
-  } else buddy(pick(AN.fail) + " El jefe sigue en pie. Repara tus zonas d\xE9biles y vuelve.");
-  $("#view").innerHTML = '<div class="card" aria-live="polite" style="text-align:center;padding:26px 16px;border-color:' + (win ? "var(--lima)" : "var(--rojo)") + '"><div class="bigscore" style="color:' + (win ? "var(--lima)" : "var(--rojo)") + '">' + (win ? "\xA1VICTORIA!" : "DERROTA") + "</div><h3>" + esc(b.name) + '</h3><p class="muted">' + z.score + "/" + total + " aciertos \xB7 " + Math.round(pct * 100) + "%" + (win ? " \xB7 insignia obtenida" : " \xB7 necesitas 80%") + "</p>" + bossBars(z) + '<div class="grid2" style="margin-top:14px"><button class="btn ghost" onclick="renderBossList()">Jefes</button><button class="btn" onclick="startBoss(' + z.ph + ')">Otra vez</button></div></div>';
+  } else buddy(pick(AN.fail), bi("bs.fail"));
+  $("#view").innerHTML = '<div class="card complete-card boss-end ' + (win ? "win" : "lose") + '" aria-live="polite"><div class="cm-mascot">' + axolotl(win ? "cheer" : "idle", 96) + '</div><span class="state ' + (win ? "ok" : "bad") + '">' + ic(win ? "check" : "x") + esc(t(win ? "bs.victory" : "bs.defeat")) + "</span><h3>" + esc(b.name) + '</h3><p class="muted">' + esc(t("bs.result", { s: z.score, n: total, p: Math.round(pct * 100) })) + " \xB7 " + esc(t(win ? "bs.badge" : "bs.need")) + "</p>" + bossBars(z) + '<div class="grid2 keep" style="margin-top:14px;width:100%"><button class="btn ghost" onclick="renderBossList()">' + esc(t("bs.list")) + '</button><button class="btn" onclick="startBoss(' + z.ph + ')">' + esc(t("bs.again")) + "</button></div></div>";
   renderHeader();
   save();
   BOSS = null;
@@ -7135,11 +7240,11 @@ function knownSlang() {
 function skillTree() {
   var mast = masteredCards().length;
   var branches = [
-    { k: "Vocabulario", g: "\u25C6", v: mast, u: "palabras dominadas", th: [0, 10, 40, 100, 200, 350] },
-    { k: "O\xEDdo", g: "\u266A", v: (S.stats.dlg || 0) + (S.stats.story || 0), u: "di\xE1logos + historias", th: [0, 1, 4, 10, 18, 26] },
-    { k: "Voz", g: "\u25CE", v: S.stats.shadow || 0, u: "reps de sombra", th: [0, 5, 20, 50, 100, 180] },
-    { k: "Gram\xE1tica", g: "\u270E", v: S.stats.conj || 0, u: "conjugaciones", th: [0, 10, 50, 120, 250, 400] },
-    { k: "Callejero", g: "\u2691", v: knownSlang(), u: "jerga y dichos", th: [0, 3, 10, 20, 35, 50] }
+    { k: "Vocabulario", g: "vocab", v: mast, u: "sk.u.vocab", th: [0, 10, 40, 100, 200, 350] },
+    { k: "O\xEDdo", g: "listen", v: (S.stats.dlg || 0) + (S.stats.story || 0), u: "sk.u.listen", th: [0, 1, 4, 10, 18, 26] },
+    { k: "Voz", g: "voice", v: S.stats.shadow || 0, u: "sk.u.voice", th: [0, 5, 20, 50, 100, 180] },
+    { k: "Gram\xE1tica", g: "gram", v: S.stats.conj || 0, u: "sk.u.gram", th: [0, 10, 50, 120, 250, 400] },
+    { k: "Callejero", g: "street", v: knownSlang(), u: "sk.u.street", th: [0, 3, 10, 20, 35, 50] }
   ];
   branches.forEach(function(b) {
     var lv = 0;
@@ -7156,51 +7261,19 @@ function renderSkillTree() {
   var totalLv = br.reduce(function(a, b) {
     return a + b.lv;
   }, 0);
-  var html = '<h2 class="sect"><small>\xC1rbol de Habilidades</small>Tus cinco ramas de poder</h2><div class="card"><div class="spread"><span class="muted">Poder total del h\xE9roe</span><b style="font-family:var(--ff-mono);color:var(--mari);font-size:1.1rem">' + totalLv + '/25</b></div></div><div class="sktree">' + br.map(function(b) {
+  var icons = { vocab: "lessons", listen: "sound", voice: "mic", gram: "codex", street: "cantina" };
+  var html = '<button class="btn sm ghost more-back" onclick="renderArena()">' + ic("back") + esc(t("ar.kicker")) + '</button><h2 class="sect"><small>' + esc(t("ar.skills")) + "</small>" + esc(t("sk.title")) + '</h2><div class="power"><span>' + esc(t("sk.power")) + "</span><b>" + totalLv + '/25</b></div><div class="sktree">' + br.map(function(b) {
     var nodes = "";
     for (var i = 1; i <= 5; i++) nodes += '<span class="node' + (i <= b.lv ? " on" : "") + '"></span>';
-    return '<div class="branch"><div class="br-h"><span class="br-ico">' + b.g + '</span><span class="br-name">' + b.k + '</span><span class="br-lv">nivel ' + b.lv + '/5</span></div><div class="nodes">' + nodes + '</div><div class="br-sub muted">' + b.v + " " + b.u + (b.lv < 5 ? " \xB7 pr\xF3ximo nivel a " + b.nextAt : " \xB7 \xA1rama m\xE1xima!") + "</div></div>";
-  }).join("") + '</div><div class="marginalia" style="margin-top:12px">Anselmo: no se sube de nivel estudiando el \xE1rbol, sino regando sus ra\xEDces \u2014 repasa, escucha, habla, conjuga y callejea.</div><button class="btn ghost wide" style="margin-top:12px" onclick="renderArena()">Volver a la Arena</button>';
-  $("#view").innerHTML = html;
-}
-function renderCodex() {
-  let html = '<h2 class="sect"><small>C\xF3dice</small>El plan de campa\xF1a</h2><div class="codex"><h2>El M\xE9todo</h2><p style="font-size:.9rem;line-height:1.6">Una hora al d\xEDa, seis d\xEDas por semana, ~170 horas en 26 semanas. La distribuci\xF3n diaria: <b>25 min</b> de audio (Language Transfer semanas 1-12, luego Dreaming Spanish), <b>20 min</b> en esta app (repaso SRS + nuevas), <b>10 min</b> de cabina de sombra hablando en voz alta, <b>5 min</b> de Cantina (jerga y datos). Domingo: examen semanal + un episodio de serie. La regla de oro: <em>todo lo que aprendas, dilo en voz alta el mismo d\xEDa.</em></p><div class="marginalia">Anselmo dice: la gram\xE1tica se adquiere por el o\xEDdo y se confirma por la boca. El papel es para los monjes. T\xFA vas a hablar.</div>';
-  PHASES.forEach((p) => {
-    const done = W.filter((w) => w.ph === p[0] && S.weeksDone.includes(w.n)).length;
-    const tot = W.filter((w) => w.ph === p[0]).length;
-    html += '<div class="phase" id="ph' + p[0] + `"><button onclick="document.getElementById('ph` + p[0] + `').classList.toggle('open')"><span>Fase ` + p[0] + " \xB7 " + p[1] + '</span><span style="font-size:.75rem">' + done + "/" + tot + ' \u25BE</span></button><div class="ph-body"><p style="font-size:.8rem;opacity:.8">' + p[2] + "</p>";
-    W.filter((w) => w.ph === p[0]).forEach((w) => {
-      html += '<div class="wk' + (S.weeksDone.includes(w.n) ? " done" : "") + '"><div class="wk-t"><span>Semana ' + w.n + " \xB7 " + w.t + '</span><span class="tag">' + (w.n <= S.week ? "abierta" : "cerrada") + "</span></div><p>" + w.g + '</p><p class="mission">Misi\xF3n hablada: ' + w.m + "</p><ul>" + w.r.map((r) => '<li><a href="' + r[1] + '" target="_blank" rel="noopener">' + r[0] + "</a></li>").join("") + "</ul>" + (w.n <= S.week ? '<button class="btn sm" onclick="weekTest(' + w.n + ')">' + (S.weeksDone.includes(w.n) ? "Repetir examen" : "Examen de la semana") + "</button>" : "") + "</div>";
-    });
-    html += "</div></div>";
-  });
-  html += '<div class="marginalia" style="margin-top:14px"><b>Meses 7-12 \xB7 La Maestr\xEDa:</b> ' + EXT + "</div></div>";
-  $("#view").innerHTML = html;
-  const cur = W.find((w) => w.n === S.week);
-  if (cur) document.getElementById("ph" + cur.ph).classList.add("open");
-}
-let CTAB = "jerga";
-function renderCantina() {
-  const tabs = [["jerga", "Jerga"], ["dichos", "Dichos"], ["trampas", "Trampas"], ["gratis", "Gratis"], ["datos", "Datos"], ["media", "Biblioteca"]];
-  let html = '<h2 class="sect"><small>La Cantina</small>Donde vive el espa\xF1ol de verdad</h2><div class="subtabs">' + tabs.map((t2) => '<button class="' + (CTAB === t2[0] ? "on" : "") + `" onclick="CTAB='` + t2[0] + `';renderCantina()">` + t2[1] + "</button>").join("") + "</div>";
-  if (CTAB === "jerga") html += '<p class="muted" style="margin-bottom:10px">Jerga mexicana esencial. Estas cartas entran a tu mazo SRS en la semana 19 \u2014 pero l\xE9elas desde hoy.</p>' + SL.map((s) => '<div class="slang-card"><div class="spread"><span class="sw">' + esc(s[0]) + '</span><button class="speak-ico" aria-label="Escuchar" onclick="speak(' + JSON.stringify(s[0].split(" / ")[0]).replace(/"/g, "&quot;") + ')">\u266A</button></div><div class="sm">' + esc(s[1]) + '</div><div class="sx">' + esc(s[2]) + "</div></div>").join("");
-  if (CTAB === "dichos") html += '<p class="muted" style="margin-bottom:10px">Modismos y refranes: \xFAsalos y dejar\xE1s de sonar a libro de texto.</p>' + ID.map((s) => '<div class="slang-card"><div class="spread"><span class="sw">' + esc(s[0]) + '</span><button class="speak-ico" aria-label="Escuchar" onclick="speak(' + JSON.stringify(s[0]).replace(/"/g, "&quot;") + ')">\u266A</button></div><div class="sx">literal: ' + esc(s[1]) + '</div><div class="sm">\u2192 ' + esc(s[2]) + "</div></div>").join("");
-  if (CTAB === "trampas") html += '<p class="muted" style="margin-bottom:10px">Falsos amigos: parecen ingl\xE9s, no lo son. La palabra m\xE1s peligrosa es la que crees conocer.</p><div class="ff-row" style="font-family:var(--ff-mono);font-size:.66rem;color:var(--dim)"><span>PALABRA</span><span>PARECE</span><span>SIGNIFICA</span></div>' + FF.map((f) => '<div class="ff-row"><b>' + esc(f[0]) + '</b><span class="no">' + esc(f[1]) + '</span><span class="si">' + esc(f[2]) + "</span></div>").join("");
-  if (CTAB === "gratis") html += '<p class="muted" style="margin-bottom:10px">Cognados: vocabulario que ya tienes gratis. Pron\xFAncialos a la espa\xF1ola y listo.</p>' + CG.map((c) => '<span class="chip">' + esc(c) + "</span>").join("") + '<p class="muted" style="margin-top:14px">Regla extra: casi todo lo que termina en -ci\xF3n, -al, -ble o -or viaja gratis entre idiomas: naci\xF3n, animal, posible, actor.</p>';
-  if (CTAB === "datos") html += '<p class="muted" style="margin-bottom:10px">Curiosidades del idioma. Una por d\xEDa cae del cofre; aqu\xED est\xE1 el archivo completo.</p>' + FX.map((f, i) => '<div class="fact"' + (i >= S.factIdx ? ' style="opacity:.45"' : "") + ">" + (i < S.factIdx ? esc(f) : "Dato #" + (i + 1) + " \u2014 todav\xEDa bajo llave. Completa misiones diarias para abrir cofres.") + "</div>").join("");
-  if (CTAB === "media") {
-    html += '<div class="card"><h3>Canales y motores (gratis)</h3>' + MED.channels.map((c) => '<p style="margin:7px 0;font-size:.87rem"><a href="' + c[1] + '" target="_blank" rel="noopener"><b>' + esc(c[0]) + '</b></a><br><span class="muted">' + esc(c[2]) + "</span></p>").join("") + "</div>";
-    html += '<div class="card"><h3>Canciones (empieza aqu\xED)</h3>' + MED.songs.map((s) => '<p style="margin:7px 0;font-size:.87rem"><a href="' + yt(s[0] + " " + s[1] + " letra") + '" target="_blank" rel="noopener"><b>' + esc(s[0]) + "</b> \u2014 " + esc(s[1]) + '</a><br><span class="muted">' + esc(s[2]) + "</span></p>").join("") + '<p class="muted">Truco: busca siempre con la palabra "letra" (lyrics) y canta en voz alta. Es sombra disfrazada de karaoke.</p></div>';
-    html += '<div class="card"><h3>Series</h3>' + MED.series.map((s) => '<p style="margin:7px 0;font-size:.87rem"><b>' + esc(s[0]) + '</b> <span class="tag">' + esc(s[1]) + '</span><br><span class="muted">' + esc(s[2]) + "</span></p>").join("") + '<p class="muted">Protocolo: meses 1-2 con subt\xEDtulos en ingl\xE9s \u2192 meses 3-4 en espa\xF1ol \u2192 mes 5+ sin nada.</p></div>';
-    html += '<div class="card"><h3>Pel\xEDculas</h3>' + MED.movies.map((s) => '<p style="margin:7px 0;font-size:.87rem"><b>' + esc(s[0]) + '</b> <span class="tag">' + esc(s[1]) + '</span><br><span class="muted">' + esc(s[2]) + "</span></p>").join("") + "</div>";
-  }
+    return '<div class="branch"><div class="br-h"><span class="br-ico">' + ic(icons[b.g]) + '</span><span class="br-name">' + nm2("sk." + b.g) + '</span><span class="state prog">' + esc(t("sk.level", { n: b.lv })) + '</span></div><div class="nodes" role="img" aria-label="' + esc(t("sk.level", { n: b.lv })) + '">' + nodes + '</div><div class="br-sub muted">' + b.v + " " + esc(t(b.u)) + " \xB7 " + esc(b.lv < 5 ? t("sk.next", { n: b.nextAt }) : t("sk.max")) + "</div></div>";
+  }).join("") + '</div><div class="note"><span>' + esc(t("sk.note")) + '</span><small lang="es">' + esc(TXT.es["sk.note"]) + "</small></div>";
   $("#view").innerHTML = html;
 }
 function openSettings() {
   const vops = VOICES.map((v) => '<option value="' + esc(v.name) + '"' + (S.voice === v.name ? " selected" : "") + ">" + esc(v.name) + " (" + v.lang + ")</option>").join("");
   const radio = (name, val, label, cur) => '<label class="seg"><input type="radio" name="' + name + '" value="' + val + '"' + (cur === val ? " checked" : "") + "><span>" + esc(label) + "</span></label>";
   const chk = (id, label, on) => '<label class="chk-l"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + "><span>" + esc(label) + "</span></label>";
-  modal("<h3>" + esc(t("set.title")) + '</h3><fieldset class="fs"><legend class="fl">' + esc(t("set.lang")) + '</legend><div class="segs">' + radio("st-lang", "en", t("set.lang.en"), UI.lang) + radio("st-lang", "es", t("set.lang.es"), UI.lang) + '</div></fieldset><fieldset class="fs"><legend class="fl">' + esc(t("set.theme")) + '</legend><div class="segs">' + radio("st-theme", "auto", t("set.theme.auto"), UI.theme) + radio("st-theme", "light", t("set.theme.light"), UI.theme) + radio("st-theme", "dark", t("set.theme.dark"), UI.theme) + "</div></fieldset>" + chk("st-game", t("set.game"), UI.game) + chk("st-fx", t("set.fx"), UI.fx) + chk("st-sound", t("set.sound"), UI.sound) + '<p class="muted" style="margin:2px 0 4px">' + esc(t("set.fx.note")) + '</p><label class="fl" for="st-name">' + esc(t("set.name")) + '</label><input type="text" id="st-name" value="' + esc(S.name) + '"><label class="fl" for="st-voice">' + esc(t("set.voice")) + '</label><select id="st-voice"><option value="">' + esc(t("set.voice.auto")) + "</option>" + vops + "</select>" + chk("st-slow", t("set.slow"), S.slow) + '<label class="fl" for="st-week">' + esc(t("set.week")) + '</label><select id="st-week">' + Array.from({ length: 26 }, (_, i) => "<option " + (S.week === i + 1 ? "selected" : "") + ">" + (i + 1) + "</option>").join("") + '</select><label class="fl">' + esc(t("set.backup")) + '</label><div class="grid2"><button class="btn ghost sm" onclick="exportData()">' + esc(t("set.export")) + '</button><button class="btn ghost sm" onclick="importData()">' + esc(t("set.import")) + '</button></div><button class="btn ghost sm" style="margin-top:8px;width:100%" onclick="importPaste()">' + esc(t("set.paste")) + '</button><div class="grid2" style="margin-top:14px"><button class="btn ghost" onclick="resetAll()">' + esc(t("set.reset")) + '</button><button class="btn" onclick="saveSettings()">' + esc(t("set.save")) + "</button></div>");
+  modal("<h3>" + esc(t("set.title")) + '</h3><fieldset class="fs"><legend class="fl">' + esc(t("set.lang")) + '</legend><div class="segs">' + radio("st-lang", "en", t("set.lang.en"), UI.lang) + radio("st-lang", "es", t("set.lang.es"), UI.lang) + '</div></fieldset><fieldset class="fs"><legend class="fl">' + esc(t("set.theme")) + '</legend><div class="segs">' + radio("st-theme", "auto", t("set.theme.auto"), UI.theme) + radio("st-theme", "light", t("set.theme.light"), UI.theme) + radio("st-theme", "dark", t("set.theme.dark"), UI.theme) + "</div></fieldset>" + chk("st-game", t("set.game"), UI.game) + chk("st-fx", t("set.fx"), UI.fx) + chk("st-sound", t("set.sound"), UI.sound) + '<p class="muted" style="margin:2px 0 4px">' + esc(t("set.fx.note")) + '</p><label class="fl" for="st-name">' + esc(t("set.name")) + '</label><input type="text" id="st-name" value="' + esc(userName()) + '" placeholder="' + esc(t("set.name.ph")) + '" autocomplete="off"><p class="muted" style="margin:4px 0 0">' + esc(t("set.name.note")) + '</p><label class="fl" for="st-voice">' + esc(t("set.voice")) + '</label><select id="st-voice"><option value="">' + esc(t("set.voice.auto")) + "</option>" + vops + "</select>" + chk("st-slow", t("set.slow"), S.slow) + '<label class="fl" for="st-week">' + esc(t("set.week")) + '</label><select id="st-week">' + Array.from({ length: 26 }, (_, i) => "<option " + (S.week === i + 1 ? "selected" : "") + ">" + (i + 1) + "</option>").join("") + '</select><label class="fl">' + esc(t("set.backup")) + '</label><div class="grid2"><button class="btn ghost sm" onclick="exportData()">' + esc(t("set.export")) + '</button><button class="btn ghost sm" onclick="importData()">' + esc(t("set.import")) + '</button></div><button class="btn ghost sm" style="margin-top:8px;width:100%" onclick="importPaste()">' + esc(t("set.paste")) + '</button><button class="btn ghost sm" style="margin-top:12px;width:100%" onclick="closeModal();showIntro()">' + esc(t("set.replay")) + '</button><div class="grid2" style="margin-top:12px"><button class="btn ghost" onclick="resetAll()">' + esc(t("set.reset")) + '</button><button class="btn" onclick="saveSettings()">' + esc(t("set.save")) + "</button></div>");
 }
 $("#btn-settings").addEventListener("click", openSettings);
 function resetAll() {
@@ -7216,7 +7289,7 @@ function pickedRadio(name, dflt) {
   return e && e.value ? e.value : dflt;
 }
 function saveSettings() {
-  S.name = $("#st-name").value || "Escudero";
+  S.name = $("#st-name").value.trim() || "Escudero";
   S.voice = $("#st-voice").value;
   S.slow = !!$("#st-slow").checked;
   S.week = parseInt($("#st-week").value);
@@ -7312,37 +7385,25 @@ function persistStorage() {
   return false;
 }
 const APP_VERSION = "2.2.0";
-const TUT = [
-  ["Welcome to \xA1\xD3RALE!", "This app is your complete Mexican Spanish training system: a 26-week curriculum, a smart flashcard engine, speaking drills, games, tests and a progress dashboard \u2014 all in one offline file.<br><br>The interface is in English by default; switch it to Spanish in Settings whenever you want more immersion. You can reopen this tutorial any time with the <b>?</b> button in the top bar. (Parts of it still describe the older layout and will be refreshed with the rest of the redesign.)"],
-  ["The top bar (your character sheet)", "Think of it as an RPG HUD:<br><br><b>\u2726 number</b> \u2014 your <i>racha</i> (streak): consecutive days with activity. Do not break it.<br><b>$ number</b> \u2014 <i>pesos</i>, the in-app currency you earn from achievements and daily chests.<br><b>Nivel X \xB7 Title</b> \u2014 your level (1-12) and rank, from Peregrino (Pilgrim) to Leyenda del Barrio (Neighborhood Legend).<br><b>XP bar</b> \u2014 everything you do earns XP: reviews, games, tests, shadowing."],
-  ["The 5 tabs (bottom navigation)", "<b>\u25C6 Panel</b> = Dashboard. Stats, daily missions, charts, weak spots.<br><b>\u270E Estudiar</b> = Study. Flashcards, new words, repair drills, shadowing booth.<br><b>\u2694 Arena</b> = Games. Six fast mini-games for low-time days.<br><b>\u2767 C\xF3dice</b> = Codex. The full 26-week curriculum, weekly exams, external resources and the method itself.<br><b>\u266A Cantina</b> = The fun stuff. Slang, idioms, false friends, free cognate vocabulary, fun facts and the media library (songs, series, movies, channels)."],
-  ["Panel \u2014 your dashboard", "Top numbers: <i>palabras vistas</i> = words you have seen, <i>dominadas</i> = mastered (long-term memory), <i>total invertido</i> = total hours logged (the app tracks time automatically while open).<br><br><b>Misiones de hoy</b> = today's 4 missions. Complete all four and a reward chest opens (random pesos, bonus XP or a locked fun fact).<br><br>Below: a 14-day minutes chart (orange bar = you hit the 60-min target), mastery by category, <i>Zonas d\xE9biles</i> (your most-missed words) and your achievement wall (<i>Logros</i>).<br><br><b>An\xE1lisis</b> (Ver an\xE1lisis completo) opens the deep-dive stats room: a 90-day retention curve, a 14-day forecast of upcoming reviews, a week-by-week mastery heatmap, your projected finish date for the 170-hour goal, and a CSV export of your full review log. A demo button fills it with sample data so you can see what the charts will look like."],
-  ["Estudiar \u2014 the memory workshop", "Six tools:<br><br><b>Repaso (SRS)</b> \u2014 spaced repetition review. The system schedules each card right before you would forget it. This is the engine of the whole app.<br><b>Tarjetas nuevas</b> \u2014 learn new cards, capped at 15/day so retention stays high.<br><b>Reparaci\xF3n</b> \u2014 a targeted drill built from your own mistakes.<br><b>Cabina de sombra</b> \u2014 the shadowing booth (next page).<br><b>Conjugaci\xF3n</b> \u2014 the verb trainer (two pages from now).<br><b>Di\xE1logos</b> \u2014 the Listening Lab: two-voice mini-dialogues with comprehension questions, unlocked as you advance weeks."],
-  ["Conjugaci\xF3n \u2014 the verb trainer", "Twelve of the highest-value Spanish verbs (ser, estar, tener, ir, querer, poder, hacer, decir, saber, poner, venir, dar), drilled across four tenses: present, preterite, imperfect, and the ir + a + infinitive future (voy a + verb \u2014 the same trick from week 5).<br><br>Each prompt gives you a person, a verb and a time cue \u2014 for example <i>yo + tener + ayer</i>. Say the conjugated form out loud first (<i>tuve</i>), then either type it or tap <b>No s\xE9, dame opciones</b> for multiple choice.<br><br>Mistakes are tracked just like flashcards and bias future rounds toward your weak spots. A finished round counts toward your daily missions and earns XP."],
-  ["How to review a flashcard", "1. A Spanish word appears and is spoken aloud. <b>Say it out loud</b>, then say the English meaning from memory.<br>2. Tap the card to flip and check.<br>3. Grade yourself honestly:<br><b>Otra vez</b> (Again) = forgot; card returns in minutes.<br><b>Dif\xEDcil</b> (Hard) = barely got it; ~1 day.<br><b>Bien</b> (Good) = got it; interval grows (2 days, then ~5, ~12, ~30...).<br><b>F\xE1cil</b> (Easy) = instant recall; interval grows faster.<br><br>The \u266A button replays the audio. Honest grading is what makes the algorithm work."],
-  ["Cabina de sombra \u2014 the speaking engine", "This is the Pimsleur technique, at home: listen to a phrase (<b>\u266A Escuchar</b>), then immediately imitate it out loud, matching speed and rhythm. Use <b>\u2212 lento / + r\xE1pido</b> to slow down or speed up the voice. When you can match the phrase, press <b>Rep lograda \u2713</b> to log it (+8 XP).<br><br><b>\u{1F399} Grabar mi voz</b> lets you record yourself saying the phrase, then <b>\u25B6 Escuchar mi grabaci\xF3n</b> plays it back so you can A/B compare against <b>\u266A Comparar con nativo</b>. <b>\u{1F5D1} Descartar</b> clears it so you can try again \u2014 recordings never leave your browser's memory (no upload, nothing saved to disk), and the feature quietly disables itself if your browser or setup doesn't support microphone access.<br><br>Ten minutes of this daily does more for your accent and fluency than any other exercise in the app."],
-  ["Arena \u2014 six mini-games", "<b>Rayo</b> (Lightning) \u2014 45 seconds of rapid-fire translation.<br><b>O\xEDdo</b> (Ear) \u2014 hear a word, pick the meaning.<br><b>Trampa</b> (Trap) \u2014 false friends: words that look English but betray you.<br><b>Constructor</b> \u2014 rebuild a Mexican phrase from shuffled word tiles.<br><b>\xBFAmigo o Traidor?</b> (Friend or Traitor) \u2014 instant call: free cognate or false friend?<br><b>Asalto de Memoria</b> (Memory Raid) \u2014 5 random old cards; fail them and they return to your review queue. The app also launches surprise raids on its own \u2014 that randomness is deliberate, it forces long-term retention."],
-  ["C\xF3dice \u2014 the campaign plan", "The parchment section. <b>El M\xE9todo</b> explains the daily hour: 25 min audio course (Language Transfer, then Dreaming Spanish), 20 min in this app, 10 min shadowing, 5 min Cantina.<br><br>Six phases contain 26 weeks. Each week has: a grammar note (spoken-Spanish only), a <i>Misi\xF3n hablada</i> (speaking mission \u2014 do it out loud, always), and curated free links.<br><br><b>Examen de la semana</b> = the weekly test: score 75%+ to conquer the week and unlock the next one. Failing feeds your mistakes into the Repair drill. Weeks marked <i>cerrada</i> are still locked."],
-  ["Cantina \u2014 street Spanish and media", "Tabs:<br><b>Jerga</b> = Mexican slang (g\xFCey, \xF3rale, no manches...). Readable from day one; they join your flashcards at week 19.<br><b>Dichos</b> = idioms and sayings with literal translations.<br><b>Trampas</b> = the false-friend table (embarazada \u2260 embarrassed...).<br><b>Gratis</b> = cognates \u2014 hundreds of words you already own for free.<br><b>Datos</b> = fun facts about Spanish, unlocked one at a time via daily chests.<br><b>Biblioteca</b> = the full media library: songs, series, movies and the free channels that power the method."],
-  ["Historias \u2014 Story Mode (the campaign)", "<b>Estudiar &rarr; Historias</b> is your campaign mode: six graded audio-stories, one per phase, that follow Mateo &mdash; a newcomer to Mexico, much like you. Each unlocks when you reach its week (4, 8, 13, 18, 22, 26).<br><br>Read and listen paragraph by paragraph (tap <b>&#9834; Escuchar</b>; adjust speed with <b>&minus; lento / + r&aacute;pido</b>), then answer <b>5 comprehension questions</b>. About 90% of each story uses vocabulary you have already unlocked, so it doubles as review. Finishing a story earns XP and marks it <i>le&iacute;da</i> &mdash; collect all six to become Cronista de &Oacute;ralelandia."],
-  ["Jefes de Fase y el \xC1rbol de Habilidades", "<b>Arena &rarr; Jefes de Fase</b> turns each phase-end into a boss fight: a timed, mixed-skill duel (vocabulary, listening, grammar, conjugation and slang) with a health bar for you and one for the boss. Each correct answer damages the boss; each miss (or letting the timer run out) damages you. Land enough hits to reach <b>80%+</b> and you win the fight and its badge &mdash; three misses and the boss wins. There are six bosses, one per phase, unlocking at weeks 4, 8, 13, 18, 22 and 26.<br><br><b>Arena &rarr; &Aacute;rbol de Habilidades</b> is your RPG character sheet: five branches &mdash; Vocabulario, O&iacute;do, Voz, Gram&aacute;tica and Callejero &mdash; that level up on their own from what you already do (mastered cards, dialogues and stories, shadowing reps, conjugation rounds, and slang learned). Aim to push all five to level 5."],
-  ["Install it like a real app", "\xD3RALE is now a PWA (progressive web app). Opened from a web address \u2014 GitHub Pages once published, or locally with <i>npx serve app</i> \u2014 Chrome and Edge show an <b>install icon</b> in the address bar. Installing gives you a standalone window, its own icon, and full offline operation via a version-aware cache (updates arrive automatically when the app version changes).<br><br>Nothing is required, though: double-clicking <i>orale.html</i> from disk works exactly as it always has, and your progress stays in whichever browser profile you use. One caveat \u2014 the installed app and the double-clicked file count as different origins, so keep using one or move progress across with <b>Exportar/Importar datos</b> in \u2699 Ajustes."],
-  ["Your first week, concretely", "Day 1 (today): finish this tutorial, then <b>Estudiar \u2192 Aprender nuevas</b> and do your first 15 cards. Open the C\xF3dice, read Week 1, and start Language Transfer track 1 from the link.<br><br>Daily: clear the 4 missions (15 reviews, 1 game, 1 shadow rep, 1 conjugation round). Sunday: take the Week 1 exam in the C\xF3dice.<br><br>That is the whole system. One hour a day, honestly graded, spoken out loud. Anselmo \u2014 the scribe who comments from the parchment note \u2014 will keep you company. \xA1V\xE1monos!"]
-];
-let TUTI = 0;
+const TUT_N = 9;
+function tutPages() {
+  return Array.from({ length: TUT_N }, (_, i) => [t("tut." + (i + 1) + ".t"), t("tut." + (i + 1) + ".b")]);
+}
+let TUT = tutPages(), TUTI = 0;
 function openTutorial() {
+  TUT = tutPages();
   TUTI = 0;
   tutPage();
 }
 function tutPage() {
   const last = TUTI === TUT.length - 1;
-  modal('<div class="q-meta"><span>TUTORIAL</span><span>' + (TUTI + 1) + " / " + TUT.length + "</span></div><h3>" + TUT[TUTI][0] + '</h3><p class="muted" style="font-size:.88rem;line-height:1.6">' + TUT[TUTI][1] + '</p><div class="grid2" style="margin-top:16px"><button class="btn ghost" ' + (TUTI === 0 ? "disabled" : "") + ' onclick="TUTI--;tutPage()">Back</button><button class="btn" onclick="' + (last ? "tutDone()" : "TUTI++;tutPage()") + '">' + (last ? "Start learning" : "Next") + "</button></div>" + (last ? "" : '<button class="btn sm ghost wide" style="margin-top:8px" onclick="tutDone()">Skip tutorial</button>'));
+  modal('<div class="q-meta"><span>' + esc(t("tut.label")) + "</span><span>" + (TUTI + 1) + " / " + TUT.length + "</span></div><h3>" + esc(TUT[TUTI][0]) + '</h3><p class="muted" style="font-size:.92rem;line-height:1.6">' + TUT[TUTI][1] + '</p><div class="grid2 keep" style="margin-top:16px"><button class="btn ghost" ' + (TUTI === 0 ? "disabled" : "") + ' onclick="TUTI--;tutPage()">' + esc(t("tut.back")) + '</button><button class="btn" onclick="' + (last ? "tutDone()" : "TUTI++;tutPage()") + '">' + esc(t(last ? "tut.start" : "tut.next")) + "</button></div>" + (last ? "" : '<button class="btn sm ghost wide" style="margin-top:8px" onclick="tutDone()">' + esc(t("set.close")) + "</button>"));
 }
 function tutDone() {
   if (!S.tut) {
     S.tut = true;
     addXP(25);
-    toast("+25 XP \xB7 Tutorial complete");
+    toast(t("tut.done"));
   }
   S.tut = true;
   save();
@@ -7457,6 +7518,46 @@ function renderLessonComplete(id) {
   window.scrollTo(0, 0);
   feedback("ok", $(".cm-mascot"));
 }
+const PHASES_EN = ["Survival", "Daily Life", "In the Street", "Conversation", "Street Spanish", "Final Polish"];
+function renderCodex() {
+  let html = moreBack() + '<h2 class="sect"><small>' + esc(t("cx.kicker")) + "</small>" + esc(t("cx.title")) + '</h2><section class="method"><h3>' + esc(t("cx.method")) + "</h3><p>" + t("cx.method.b") + '</p></section><div class="note"><span>' + esc(t("cx.note")) + '</span><small lang="es">' + esc(TXT.es["cx.note"]) + '</small></div><div class="codex">';
+  PHASES.forEach((p) => {
+    const done = W.filter((w) => w.ph === p[0] && S.weeksDone.includes(w.n)).length, tot = W.filter((w) => w.ph === p[0]).length;
+    html += '<div class="phase" id="ph' + p[0] + `"><button aria-expanded="false" onclick="var e=document.getElementById('ph` + p[0] + `');e.classList.toggle('open');this.setAttribute('aria-expanded',e.classList.contains('open'))"><span class="ph-n" aria-hidden="true"><span>` + p[0] + '</span></span><span class="ph-t"><b>' + esc(t("cx.phase", { n: p[0] })) + " \xB7 " + esc(p[1]) + " <i>" + esc(PHASES_EN[p[0] - 1] || "") + '</i></b><span class="muted">' + esc(p[2]) + '</span></span><span class="state ' + (done === tot ? "ok" : "") + '">' + (done === tot ? ic("check") : "") + done + "/" + tot + '</span></button><div class="ph-body">';
+    W.filter((w) => w.ph === p[0]).forEach((w) => {
+      const dn = S.weeksDone.includes(w.n), op = w.n <= S.week;
+      html += '<div class="wk' + (dn ? " done" : "") + '"><div class="wk-t"><span>' + esc(t("cx.week", { n: w.n })) + " \xB7 " + esc(w.t) + '</span><span class="state ' + (dn ? "ok" : op ? "prog" : "") + '">' + ic(dn ? "check" : op ? "arrow" : "clock") + esc(t(dn ? "cx.passed" : op ? "cx.open" : "cx.locked")) + "</span></div><p>" + esc(w.g) + '</p><p class="mission"><b>' + esc(t("cx.mission")) + "</b> " + esc(w.m) + "</p><ul>" + w.r.map((r) => '<li><a href="' + esc(r[1]) + '" target="_blank" rel="noopener">' + esc(r[0]) + "</a></li>").join("") + "</ul>" + (op ? '<button class="btn sm" onclick="weekTest(' + w.n + ')">' + esc(t(dn ? "cx.retest" : "cx.test")) + "</button>" : "") + "</div>";
+    });
+    html += "</div></div>";
+  });
+  html += '</div><div class="note"><span>' + esc(EXT) + "</span></div>";
+  $("#view").innerHTML = html;
+  const cur = W.find((w) => w.n === S.week);
+  if (cur) {
+    const e = document.getElementById("ph" + cur.ph);
+    if (e) {
+      e.classList.add("open");
+      const b = e.querySelector ? e.querySelector("button") : null;
+      if (b && b.setAttribute) b.setAttribute("aria-expanded", "true");
+    }
+  }
+}
+let CTAB = "jerga";
+function renderCantina() {
+  const tabs = [["jerga", "cn.t.slang"], ["dichos", "cn.t.sayings"], ["trampas", "cn.t.traps"], ["gratis", "cn.t.free"], ["datos", "cn.t.facts"], ["media", "cn.t.media"]];
+  const say = (w) => '<button class="speak-ico" aria-label="' + esc(t("card.hear")) + '" onclick="speak(' + JSON.stringify(w).replace(/"/g, "&quot;") + ')">' + ic("sound") + "</button>";
+  let html = moreBack() + '<h2 class="sect"><small>' + esc(t("cn.kicker")) + "</small>" + esc(t("cn.title")) + '</h2><div class="subtabs" role="tablist">' + tabs.map((x) => '<button role="tab" aria-selected="' + (CTAB === x[0]) + '" class="' + (CTAB === x[0] ? "on" : "") + `" onclick="CTAB='` + x[0] + `';renderCantina()">` + esc(t(x[1])) + "</button>").join("") + "</div>";
+  if (CTAB === "jerga") html += '<p class="muted tab-intro">' + esc(t("cn.slang.i")) + "</p>" + SL.map((s) => '<div class="slang-card"><div class="spread"><span class="sw">' + esc(s[0]) + "</span>" + say(s[0].split(" / ")[0]) + '</div><div class="sm">' + esc(s[1]) + '</div><div class="sx">' + esc(s[2]) + "</div></div>").join("");
+  if (CTAB === "dichos") html += '<p class="muted tab-intro">' + esc(t("cn.say.i")) + "</p>" + ID.map((s) => '<div class="slang-card"><div class="spread"><span class="sw">' + esc(s[0]) + "</span>" + say(s[0]) + '</div><div class="sx">' + esc(t("cn.literal")) + ": " + esc(s[1]) + '</div><div class="sm">\u2192 ' + esc(s[2]) + "</div></div>").join("");
+  if (CTAB === "trampas") html += '<p class="muted tab-intro">' + esc(t("cn.trap.i")) + '</p><div class="ff-row ff-head"><span>' + esc(t("cn.trap.w")) + "</span><span>" + esc(t("cn.trap.l")) + "</span><span>" + esc(t("cn.trap.m")) + "</span></div>" + FF.map((f) => '<div class="ff-row"><b>' + esc(f[0]) + '</b><span class="no">' + ic("x") + esc(f[1]) + '</span><span class="si">' + ic("check") + esc(f[2]) + "</span></div>").join("");
+  if (CTAB === "gratis") html += '<p class="muted tab-intro">' + esc(t("cn.free.i")) + "</p>" + CG.map((c) => '<span class="chip">' + esc(c) + "</span>").join("") + '<p class="muted" style="margin-top:14px">' + esc(t("cn.free.r")) + "</p>";
+  if (CTAB === "datos") html += '<p class="muted tab-intro">' + esc(t("cn.fact.i")) + "</p>" + FX.map((f, i) => '<div class="fact' + (i >= S.factIdx ? " locked" : "") + '">' + (i < S.factIdx ? esc(f) : ic("clock") + esc(t("cn.fact.lock", { n: i + 1 }))) + "</div>").join("");
+  if (CTAB === "media") {
+    const item = (c) => '<p class="media-i"><a href="' + esc(c[1]) + '" target="_blank" rel="noopener"><b>' + esc(c[0]) + '</b></a><br><span class="muted">' + esc(c[2]) + "</span></p>";
+    html += '<div class="card"><h3>' + esc(t("cn.m.ch")) + "</h3>" + MED.channels.map(item).join("") + '</div><div class="card"><h3>' + esc(t("cn.m.songs")) + "</h3>" + MED.songs.map((s) => '<p class="media-i"><a href="' + esc(yt(s[0] + " " + s[1] + " letra")) + '" target="_blank" rel="noopener"><b>' + esc(s[0]) + "</b> \xB7 " + esc(s[1]) + '</a><br><span class="muted">' + esc(s[2]) + "</span></p>").join("") + '<p class="muted">' + esc(t("cn.m.songs.t")) + '</p></div><div class="card"><h3>' + esc(t("cn.m.series")) + "</h3>" + MED.series.map((s) => '<p class="media-i"><b>' + esc(s[0]) + '</b> <span class="tag">' + esc(s[1]) + '</span><br><span class="muted">' + esc(s[2]) + "</span></p>").join("") + '<p class="muted">' + esc(t("cn.m.series.t")) + '</p></div><div class="card"><h3>' + esc(t("cn.m.movies")) + "</h3>" + MED.movies.map((s) => '<p class="media-i"><b>' + esc(s[0]) + '</b> <span class="tag">' + esc(s[1]) + '</span><br><span class="muted">' + esc(s[2]) + "</span></p>").join("") + "</div>";
+  }
+  $("#view").innerHTML = html;
+}
 function pwaInit() {
   if (!("serviceWorker" in navigator)) return false;
   if (typeof location === "undefined" || location.protocol !== "https:" && location.protocol !== "http:") return false;
@@ -7486,6 +7587,10 @@ persistStorage();
 document.querySelector("#btn-help").addEventListener("click", openTutorial);
 applyUI();
 renderNav();
+{
+  const av = $("#buddy-av");
+  if (av) av.innerHTML = axolotl("scribe", 48);
+}
 renderHeader();
 go("panel");
 const HAS_PROGRESS = S.tut || S.xp > 0 || Object.keys(S.cards || {}).length > 0 || (S.lessonsDone || []).length > 0;
