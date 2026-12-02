@@ -3,40 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#10141c">
+<meta name="theme-color" content="#FDF6E3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>ÓRALE — The Mexican Spanish Codex</title>
+<title>ÓRALE — Learn Mexican Spanish</title>
 <style>
 /*@STYLE*/</style>
 </head>
 <body data-zone="panel">
+<!-- Icon + pattern sprite. Icons are 24x24 line icons (stroke = currentColor). Patterns use the brand colours only, so they read on cream and on ink-blue. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="pat-papel" width="72" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 1.5H72" stroke="#8C7C4E" stroke-width="1" fill="none"/>
+      <path d="M3 2h18v9l-3 3.5-3-3.5-3 3.5-3-3.5-3 3.5-3-3.5z" style="fill:#1A4B8C"/><circle cx="12" cy="6.2" r="2" style="fill:#FDF6E3"/>
+      <path d="M27 2h18v9l-3 3.5-3-3.5-3 3.5-3-3.5-3 3.5-3-3.5z" style="fill:#F5A623"/><circle cx="36" cy="6.2" r="2" style="fill:#FDF6E3"/>
+      <path d="M51 2h18v9l-3 3.5-3-3.5-3 3.5-3-3.5-3 3.5-3-3.5z" style="fill:#B8482C"/><circle cx="60" cy="6.2" r="2" style="fill:#FDF6E3"/>
+    </pattern>
+    <pattern id="pat-tile" width="28" height="14" patternUnits="userSpaceOnUse">
+      <path d="M14 1.2 25.5 7 14 12.8 2.5 7z" fill="none" style="stroke:#1A4B8C" stroke-width="1.6"/>
+      <path d="M14 4.2 19.5 7 14 9.8 8.5 7z" style="fill:#F5A623"/>
+      <circle cx="0" cy="7" r="1.6" style="fill:#B8482C"/><circle cx="28" cy="7" r="1.6" style="fill:#B8482C"/>
+    </pattern>
+    <symbol id="i-today" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6"/></symbol>
+    <symbol id="i-lessons" viewBox="0 0 24 24"><path d="M4 5.5c2.6-1 5.6-.9 8 .6 2.4-1.5 5.4-1.6 8-.6V19c-2.6-1-5.6-.9-8 .6-2.4-1.5-5.4-1.6-8-.6z"/><path d="M12 6.1v13.5"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><rect x="3" y="8" width="14" height="12" rx="2.5"/><path d="M7 8V6.5A2.5 2.5 0 0 1 9.5 4h9A2.5 2.5 0 0 1 21 6.5V15a2.5 2.5 0 0 1-2.5 2.5H17"/></symbol>
+    <symbol id="i-arena" viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/></symbol>
+    <symbol id="i-codex" viewBox="0 0 24 24"><path d="M8 4h10a2 2 0 0 1 2 2v1"/><path d="M8 4a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a2 2 0 0 0 2-2V7"/><path d="M9 11h7M9 15h5"/></symbol>
+    <symbol id="i-cantina" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.5 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.2 2-4 .3 1.4 1 2 1.8 2.2C11 8.5 11 5.5 12 3z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.7" style="fill:currentColor"/><circle cx="12" cy="12" r="1.7" style="fill:currentColor"/><circle cx="18.5" cy="12" r="1.7" style="fill:currentColor"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4h4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.2.9-1.2 1.8"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+  </defs>
+</svg>
 <div id="app">
   <header>
     <div class="hd-row">
       <div class="brand">¡ÓRA<em>LE</em>!</div>
       <div class="hd-stats">
-        <div class="pill streak" id="pill-streak" title="Racha (streak)">✦ <b>0</b></div>
-        <div class="pill" id="pill-pesos" title="Pesos">$ <b>0</b></div>
-        <button class="pill" id="btn-help" title="Tutorial (English)">?</button>
-        <button class="pill" id="btn-settings" title="Ajustes">⚙</button>
+        <div class="pill streak gm" id="pill-streak"></div>
+        <button class="pill" id="btn-help"></button>
+        <button class="pill" id="btn-settings"></button>
       </div>
     </div>
-    <div class="xp-wrap">
-      <div class="xp-meta"><span id="xp-rank">Nivel 1 · Peregrino</span><b id="xp-num" aria-live="polite">0 XP</b></div>
-      <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
-    </div>
+    <svg class="papel" aria-hidden="true" focusable="false"><rect width="100%" height="18" fill="url(#pat-papel)"/></svg>
   </header>
   <main id="view" role="main"></main>
-  <nav role="navigation" aria-label="Navegación principal">
-    <button data-v="panel" class="on" aria-label="Panel"><span class="ico">◆</span>Panel</button>
-    <button data-v="learn" aria-label="Estudiar"><span class="ico">✎</span>Estudiar</button>
-    <button data-v="arena" aria-label="Arena"><span class="ico">⚔</span>Arena</button>
-    <button data-v="codex" aria-label="Códice"><span class="ico">❧</span>Códice</button>
-    <button data-v="cantina" aria-label="Cantina"><span class="ico">♪</span>Cantina</button>
-  </nav>
-  <div id="buddy" role="status"><span id="buddy-txt"></span><button class="bx" onclick="hideBuddy()">×</button></div>
+  <nav id="nav" role="navigation"></nav>
+  <div id="buddy" role="status"><span id="buddy-av" aria-hidden="true"></span><div class="bd-body"><span class="bd-name">Anselmo</span><span id="buddy-txt"></span></div><button class="bx" onclick="hideBuddy()" aria-label="Close">×</button></div>
   <div id="modal-root"></div>
 </div>
 <script>

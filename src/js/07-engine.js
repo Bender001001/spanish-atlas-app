@@ -38,7 +38,7 @@ function edayISO(n){return new Date(n*864e5).toISOString().slice(0,10)}
 function day(){const k=today();if(!S.days[k])S.days[k]={min:0,rev:0,game:0,shadow:0,nw:0,chest:false,conj:0,dlg:0,story:0};return S.days[k]}
 function markActive(){const t=today();if(S.lastActive!==t){const y=new Date(Date.now()-864e5);const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");S.streak=(S.lastActive===yk)?S.streak+1:1;S.bestStreak=Math.max(S.bestStreak,S.streak);S.lastActive=t;if(S.streak>1&&S.streak%3===0)buddy(pick(AN.streak))}}
 function lvlOf(xp){let l=1;for(let i=0;i<LV.length;i++)if(xp>=LV[i])l=i+1;return Math.min(l,12)}
-function addXP(n){const before=lvlOf(S.xp);S.xp+=n;markActive();const after=lvlOf(S.xp);renderHeader();if(after>before){buddy(pick(AN.level)+" Ahora eres: "+RANKS[after-1]+".");toast("↑ Nivel "+after+" · "+RANKS[after-1]);const xf=document.getElementById("xp-fill");if(xf){xf.classList.add("leveling");setTimeout(()=>xf.classList.remove("leveling"),1600)}}checkAch();save()}
+function addXP(n){const before=lvlOf(S.xp);S.xp+=n;markActive();const after=lvlOf(S.xp);renderHeader();if(after>before){buddy(pick(AN.level),bi("buddy.level",{rank:rankName(after)}));toast("↑ "+t("level.up",{n:after,rank:rankName(after)}));const xf=document.getElementById("xp-fill");if(xf){xf.classList.add("leveling");setTimeout(()=>xf.classList.remove("leveling"),1600)}}checkAch();save()}
 function addPesos(n){S.pesos+=n;renderHeader();save()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -96,36 +96,49 @@ function speak(t,rate,pitch,voiceOverride,slow,speakerVoice){stopAudio();if(slow
   const fall=()=>{if(CUR_AUDIO===a){CUR_AUDIO=null;speakTTS(t,rate,pitch,voiceOverride)}};a.onerror=fall;
   const p=a.play();if(p&&p.catch)p.catch(fall);return}catch(e){CUR_AUDIO=null}}
  speakTTS(t,rate,pitch,voiceOverride)}
-function speakTTS(t,rate,pitch,voiceOverride){if(!("speechSynthesis" in window))return toast("No hay voz disponible en este navegador");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=voiceOverride||bestVoice();if(v)u.voice=v;u.lang=v?v.lang:"es-MX";u.rate=rate||S.rate;u.pitch=pitch||1;u.onstart=()=>document.body.classList.add("tts");u.onend=u.onerror=()=>document.body.classList.remove("tts");speechSynthesis.speak(u)}
+function speakTTS(t,rate,pitch,voiceOverride){if(!("speechSynthesis" in window))return toast(t("toast.nospeech"));speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=voiceOverride||bestVoice();if(v)u.voice=v;u.lang=v?v.lang:"es-MX";u.rate=rate||S.rate;u.pitch=pitch||1;u.onstart=()=>document.body.classList.add("tts");u.onend=u.onerror=()=>document.body.classList.remove("tts");speechSynthesis.speak(u)}
 /* ================= UI HELPERS ================= */
 const $=s=>document.querySelector(s);
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 let buddyT=null;
-function buddy(t){$("#buddy-txt").textContent=t;$("#buddy").classList.add("show");clearTimeout(buddyT);buddyT=setTimeout(hideBuddy,9000)}
+/* Anselmo's bubble: English line, then a small Spanish line. Each argument is a [en,es] pair (AN.*, bi()) or a plain English string; they are joined in order. */
+function buddy(){const en=[],es=[];[].slice.call(arguments).forEach(a=>{if(Array.isArray(a)){en.push(a[0]);if(a[1])es.push(a[1])}else if(a)en.push(String(a))});
+ $("#buddy-txt").innerHTML='<span class="bd-en">'+esc(en.join(" "))+'</span>'+(es.length?'<span class="bd-es" lang="es">'+esc(es.join(" "))+'</span>':"");
+ $("#buddy").classList.add("show");clearTimeout(buddyT);buddyT=setTimeout(hideBuddy,9000)}
 function hideBuddy(){$("#buddy").classList.remove("show")}
 function modal(html){const r=$("#modal-root");r.innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+html+'</div></div>'}
 function closeModal(){$("#modal-root").innerHTML=""}
-function renderHeader(){const l=lvlOf(S.xp);const lo=LV[l-1],hi=LV[l]||LV[11]+3000;
- $("#xp-rank").textContent="Nivel "+l+" · "+RANKS[l-1];$("#xp-num").textContent=S.xp+" XP";
- $("#xp-fill").style.width=Math.min(100,Math.round((S.xp-lo)/(hi-lo)*100))+"%";
- $("#pill-streak").innerHTML="✦ <b>"+S.streak+"</b>";$("#pill-pesos").innerHTML="$ <b>"+S.pesos+"</b>"}
-function checkAch(){ACH.forEach(a=>{if(!S.ach.includes(a[0])&&a[3](S)){S.ach.push(a[0]);toast("Logro: "+a[1]);addPesos(25)}})}
+/* Header = brand + streak pill + help + settings. The streak and (on Today) the daily ring are hidden by Settings -> "Show daily ring and streak".
+   XP, level and pesos still accrue; they are shown under "More progress" on Today. */
+function renderHeader(){const st=$("#pill-streak");if(st)st.innerHTML=ic("flame")+"<span><b>"+S.streak+"</b><small class=\"pill-lbl\"> "+esc(t("hdr.streak.s"))+"</small></span>";
+ if(st&&st.setAttribute)st.setAttribute("title",t("hdr.streak"));
+ const hb=$("#btn-help");if(hb){hb.innerHTML=ic("help");if(hb.setAttribute)hb.setAttribute("aria-label",t("hdr.help"))}
+ const sb=$("#btn-settings");if(sb){sb.innerHTML=ic("sliders");if(sb.setAttribute)sb.setAttribute("aria-label",t("hdr.settings"))}}
+function checkAch(){ACH.forEach(a=>{if(!S.ach.includes(a[0])&&a[3](S)){S.ach.push(a[0]);toast(t("ach.toast",{name:a[1]}));addPesos(25)}})}
 /* ================= QUESTS & CHEST ================= */
 function quests(){const d=day();return[
- {t:"Repasa 15 tarjetas",xp:25,done:d.rev>=15,p:Math.min(d.rev,15)+"/15"},
- {t:"Juega 1 partida en la Arena",xp:20,done:d.game>=1,p:d.game+"/1"},
- {t:"Haz 1 sesión de sombra (shadowing)",xp:20,done:d.shadow>=1,p:d.shadow+"/1"},
- {t:"Practica conjugación (1 ronda)",xp:20,done:(d.conj||0)>=1,p:(d.conj||0)+"/1"}]}
+ {t:t("quest.rev"),xp:25,done:d.rev>=15,p:Math.min(d.rev,15)+"/15"},
+ {t:t("quest.game"),xp:20,done:d.game>=1,p:d.game+"/1"},
+ {t:t("quest.shadow"),xp:20,done:d.shadow>=1,p:d.shadow+"/1"},
+ {t:t("quest.conj"),xp:20,done:(d.conj||0)>=1,p:(d.conj||0)+"/1"}]}
 function questCheck(){const q=quests();const d=day();if(q.every(x=>x.done)&&!d.chest){d.chest=true;save();openChest()}}
 function openChest(){const roll=Math.random();let re,ic="✦";
- if(roll<0.4){const p=20+Math.floor(Math.random()*41);addPesos(p);re="+"+p+" pesos"}
- else if(roll<0.7){addXP(40);re="+40 XP de bonificación"}
- else{re="Dato desbloqueado: "+FX[S.factIdx%FX.length];S.factIdx++;save()}
- modal('<div class="chest"><div class="cico">▣</div><h3>¡Cofre del día!</h3><div class="cre">'+esc(re)+'</div><p class="muted" style="margin-top:8px">Misiones diarias completadas. Vuelve mañana, la racha te espera.</p><button class="btn wide" style="margin-top:14px" onclick="closeModal()">¡Órale!</button></div>')}
+ if(roll<0.4){const p=20+Math.floor(Math.random()*41);addPesos(p);re=t("chest.pesos",{n:p})}
+ else if(roll<0.7){addXP(40);re=t("chest.xp")}
+ else{re=t("chest.fact",{f:FX[S.factIdx%FX.length]});S.factIdx++;save()}
+ modal('<div class="chest"><div class="cico">▣</div><h3>'+esc(t("chest.title"))+'</h3><div class="cre">'+esc(re)+'</div><p class="muted" style="margin-top:8px">'+esc(t("chest.body"))+'</p><button class="btn wide" style="margin-top:14px" onclick="closeModal()">'+esc(t("chest.ok"))+'</button></div>')}
 /* ================= ROUTER ================= */
 let VIEW="panel";
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.v)));
-function go(v){recReset();VIEW=v;document.body.dataset.zone=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
- ({panel:renderPanel,learn:renderLearn,arena:renderArena,codex:renderCodex,cantina:renderCantina})[v]();
+/* Bottom navigation, built from the strings. Today / Lessons / Review carry BOTH languages at all times ("Lessons / Lecciones"). */
+const NAV=[["panel","today"],["lessons","lessons"],["learn","review"],["more","more"]];
+/* Arena, Codex and Cantina live under the More tab, so More stays highlighted inside them */
+const MORE_VIEWS=["more","arena","codex","cantina"];
+function navOn(tab,v){return tab===v||(tab==="more"&&MORE_VIEWS.includes(v))}
+function renderNav(){const n=$("#nav");if(!n)return;const other=UI.lang==="en"?"es":"en";
+ n.innerHTML=NAV.map(x=>{const a=t("nav."+x[1]),b=TXT[other]["nav."+x[1]];
+  return '<button data-v="'+x[0]+'" class="'+(navOn(x[0],VIEW)?"on":"")+'" aria-label="'+esc(TXT.en["nav."+x[1]]+" / "+TXT.es["nav."+x[1]])+'" onclick="go(\x27'+x[0]+'\x27)">'+ic(x[1])+'<span class="nl">'+esc(a)+"<i>"+esc(b)+"</i></span></button>"}).join("");
+ if(n.setAttribute)n.setAttribute("aria-label",t("nav.aria"))}
+function go(v){recReset();VIEW=v;document.body.dataset.zone=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",navOn(b.dataset.v,v)));
+ ({panel:renderPanel,lessons:renderLessonList,learn:renderLearn,more:renderMore,arena:renderArena,codex:renderCodex,cantina:renderCantina})[v]();
  const vw=$("#view");vw.classList.remove("fade");void vw.offsetWidth;vw.classList.add("fade");
  if(Math.random()<0.18)buddy(pick(AN.greet));window.scrollTo(0,0)}
