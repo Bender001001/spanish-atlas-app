@@ -12,7 +12,7 @@ function boot(store,netHits){
   const self={location:{href:"http://localhost/sw.js?v=t",origin:"http://localhost"},origin:"http://localhost",addEventListener(ev,fn){h[ev]=fn},skipWaiting(){return Promise.resolve()},clients:{claim(){}}};
   const key=r=>typeof r==="string"?r:r.url;
   const caches={
-    open:()=>Promise.resolve({put(r,res){store.set(key(r),res);return Promise.resolve()},addAll(){return Promise.resolve()}}),
+    open:()=>Promise.resolve({put(r,res){store.set(key(r),res);return Promise.resolve()},add(){return Promise.resolve()},addAll(){return Promise.resolve()}}),
     match:r=>Promise.resolve(store.has(key(r))?store.get(key(r)).clone():undefined),
     keys:()=>Promise.resolve([])};
   const fetch=u=>{netHits.push(key(u));const f=Object.entries(FILES).find(([,p])=>key(u).endsWith("/"+p));

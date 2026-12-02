@@ -474,9 +474,12 @@ const AUDIO = [
 /* Self-hosted fonts (app/fonts): precached so the offline PWA never needs a CDN. */
 const FONTS = ["./fonts/Nunito-latin.woff2", "./fonts/Fraunces-latin.woff2"];
 const CORE = ["./", "./orale.html", "./manifest.webmanifest", "./icon.svg", ...FONTS, ...AUDIO];
+/* ./index.html is a build-time copy of orale.html made only by the Pages workflow (the bare URL fix), so
+   hosts without it must not fail the install: it is cached best-effort, never required. */
+const OPTIONAL = ["./index.html"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).then(() => Promise.all(OPTIONAL.map(u => c.add(u).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -533,7 +536,7 @@ self.addEventListener("fetch", e => {
      the cached HTML re-registered its own old sw.js?v=..., so a new APP_VERSION on the
      server was never fetched and the version-aware cache retirement never triggered.
      Static assets stay cache-first for speed. Offline behavior is unchanged. */
-  const shell = e.request.mode === "navigate" || u.pathname.endsWith("/orale.html") || u.pathname.endsWith("/");
+  const shell = e.request.mode === "navigate" || u.pathname.endsWith("/orale.html") || u.pathname.endsWith("/index.html") || u.pathname.endsWith("/");
   if (shell) {
     e.respondWith(
       fetch(e.request).then(net => {
