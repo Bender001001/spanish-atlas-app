@@ -471,7 +471,9 @@ const AUDIO = [
   "./audio/slow/L10_phrase_14.mp3",
 /*audio:end*/
 ];
-const CORE = ["./", "./orale.html", "./manifest.webmanifest", "./icon.svg", ...AUDIO];
+/* Self-hosted fonts (app/fonts): precached so the offline PWA never needs a CDN. */
+const FONTS = ["./fonts/Nunito-latin.woff2", "./fonts/Fraunces-latin.woff2"];
+const CORE = ["./", "./orale.html", "./manifest.webmanifest", "./icon.svg", ...FONTS, ...AUDIO];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
