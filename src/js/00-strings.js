@@ -8,9 +8,9 @@
 const TXT={
 en:{
  "nav.aria":"Main navigation","nav.today":"Today","nav.lessons":"Lessons","nav.review":"Review","nav.arena":"Arena","nav.codex":"Codex","nav.cantina":"Cantina",
- "hdr.streak":"Day streak","hdr.help":"Help","hdr.settings":"Settings","hdr.level":"Level {n} · {rank}",
+ "hdr.streak":"Day streak","hdr.streak.s":"streak","hdr.help":"Help","hdr.settings":"Settings","hdr.level":"Level {n} · {rank}",
  "greet.morning":"Good morning","greet.afternoon":"Good afternoon","greet.evening":"Good evening","home.hello":"{greet}, {name}.",
- "home.week":"Week {w} of 26","home.due":"{n} cards waiting","home.caught":"All caught up",
+ "home.week":"Week {w} of 26","home.day":"Day {n}","home.ready":"Ready to start","home.due":"{n} cards waiting","home.caught":"All caught up",
  "home.plan":"Today's 30-minute plan","plan.review":"Warm-up review","plan.review.n":"{n} cards are due","plan.review.0":"Nothing is due today",
  "plan.lesson":"Lesson {n}: {title}","plan.lesson.d":"Listen, repeat and answer","plan.speak":"Say it out loud","plan.speak.d":"Do the speaking task at the end",
  "plan.min":"{n} min","plan.done":"Done","plan.todo":"To do","plan.ring":"{m} of 30 min today",
@@ -54,9 +54,9 @@ en:{
 },
 es:{
  "nav.aria":"Navegación principal","nav.today":"Hoy","nav.lessons":"Lecciones","nav.review":"Repaso","nav.arena":"Arena","nav.codex":"Códice","nav.cantina":"Cantina",
- "hdr.streak":"Racha de días","hdr.help":"Ayuda","hdr.settings":"Ajustes","hdr.level":"Nivel {n} · {rank}",
+ "hdr.streak":"Racha de días","hdr.streak.s":"racha","hdr.help":"Ayuda","hdr.settings":"Ajustes","hdr.level":"Nivel {n} · {rank}",
  "greet.morning":"Buenos días","greet.afternoon":"Buenas tardes","greet.evening":"Buenas noches","home.hello":"{greet}, {name}.",
- "home.week":"Semana {w} de 26","home.due":"{n} tarjetas te esperan","home.caught":"Todo al día",
+ "home.week":"Semana {w} de 26","home.day":"Día {n}","home.ready":"Listo para empezar","home.due":"{n} tarjetas te esperan","home.caught":"Todo al día",
  "home.plan":"El plan de hoy: 30 minutos","plan.review":"Repaso de calentamiento","plan.review.n":"{n} tarjetas pendientes","plan.review.0":"Nada pendiente hoy",
  "plan.lesson":"Lección {n}: {title}","plan.lesson.d":"Escucha, repite y responde","plan.speak":"Dilo en voz alta","plan.speak.d":"Haz la tarea de hablar al final",
  "plan.min":"{n} min","plan.done":"Hecho","plan.todo":"Por hacer","plan.ring":"{m} de 30 min hoy",

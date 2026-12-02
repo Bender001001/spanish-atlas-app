@@ -110,7 +110,7 @@ function modal(html){const r=$("#modal-root");r.innerHTML='<div class="modal-bg"
 function closeModal(){$("#modal-root").innerHTML=""}
 /* Header = brand + streak pill + help + settings. The streak and (on Today) the daily ring are hidden by Settings -> "Show daily ring and streak".
    XP, level and pesos still accrue; they are shown under "More progress" on Today. */
-function renderHeader(){const st=$("#pill-streak");if(st)st.innerHTML=ic("flame")+"<span><b>"+S.streak+"</b><span class=\"sr\"> "+esc(t("hdr.streak"))+"</span></span>";
+function renderHeader(){const st=$("#pill-streak");if(st)st.innerHTML=ic("flame")+"<span><b>"+S.streak+"</b><small class=\"pill-lbl\"> "+esc(t("hdr.streak.s"))+"</small></span>";
  if(st&&st.setAttribute)st.setAttribute("title",t("hdr.streak"));
  const hb=$("#btn-help");if(hb){hb.innerHTML=ic("help");if(hb.setAttribute)hb.setAttribute("aria-label",t("hdr.help"))}
  const sb=$("#btn-settings");if(sb){sb.innerHTML=ic("sliders");if(sb.setAttribute)sb.setAttribute("aria-label",t("hdr.settings"))}}

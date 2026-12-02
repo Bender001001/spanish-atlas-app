@@ -530,3 +530,10 @@ button.chk.again{background:var(--surface);color:var(--text);border-color:var(--
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:4px;vertical-align:-2px;border:1.5px solid var(--line)}
 canvas.chart{width:100%;height:150px;display:block}
 @media(min-width:900px){.morelist.big{flex-direction:row}.morelist.big li{flex:1}.morelist.big button{height:100%}}
+
+/* pill label + stronger Done / To do chips */
+.pill .pill-lbl{font-size:.72rem;font-weight:700;opacity:1}
+.state{color:var(--text);border-color:var(--muted)}
+.state.ok{color:var(--ok-fg);border-color:var(--ok-fg)}
+:root[data-theme=dark] .state.ok{background:var(--ok);color:var(--ok-on);border-color:var(--ok)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .state.ok{background:var(--ok);color:var(--ok-on);border-color:var(--ok)}}

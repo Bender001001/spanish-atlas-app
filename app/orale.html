@@ -2787,6 +2787,31 @@ canvas.chart {
     height: 100%;
   }
 }
+.pill .pill-lbl {
+  font-size: .72rem;
+  font-weight: 700;
+  opacity: 1;
+}
+.state {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.state.ok {
+  color: var(--ok-fg);
+  border-color: var(--ok-fg);
+}
+:root[data-theme=dark] .state.ok {
+  background: var(--ok);
+  color: var(--ok-on);
+  border-color: var(--ok);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .state.ok {
+    background: var(--ok);
+    color: var(--ok-on);
+    border-color: var(--ok);
+  }
+}
 </style>
 </head>
 <body data-zone="panel">
@@ -2855,6 +2880,7 @@ const TXT = {
     "nav.codex": "Codex",
     "nav.cantina": "Cantina",
     "hdr.streak": "Day streak",
+    "hdr.streak.s": "streak",
     "hdr.help": "Help",
     "hdr.settings": "Settings",
     "hdr.level": "Level {n} \xB7 {rank}",
@@ -2863,6 +2889,8 @@ const TXT = {
     "greet.evening": "Good evening",
     "home.hello": "{greet}, {name}.",
     "home.week": "Week {w} of 26",
+    "home.day": "Day {n}",
+    "home.ready": "Ready to start",
     "home.due": "{n} cards waiting",
     "home.caught": "All caught up",
     "home.plan": "Today's 30-minute plan",
@@ -3058,6 +3086,7 @@ const TXT = {
     "nav.codex": "C\xF3dice",
     "nav.cantina": "Cantina",
     "hdr.streak": "Racha de d\xEDas",
+    "hdr.streak.s": "racha",
     "hdr.help": "Ayuda",
     "hdr.settings": "Ajustes",
     "hdr.level": "Nivel {n} \xB7 {rank}",
@@ -3066,6 +3095,8 @@ const TXT = {
     "greet.evening": "Buenas noches",
     "home.hello": "{greet}, {name}.",
     "home.week": "Semana {w} de 26",
+    "home.day": "D\xEDa {n}",
+    "home.ready": "Listo para empezar",
     "home.due": "{n} tarjetas te esperan",
     "home.caught": "Todo al d\xEDa",
     "home.plan": "El plan de hoy: 30 minutos",
@@ -5995,7 +6026,7 @@ function closeModal() {
 }
 function renderHeader() {
   const st = $("#pill-streak");
-  if (st) st.innerHTML = ic("flame") + "<span><b>" + S.streak + '</b><span class="sr"> ' + esc(t("hdr.streak")) + "</span></span>";
+  if (st) st.innerHTML = ic("flame") + "<span><b>" + S.streak + '</b><small class="pill-lbl"> ' + esc(t("hdr.streak.s")) + "</small></span>";
   if (st && st.setAttribute) st.setAttribute("title", t("hdr.streak"));
   const hb = $("#btn-help");
   if (hb) {
@@ -6218,12 +6249,21 @@ function ringSVG(min) {
 function planStep(n, title, desc, mins, done, onclick) {
   return '<li class="plan-step' + (done ? " is-done" : "") + '"><button onclick="' + onclick + '"><span class="ps-mark" aria-hidden="true">' + (done ? ic("check") : n) + '</span><span class="ps-body"><b>' + esc(title) + '</b><span class="muted">' + esc(desc) + '</span></span><span class="ps-side"><span class="ps-min">' + esc(t("plan.min", { n: mins })) + '</span><span class="state ' + (done ? "ok" : "todo") + '">' + ic(done ? "check" : "clock") + esc(t(done ? "plan.done" : "plan.todo")) + "</span></span></button></li>";
 }
+function dayNum() {
+  const c = String(S.created || today()).split("-").map(Number), a = new Date(c[0], c[1] - 1, c[2]), b = /* @__PURE__ */ new Date();
+  return Math.max(1, Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - a) / 864e5) + 1);
+}
+function homeSub(due, started) {
+  const n = dayNum(), did = started || S.stats && S.stats.reviews > 0;
+  if (!did) return (n === 1 ? t("home.day", { n: 1 }) + " \xB7 " : "") + t("home.ready");
+  return t("home.day", { n }) + " \xB7 " + (due ? t("home.due", { n: due }) : t("home.caught"));
+}
 function renderPanel() {
   const d = day(), due = dueCards().length, nw = newCards().length, mast = masteredCards().length, known = knownCards().length;
   const hrs = Object.values(S.days).reduce((a, x) => a + x.min, 0) / 60, min = d.min || 0;
   const gh = (/* @__PURE__ */ new Date()).getHours(), greet = t(gh < 12 ? "greet.morning" : gh < 19 ? "greet.afternoon" : "greet.evening");
   const L = nextLesson(), n = L ? lessonNum(L.id) : 0, started = (S.lessonsDone || []).length > 0;
-  let h = '<div class="t-top"><h1 class="t-h">' + esc(userName() ? t("home.hello", { greet, name: userName() }) : t("home.hello0", { greet })) + '</h1><p class="muted">' + esc(t("home.week", { w: S.week })) + " \xB7 " + esc(due ? t("home.due", { n: due }) : t("home.caught")) + "</p></div>";
+  let h = '<div class="t-top"><h1 class="t-h">' + esc(userName() ? t("home.hello", { greet, name: userName() }) : t("home.hello0", { greet })) + '</h1><p class="muted">' + esc(homeSub(due, started)) + "</p></div>";
   h += '<section class="next-card"><svg class="tile-strip" aria-hidden="true" focusable="false"><rect width="100%" height="14" fill="url(#pat-tile)"/></svg><div class="nx-row"><div class="nx-txt">';
   if (L) {
     h += '<span class="kick">' + esc(t("lsn.kicker", { n })) + "</span><h2>" + esc(L.title) + "</h2><p>" + esc(L.goal) + "</p>";

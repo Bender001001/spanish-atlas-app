@@ -14,11 +14,16 @@ function planStep(n,title,desc,mins,done,onclick){
  return '<li class="plan-step'+(done?" is-done":"")+'"><button onclick="'+onclick+'"><span class="ps-mark" aria-hidden="true">'+(done?ic("check"):n)+'</span>'
   +'<span class="ps-body"><b>'+esc(title)+'</b><span class="muted">'+esc(desc)+'</span></span>'
   +'<span class="ps-side"><span class="ps-min">'+esc(t("plan.min",{n:mins}))+'</span><span class="state '+(done?"ok":"todo")+'">'+ic(done?"check":"clock")+esc(t(done?"plan.done":"plan.todo"))+'</span></span></button></li>'}
+/* subtitle under the greeting: before anything is done it says Day 1 (first day only) and Ready to start; after that Day N plus the cards waiting */
+function dayNum(){const c=String(S.created||today()).split("-").map(Number),a=new Date(c[0],c[1]-1,c[2]),b=new Date();return Math.max(1,Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-a)/864e5)+1)}
+function homeSub(due,started){const n=dayNum(),did=started||(S.stats&&S.stats.reviews>0);
+ if(!did)return (n===1?t("home.day",{n:1})+" · ":"")+t("home.ready");
+ return t("home.day",{n:n})+" · "+(due?t("home.due",{n:due}):t("home.caught"))}
 function renderPanel(){const d=day(),due=dueCards().length,nw=newCards().length,mast=masteredCards().length,known=knownCards().length;
  const hrs=Object.values(S.days).reduce((a,x)=>a+x.min,0)/60,min=d.min||0;
  const gh=new Date().getHours(),greet=t(gh<12?"greet.morning":gh<19?"greet.afternoon":"greet.evening");
  const L=nextLesson(),n=L?lessonNum(L.id):0,started=(S.lessonsDone||[]).length>0;
- let h='<div class="t-top"><h1 class="t-h">'+esc(userName()?t("home.hello",{greet:greet,name:userName()}):t("home.hello0",{greet:greet}))+'</h1><p class="muted">'+esc(t("home.week",{w:S.week}))+" · "+esc(due?t("home.due",{n:due}):t("home.caught"))+'</p></div>';
+ let h='<div class="t-top"><h1 class="t-h">'+esc(userName()?t("home.hello",{greet:greet,name:userName()}):t("home.hello0",{greet:greet}))+'</h1><p class="muted">'+esc(homeSub(due,started))+'</p></div>';
  /* up-next card: one big button */
  h+='<section class="next-card"><svg class="tile-strip" aria-hidden="true" focusable="false"><rect width="100%" height="14" fill="url(#pat-tile)"/></svg><div class="nx-row"><div class="nx-txt">';
  if(L){h+='<span class="kick">'+esc(t("lsn.kicker",{n:n}))+'</span><h2>'+esc(L.title)+'</h2><p>'+esc(L.goal)+'</p>'}
