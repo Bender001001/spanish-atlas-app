@@ -349,7 +349,14 @@ console.log("PASS: smoke test (all views, games, SRS, test, story mode, boss bat
 try{
  const mf=JSON.parse(fs.readFileSync(path.join(__dirname,"..","app","manifest.webmanifest"),"utf8"));
  if(mf.start_url!=="./orale.html"||mf.display!=="standalone")throw new Error("manifest start_url/display wrong");
- if(!Array.isArray(mf.icons)||!mf.icons.length||!mf.icons.every(i=>i.src==="icon.svg"))throw new Error("manifest icons wrong");
+ const ia=(sz,pu)=>(mf.icons||[]).some(i=>i.sizes===sz+"x"+sz&&i.type==="image/png"&&i.purpose===pu&&fs.existsSync(path.join(__dirname,"..","app",i.src))&&fs.readFileSync(path.join(__dirname,"..","app",i.src)).readUInt32BE(16)===sz);
+ if(!ia(192,"any")||!ia(512,"any")||!ia(512,"maskable"))throw new Error("manifest needs real 192 and 512 PNG icons plus a 512 maskable one");
+ if(mf.theme_color!=="#1A4B8C")throw new Error("manifest theme_color must be cobalt #1A4B8C");
+ const hd=fs.readFileSync(path.join(__dirname,"..","app","orale.html"),"utf8");
+ ["apple-mobile-web-app-capable","apple-mobile-web-app-title","apple-mobile-web-app-status-bar-style"].forEach(n=>{if(!hd.includes('name="'+n+'"'))throw new Error("head missing "+n)});
+ if(!/rel="apple-touch-icon" href="icons\/apple-touch-icon\.png"/.test(hd)||!hd.includes('name="theme-color" content="#1A4B8C"'))throw new Error("head needs a PNG apple-touch-icon and the cobalt theme-color");
+ const swt=fs.readFileSync(path.join(__dirname,"..","app","sw.js"),"utf8");
+ mf.icons.filter(i=>/\.png$/.test(i.src)).concat([{src:"icons/apple-touch-icon.png"}]).forEach(i=>{if(!swt.includes('"./'+i.src+'"'))throw new Error("sw.js must precache "+i.src)});
  const sw=fs.readFileSync(path.join(__dirname,"..","app","sw.js"),"utf8");
  new Function(sw); // syntax check only — never executed here
  if(!sw.includes('searchParams.get("v")')||!sw.includes('"orale-v"'))throw new Error("sw.js cache is not version-aware");

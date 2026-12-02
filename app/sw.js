@@ -473,7 +473,9 @@ const AUDIO = [
 ];
 /* Self-hosted fonts (app/fonts): precached so the offline PWA never needs a CDN. */
 const FONTS = ["./fonts/Nunito-latin.woff2", "./fonts/Fraunces-latin.woff2"];
-const CORE = ["./", "./orale.html", "./manifest.webmanifest", "./icon.svg", ...FONTS, ...AUDIO];
+/* App icons (manifest + apple-touch-icon): precached so the home-screen icon and install keep working offline. */
+const ICONS = ["./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-192.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
+const CORE = ["./", "./orale.html", "./manifest.webmanifest", "./icon.svg", ...ICONS, ...FONTS, ...AUDIO];
 /* ./index.html is a build-time copy of orale.html made only by the Pages workflow (the bare URL fix), so
    hosts without it must not fail the install: it is cached best-effort, never required. */
 const OPTIONAL = ["./index.html"];
