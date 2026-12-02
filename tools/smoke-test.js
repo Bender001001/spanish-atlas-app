@@ -64,7 +64,7 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  LESSONS.forEach(function(L){
   renderLesson(L.id);var h=document.querySelector("#view").innerHTML;
   if(h.indexOf("AI-drafted, not yet checked by a native speaker.")<0)throw new Error(L.id+": banner missing");
-  if(L.think&&L.think.length&&!(h.indexOf("Piensa primero")>=0&&h.indexOf("Piensa primero")<h.indexOf("Lenguaje nuevo")))throw new Error(L.id+": the think prompt must come first");
+  if(L.think&&L.think.length&&!(h.indexOf(esc(t("lsn.think")))>=0&&h.indexOf(esc(t("lsn.think")))<h.indexOf(esc(t("lsn.new")))))throw new Error(L.id+": the think prompt must come first");
   if(h.indexOf(esc(L.title))<0||h.indexOf(esc(L.goal))<0||h.indexOf(esc(L.speaking))<0)throw new Error(L.id+": title/goal/speaking missing");
   ["new_language","dialogue","listening","recall"].forEach(function(sec){if(h.split("lessonSay('"+L.id+"','"+sec+"',").length-1!==L[sec].length)throw new Error(L.id+": every "+sec+" item must be tap-to-hear")});
   L.dialogue.forEach(function(x){if(h.indexOf(esc(x.speaker))<0)throw new Error(L.id+": dialogue speaker missing");if(x.voice!=="male_mx"&&x.voice!=="female_mx")throw new Error(L.id+": unresolved dialogue voice")});
@@ -81,13 +81,70 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  if(lessonDone("L01"))throw new Error("L01 must start not done");
  renderLesson("L01");lessonToggleDone("L01");
  if(!lessonDone("L01")||S.lessonsDone.join()!=="L01")throw new Error("done mark not stored in S.lessonsDone");
- if(document.querySelector("#view").innerHTML.indexOf("✓ Hecha")<0)throw new Error("lesson view must show the done mark");
- renderLessonList();if(document.querySelector("#view").innerHTML.indexOf("✓ hecha")<0)throw new Error("list must show the done mark");
+ if(document.querySelector("#view").innerHTML.indexOf(esc(t("lsn.marked")))<0)throw new Error("lesson view must show the done mark");
+ renderLessonList();if(document.querySelector("#view").innerHTML.indexOf('<span class="state ok">')<0)throw new Error("list must show the done mark (icon + word chip)");
  saveNow();var back=migrate(JSON.parse(localStorage.getItem(KEY)));if(back.lessonsDone.join()!=="L01"||back.schema!==SCHEMA)throw new Error("done mark did not survive save/load");
  lessonToggleDone("L01");if(lessonDone("L01")||S.lessonsDone.length!==0)throw new Error("done mark must toggle off");
  lessonToggleDone("L02");lessonToggleDone("L02");lessonToggleDone("nope");if(S.lessonsDone.length!==0)throw new Error("unknown lesson id must be ignored");
  renderLesson("nope");
  S.lessonsDone=[];
+})();
+/* --- Design refresh: strings, language, storage separation, Today, next steps, feedback, intro --- */
+(function(){
+ var V_=function(){return document.querySelector("#view").innerHTML},M_=function(){return document.querySelector("#modal-root").innerHTML};
+ /* one strings object, en and es with exactly the same keys, none empty, same {placeholders} */
+ var ke=Object.keys(TXT.en).sort(),ks=Object.keys(TXT.es).sort();
+ if(ke.join("|")!==ks.join("|"))throw new Error("TXT.en and TXT.es must have the same keys: "+ke.filter(function(k){return ks.indexOf(k)<0}).concat(ks.filter(function(k){return ke.indexOf(k)<0})).join(","));
+ ke.forEach(function(k){if(!String(TXT.en[k]).trim()||!String(TXT.es[k]).trim())throw new Error("empty string for "+k);
+  var ph=function(v){return (String(v).match(/[{][a-z]+[}]/g)||[]).sort().join()};if(ph(TXT.en[k])!==ph(TXT.es[k]))throw new Error("placeholders differ between en and es for "+k)});
+ /* English is the default, interface prefs live under their OWN key and never touch orale_v1 */
+ if(UI.lang!=="en"||t("nav.today")!=="Today")throw new Error("interface language must default to English");
+ if(UI_KEY==="orale_v1"||KEY!=="orale_v1"||SCHEMA!==3)throw new Error("orale_v1 key/schema must be unchanged and the UI key separate");
+ if(t("no.such.key")!=="no.such.key"||t("home.hello",{greet:"A",name:"B"})!=="A, B.")throw new Error("t() fallback or placeholder filling broken");
+ UI.lang="es";saveUI();if(JSON.parse(localStorage.getItem(UI_KEY)).lang!=="es"||loadUI().lang!=="es")throw new Error("language not saved under orale_ui");
+ saveNow();var raw=JSON.parse(localStorage.getItem(KEY));if("lang" in raw||"theme" in raw||"fx" in raw||raw.schema!==3)throw new Error("UI prefs leaked into orale_v1");
+ UI.lang="en";saveUI();
+ /* bilingual main navigation: Lessons / Lecciones, Review / Repaso, Today / Hoy (in either interface language) */
+ ["en","es"].forEach(function(l){UI.lang=l;renderNav();var n=document.querySelector("#nav").innerHTML;
+  ["Today","Hoy","Lessons","Lecciones","Review","Repaso"].forEach(function(w){if(n.indexOf(w)<0)throw new Error("nav ("+l+") must show "+w)});
+  if(n.indexOf("Lessons / Lecciones")<0||n.indexOf("Review / Repaso")<0||n.indexOf("Today / Hoy")<0)throw new Error("nav aria-labels must be bilingual")});
+ UI.lang="en";
+ /* Today: one big Start Lesson 1, the 30-minute plan, the 3-line how-it-works card, ring + streak */
+ S.lessonsDone=[];S.days={};renderPanel();var h=V_();
+ if(h.indexOf("Start Lesson 1")<0||h.indexOf("openLesson(\x27L01\x27)")<0)throw new Error("Today must offer Start Lesson 1");
+ if(h.indexOf(esc(t("home.plan")))<0||h.split("plan-step").length-1<3)throw new Error("Today must show the 3-step 30-minute plan");
+ if(h.indexOf(esc(t("home.how")))<0||h.indexOf("how.3")>=0||h.indexOf(esc(t("how.3")))<0)throw new Error("Today must show the How a session works card");
+ if(h.indexOf('class="ring')<0||h.indexOf("daystrip gm")<0)throw new Error("Today must show the daily ring and streak (hideable)");
+ if(h.indexOf('<svg class="axolotl')<0)throw new Error("Today must show the axolotl");
+ UI.lang="es";renderPanel();if(V_().indexOf("Empezar la Lecci")<0)throw new Error("Spanish interface: Empezar la Lección 1");UI.lang="en";
+ /* finishing a lesson: completion screen with the axolotl and exactly one clear next step; the button then says Continue */
+ S.week=26;var l1n=ATLAS_ALL.filter(function(c){return c.lesson==="L01"}).length;
+ lessonFinish("L01");h=V_();
+ if(!lessonDone("L01")||h.indexOf(esc(t("lsn.complete")))<0||h.indexOf('<svg class="axolotl cheer')<0)throw new Error("lesson completion screen broken");
+ if(h.indexOf(l1n?"startNew()":"openLesson(\x27L02\x27)")<0||h.indexOf(esc(t("lsn.next")))<0)throw new Error("completion must give a next step");
+ S.cards={};renderPanel();if(V_().indexOf("Continue Lesson 2")<0||V_().indexOf("openLesson(\x27L02\x27)")<0)throw new Error("after L01 the home button must say Continue Lesson 2");
+ /* review session end also gives a next step */
+ Q=[];QI=0;showCard();if(V_().indexOf("Continue Lesson 2")<0)throw new Error("end of a review session must offer the next step");
+ S.lessonsDone=[];S.cards={};S.days={};
+ /* lesson screen: icon + word self-check, answer feedback badge never colour-only */
+ renderLesson("L01");h=V_();
+ if(h.indexOf("lsnCheck(this,\x27ok\x27")<0||h.indexOf("lsnCheck(this,\x27bad\x27")<0)throw new Error("lesson self-check buttons missing");
+ if(fbBadge("ok").indexOf("#i-check")<0||fbBadge("ok").indexOf(">"+t("fb.ok")+"<")<0||fbBadge("bad").indexOf("#i-x")<0||fbBadge("bad").indexOf(">"+t("fb.bad")+"<")<0)throw new Error("feedback badge must carry an icon AND a word");
+ /* effects: haptic + sound respect the Settings toggles */
+ var vib=0;navigator.vibrate=function(){vib++};UI.fx=true;UI.sound=false;feedback("ok");feedback("bad");
+ if(vib!==2)throw new Error("feedback should vibrate when effects are on");
+ UI.fx=false;feedback("ok");if(vib!==2)throw new Error("effects off must silence the haptic tap");UI.fx=true;delete navigator.vibrate;
+ /* settings: new toggles saved to orale_ui, not orale_v1 */
+ UI.game=false;UI.fx=false;UI.sound=true;UI.theme="dark";saveUI();var u=loadUI();if(u.game||u.fx||!u.sound||u.theme!=="dark")throw new Error("UI prefs round trip failed");
+ UI=Object.assign({},UI_DEFAULT);saveUI();
+ openSettings();var sm=M_();["st-lang","st-theme","st-game","st-fx","st-sound"].forEach(function(id){if(sm.indexOf(id)<0)throw new Error("settings missing "+id)});closeModal();
+ /* first run: a 3-card intro, skippable, ending at Lesson 1 */
+ UI.intro=false;showIntro();if(M_().indexOf(esc(t("intro.1.t")))<0)throw new Error("intro card 1 missing");
+ INTROI=1;introCard();if(M_().indexOf(esc(t("intro.2.t")))<0)throw new Error("intro card 2 missing");
+ INTROI=2;introCard();if(M_().indexOf(esc(t("intro.3.t")))<0||M_().indexOf("introGo()")<0)throw new Error("intro card 3 missing");
+ INTROI=0;introCard();if(M_().indexOf("introSkip()")<0)throw new Error("intro must be skippable");
+ introSkip();if(!UI.intro||!loadUI().intro)throw new Error("intro skip must be remembered");
+ UI=Object.assign({},UI_DEFAULT);UI.intro=true;saveUI();S.lessonsDone=[];
 })();
 /* --- Atlas cards (lesson recall items) in the review scheduler --- */
 (function(){

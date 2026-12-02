@@ -24,21 +24,49 @@ function renderCantina(){const tabs=[["jerga","Jerga"],["dichos","Dichos"],["tra
   html+='<div class="card"><h3>Películas</h3>'+MED.movies.map(s=>'<p style="margin:7px 0;font-size:.87rem"><b>'+esc(s[0])+'</b> <span class="tag">'+esc(s[1])+'</span><br><span class="muted">'+esc(s[2])+'</span></p>').join("")+'</div>'}
  $("#view").innerHTML=html}
 /* ================= SETTINGS ================= */
-$("#btn-settings").addEventListener("click",()=>{const vops=VOICES.map(v=>'<option value="'+esc(v.name)+'"'+(S.voice===v.name?" selected":"")+'>'+esc(v.name)+' ('+v.lang+')</option>').join("");
- modal('<h3>Ajustes</h3><label class="fl">Tu nombre</label><input type="text" id="st-name" value="'+esc(S.name)+'"><label class="fl">Voz en español</label><select id="st-voice"><option value="">Automática (busca es-MX)</option>'+vops+'</select><label class="fl"><input type="checkbox" id="st-slow"'+(S.slow?" checked":"")+'> Lento (usa la grabación lenta si existe)</label><label class="fl">Semana actual (1-26)</label><select id="st-week">'+Array.from({length:26},(_,i)=>'<option '+(S.week===i+1?"selected":"")+'>'+(i+1)+'</option>').join("")+'</select><label class="fl">Respaldo</label><div class="grid2"><button class="btn ghost sm" onclick="exportData()">Exportar datos</button><button class="btn ghost sm" onclick="importData()">Importar archivo</button></div><button class="btn ghost sm" style="margin-top:8px;width:100%" onclick="importPaste()">Importar pegando texto</button><div class="grid2" style="margin-top:14px"><button class="btn ghost" onclick="resetAll()">Reiniciar todo</button><button class="btn" onclick="saveSettings()">Guardar</button></div>')});
-function resetAll(){if(confirm("¿Borrar todo el progreso?")){RESETTING=true;if(_saveT)clearTimeout(_saveT);localStorage.removeItem(KEY);location.reload()}}
-function saveSettings(){S.name=$("#st-name").value||"Escudero";S.voice=$("#st-voice").value;S.slow=!!$("#st-slow").checked;S.week=parseInt($("#st-week").value);saveNow();closeModal();go(VIEW);toast("Guardado")}
+function openSettings(){const vops=VOICES.map(v=>'<option value="'+esc(v.name)+'"'+(S.voice===v.name?" selected":"")+'>'+esc(v.name)+' ('+v.lang+')</option>').join("");
+ const radio=(name,val,label,cur)=>'<label class="seg"><input type="radio" name="'+name+'" value="'+val+'"'+(cur===val?" checked":"")+'><span>'+esc(label)+'</span></label>';
+ const chk=(id,label,on)=>'<label class="chk-l"><input type="checkbox" id="'+id+'"'+(on?" checked":"")+'><span>'+esc(label)+'</span></label>';
+ modal('<h3>'+esc(t("set.title"))+'</h3>'
+  +'<fieldset class="fs"><legend class="fl">'+esc(t("set.lang"))+'</legend><div class="segs">'+radio("st-lang","en",t("set.lang.en"),UI.lang)+radio("st-lang","es",t("set.lang.es"),UI.lang)+'</div></fieldset>'
+  +'<fieldset class="fs"><legend class="fl">'+esc(t("set.theme"))+'</legend><div class="segs">'+radio("st-theme","auto",t("set.theme.auto"),UI.theme)+radio("st-theme","light",t("set.theme.light"),UI.theme)+radio("st-theme","dark",t("set.theme.dark"),UI.theme)+'</div></fieldset>'
+  +chk("st-game",t("set.game"),UI.game)+chk("st-fx",t("set.fx"),UI.fx)+chk("st-sound",t("set.sound"),UI.sound)+'<p class="muted" style="margin:2px 0 4px">'+esc(t("set.fx.note"))+'</p>'
+  +'<label class="fl" for="st-name">'+esc(t("set.name"))+'</label><input type="text" id="st-name" value="'+esc(S.name)+'">'
+  +'<label class="fl" for="st-voice">'+esc(t("set.voice"))+'</label><select id="st-voice"><option value="">'+esc(t("set.voice.auto"))+'</option>'+vops+'</select>'
+  +chk("st-slow",t("set.slow"),S.slow)
+  +'<label class="fl" for="st-week">'+esc(t("set.week"))+'</label><select id="st-week">'+Array.from({length:26},(_,i)=>'<option '+(S.week===i+1?"selected":"")+'>'+(i+1)+'</option>').join("")+'</select>'
+  +'<label class="fl">'+esc(t("set.backup"))+'</label><div class="grid2"><button class="btn ghost sm" onclick="exportData()">'+esc(t("set.export"))+'</button><button class="btn ghost sm" onclick="importData()">'+esc(t("set.import"))+'</button></div><button class="btn ghost sm" style="margin-top:8px;width:100%" onclick="importPaste()">'+esc(t("set.paste"))+'</button>'
+  +'<div class="grid2" style="margin-top:14px"><button class="btn ghost" onclick="resetAll()">'+esc(t("set.reset"))+'</button><button class="btn" onclick="saveSettings()">'+esc(t("set.save"))+'</button></div>')}
+$("#btn-settings").addEventListener("click",openSettings);
+function resetAll(){if(confirm(t("set.confirm"))){RESETTING=true;if(_saveT)clearTimeout(_saveT);localStorage.removeItem(KEY);location.reload()}}
+function pickedRadio(name,dflt){const e=document.querySelector('input[name="'+name+'"]:checked');return e&&e.value?e.value:dflt}
+/* progress settings go to S (orale_v1, same fields as before); interface settings go to their own key (orale_ui) */
+function saveSettings(){S.name=$("#st-name").value||"Escudero";S.voice=$("#st-voice").value;S.slow=!!$("#st-slow").checked;S.week=parseInt($("#st-week").value);saveNow();
+ const lang=pickedRadio("st-lang",UI.lang),theme=pickedRadio("st-theme",UI.theme);
+ UI.lang=lang==="es"?"es":"en";UI.theme=["auto","light","dark"].includes(theme)?theme:"auto";UI.game=!!$("#st-game").checked;UI.fx=!!$("#st-fx").checked;UI.sound=!!$("#st-sound").checked;saveUI();applyUI();
+ renderNav();renderHeader();closeModal();go(VIEW);toast(t("set.saved"))}
 function exportData(){saveNow();const blob=new Blob([JSON.stringify(S)],{type:"application/json"});const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download="orale-respaldo-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast("Respaldo descargado (.json)")}
-function importText(t){try{const o=JSON.parse(t);if(!o||typeof o!=="object"||Array.isArray(o))throw 0;S=migrate(o);saveNow();location.reload()}catch(e){toast("Datos inválidos")}}
+ const a=document.createElement("a");a.href=url;a.download="orale-respaldo-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(t("set.exported"))}
+function importText(t_){try{const o=JSON.parse(t_);if(!o||typeof o!=="object"||Array.isArray(o))throw 0;S=migrate(o);saveNow();location.reload()}catch(e){toast(t("set.baddata"))}}
 function importData(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";
- i.addEventListener("change",()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(String(r.result));r.onerror=()=>toast("No se pudo leer el archivo");r.readAsText(f)});i.click()}
-function importPaste(){const t=prompt("Pega tus datos exportados:");if(t)importText(t)}
+ i.addEventListener("change",()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(String(r.result));r.onerror=()=>toast(t("set.badfile"));r.readAsText(f)});i.click()}
+function importPaste(){const v=prompt(t("set.pastehint"));if(v)importText(v)}
+/* ================= FIRST RUN: a skippable 3-card intro, then straight to Lesson 1 (no account, no questionnaire) ================= */
+let INTROI=0;
+function introSeen(){UI.intro=true;saveUI()}
+function showIntro(){INTROI=0;introCard()}
+function introCard(){const last=INTROI===2,k="intro."+(INTROI+1);
+ $("#modal-root").innerHTML='<div class="modal-bg intro-bg"><div class="modal intro" role="dialog" aria-modal="true" aria-labelledby="intro-t"><div class="intro-art">'+(INTROI===0?axolotl("idle",120):INTROI===1?'<svg class="tile-strip big" aria-hidden="true" focusable="false"><rect width="100%" height="14" fill="url(#pat-tile)"/></svg><div class="intro-ring">'+ringSVG(30*(2/3))+'</div>':'<svg class="tile-strip big" aria-hidden="true" focusable="false"><rect width="100%" height="14" fill="url(#pat-tile)"/></svg><div class="intro-ring">'+ic("lessons")+'</div>')+'</div>'
+  +'<div class="q-meta"><span>'+(INTROI+1)+' / 3</span><button class="link" onclick="introSkip()">'+esc(t("intro.skip"))+'</button></div>'
+  +'<h3 id="intro-t">'+esc(t(k+".t"))+'</h3><p class="muted" style="font-size:.95rem;line-height:1.6">'+esc(t(k+".b"))+'</p>'
+  +'<button class="btn big wide" style="margin-top:16px" onclick="'+(last?"introGo()":"INTROI++;introCard()")+'">'+esc(t(last?"intro.go":"intro.next"))+ic("arrow")+'</button></div></div>'}
+function introSkip(){introGo()}
+function introGo(){introSeen();closeModal();const L=lessonById("L01");if(L)openLesson(L.id)}
 function persistStorage(){try{if(typeof navigator!=="undefined"&&navigator.storage&&navigator.storage.persist){const p=navigator.storage.persist();if(p&&p.catch)p.catch(()=>{});return true}}catch(e){}return false}
 /* ================= TUTORIAL (English) ================= */
-const APP_VERSION="2.1.0";
+const APP_VERSION="2.2.0";
 const TUT=[
-["Welcome to ¡ÓRALE!","This app is your complete Mexican Spanish training system: a 26-week curriculum, a smart flashcard engine, speaking drills, games, tests and a progress dashboard — all in one offline file.<br><br>The interface is deliberately in Spanish (that is part of the immersion), but this tutorial explains every single word and feature in English. You can reopen it any time with the <b>?</b> button in the top bar."],
+["Welcome to ¡ÓRALE!","This app is your complete Mexican Spanish training system: a 26-week curriculum, a smart flashcard engine, speaking drills, games, tests and a progress dashboard — all in one offline file.<br><br>The interface is in English by default; switch it to Spanish in Settings whenever you want more immersion. You can reopen this tutorial any time with the <b>?</b> button in the top bar. (Parts of it still describe the older layout and will be refreshed with the rest of the redesign.)"],
 ["The top bar (your character sheet)","Think of it as an RPG HUD:<br><br><b>✦ number</b> — your <i>racha</i> (streak): consecutive days with activity. Do not break it.<br><b>$ number</b> — <i>pesos</i>, the in-app currency you earn from achievements and daily chests.<br><b>Nivel X · Title</b> — your level (1-12) and rank, from Peregrino (Pilgrim) to Leyenda del Barrio (Neighborhood Legend).<br><b>XP bar</b> — everything you do earns XP: reviews, games, tests, shadowing."],
 ["The 5 tabs (bottom navigation)","<b>◆ Panel</b> = Dashboard. Stats, daily missions, charts, weak spots.<br><b>✎ Estudiar</b> = Study. Flashcards, new words, repair drills, shadowing booth.<br><b>⚔ Arena</b> = Games. Six fast mini-games for low-time days.<br><b>❧ Códice</b> = Codex. The full 26-week curriculum, weekly exams, external resources and the method itself.<br><b>♪ Cantina</b> = The fun stuff. Slang, idioms, false friends, free cognate vocabulary, fun facts and the media library (songs, series, movies, channels)."],
 ["Panel — your dashboard","Top numbers: <i>palabras vistas</i> = words you have seen, <i>dominadas</i> = mastered (long-term memory), <i>total invertido</i> = total hours logged (the app tracks time automatically while open).<br><br><b>Misiones de hoy</b> = today's 4 missions. Complete all four and a reward chest opens (random pesos, bonus XP or a locked fun fact).<br><br>Below: a 14-day minutes chart (orange bar = you hit the 60-min target), mastery by category, <i>Zonas débiles</i> (your most-missed words) and your achievement wall (<i>Logros</i>).<br><br><b>Análisis</b> (Ver análisis completo) opens the deep-dive stats room: a 90-day retention curve, a 14-day forecast of upcoming reviews, a week-by-week mastery heatmap, your projected finish date for the 170-hour goal, and a CSV export of your full review log. A demo button fills it with sample data so you can see what the charts will look like."],
