@@ -2896,6 +2896,47 @@ canvas.chart {
   flex: 1;
   max-width: 60%;
 }
+details.rewards {
+  margin: 16px 0 4px;
+}
+details.rewards > summary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px;
+  min-height: 48px;
+}
+details.rewards > summary::before {
+  content: "+";
+  font-weight: 800;
+}
+details.rewards[open] > summary {
+  margin-bottom: 10px;
+}
+.rw-sum {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.rw-en {
+  font-family: var(--ff-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.rw-es {
+  font-weight: 600;
+  font-size: .78rem;
+  color: var(--muted);
+}
+.rw-lab {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.rw-lab .rw-en {
+  font-size: 1rem;
+}
 </style>
 </head>
 <body data-zone="panel">
@@ -3519,6 +3560,14 @@ function axolotl(mood, px) {
   return '<svg class="axolotl' + (cheer ? " cheer" : "") + '" width="' + px + '" height="' + Math.round(px * 0.86) + '" viewBox="0 0 120 103" aria-hidden="true" focusable="false"><defs><clipPath id="' + id + '"><ellipse cx="60" cy="72" rx="35" ry="21"/></clipPath></defs><path d="M92 76c12-2 20-9 22-17-1 11-7 22-24 26z" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="60" cy="72" rx="35" ry="21" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><g clip-path="url(#' + id + ')"><rect x="22" y="66" width="76" height="9" fill="' + COB + '"/><rect x="22" y="69.2" width="76" height="2.6" fill="' + MARI + '"/>' + [34, 48, 62, 76, 90].map((x) => '<path d="M' + x + ' 68.2l2.4 2.4-2.4 2.4-2.4-2.4z" fill="#FDF6E3"/>').join("") + '</g><ellipse cx="60" cy="72" rx="35" ry="21" fill="none" stroke="' + INK + '" stroke-width="2.4"/>' + (cheer ? '<path d="M36 64c-9-3-13-11-12-20 1 -2 5-2 5 1 0 6 4 10 11 12z" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M84 64c9-3 13-11 12-20-1-2-5-2-5 1 0 6-4 10-11 12z" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' : '<ellipse cx="40" cy="91" rx="8.5" ry="5.2" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="80" cy="91" rx="8.5" ry="5.2" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/>') + '<ellipse cx="50" cy="91.5" rx="8" ry="5" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="70" cy="91.5" rx="8" ry="5" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/>' + gill("l") + gill("r") + '<ellipse cx="60" cy="47" rx="30" ry="24" fill="' + PEACH + '" stroke="' + INK + '" stroke-width="2.4"/><ellipse cx="60" cy="56" rx="19" ry="11" fill="' + BELLY + '"/><circle cx="47" cy="45" r="3.6" fill="' + INK + '"/><circle cx="73" cy="45" r="3.6" fill="' + INK + '"/><circle cx="48.2" cy="43.8" r="1.1" fill="#fff"/><circle cx="74.2" cy="43.8" r="1.1" fill="#fff"/><circle cx="40" cy="53" r="3.4" fill="' + TERRA2 + '" opacity=".55"/><circle cx="80" cy="53" r="3.4" fill="' + TERRA2 + '" opacity=".55"/>' + (cheer ? '<path d="M51 54q9 11 18 0z" fill="' + INK + '"/><path d="M55 58.6q5 3 10 0" stroke="' + TERRA2 + '" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M52 55q8 6.5 16 0" stroke="' + INK + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>') + (scribe ? '<circle cx="47" cy="45" r="7.6" fill="#FDF6E3" fill-opacity=".35" stroke="' + INK + '" stroke-width="2.2"/><circle cx="73" cy="45" r="7.6" fill="#FDF6E3" fill-opacity=".35" stroke="' + INK + '" stroke-width="2.2"/><path d="M54.6 44.5h10.8" stroke="' + INK + '" stroke-width="2.2"/><path d="M84 30 106 4c4 9 2 19-9 24z" fill="#FDF6E3" stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M84 30 101 10" stroke="' + COB + '" stroke-width="2" stroke-linecap="round"/>' : "") + (cheer ? '<path d="M14 18l4 5-4 5-4-5z" fill="' + MARI + '" stroke="' + INK + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M106 12l3.4 4.2-3.4 4.2-3.4-4.2z" fill="' + COB + '"/><path d="M98 34l2.6 3.2-2.6 3.2-2.6-3.2z" fill="' + TERRA + '"/><path d="M24 4l2.6 3.2L24 10.4l-2.6-3.2z" fill="' + TERRA + '"/>' : "") + "</svg>";
 }
 Object.assign(TXT.en, {
+  "card.more": "More cards",
+  "card.more.b": "Older cards from the main deck, still inside today's limit of 15 new.",
+  "home.rewards": "Progress and rewards",
+  "rw.level": "Level",
+  "rw.xp": "XP and money",
+  "rw.chest": "Daily chest",
+  "rw.chest.open": "Opened today",
+  "rw.chest.shut": "Finish today's missions to open it",
   "nav.more": "More",
   "home.hello0": "{greet}.",
   "more.kicker": "More",
@@ -3586,6 +3635,14 @@ Object.assign(TXT.en, {
   "tut.9.b": "Day 1: tap <b>Start Lesson 1</b>. Every day after: warm up with your review cards, do the next lesson, and say the speaking task out loud. About 30 minutes. Skipping a day is fine; the plan is there when you come back."
 });
 Object.assign(TXT.es, {
+  "card.more": "M\xE1s tarjetas",
+  "card.more.b": "Tarjetas del mazo principal, dentro del l\xEDmite de 15 nuevas de hoy.",
+  "home.rewards": "Progreso y recompensas",
+  "rw.level": "Nivel",
+  "rw.xp": "XP y dinero",
+  "rw.chest": "Cofre del d\xEDa",
+  "rw.chest.open": "Abierto hoy",
+  "rw.chest.shut": "Completa las misiones de hoy para abrirlo",
   "nav.more": "M\xE1s",
   "home.hello0": "{greet}.",
   "more.kicker": "M\xE1s",
@@ -6301,11 +6358,33 @@ function startReview() {
   if (!Q.length) return toast(t("rev.none"));
   showCard();
 }
-function startNew() {
+function lessonPending(id) {
+  return ATLAS_ALL.filter((c) => c.lesson === id && !S.cards[c.id]);
+}
+function pendingLesson() {
+  const d = S.lessonsDone || [];
+  for (let i = d.length - 1; i >= 0; i--) if (lessonPending(d[i]).length) return d[i];
+  return null;
+}
+let QLESSON = null;
+function startNew(lid) {
   go("learn");
-  const d = day();
-  const room = Math.max(0, 15 - d.nw);
-  Q = shuffle(newCards()).slice(0, room);
+  const room = Math.max(0, 15 - day().nw);
+  const id = typeof lid === "string" && lessonDone(lid) && lessonPending(lid).length ? lid : pendingLesson();
+  QLESSON = id;
+  Q = (id ? lessonPending(id) : shuffle(newCards())).slice(0, room);
+  QMODE = "new";
+  QI = 0;
+  if (!Q.length) return toast(t("rev.limit"));
+  showCard();
+}
+function moreCardsList() {
+  return unlocked().filter((c) => !S.cards[c.id]);
+}
+function moreCards() {
+  const room = Math.max(0, 15 - day().nw);
+  QLESSON = null;
+  Q = shuffle(moreCardsList()).slice(0, room);
   QMODE = "new";
   QI = 0;
   if (!Q.length) return toast(t("rev.limit"));
@@ -6319,7 +6398,7 @@ function nextStepBtn() {
 }
 function showCard() {
   if (QI >= Q.length) {
-    $("#view").innerHTML = '<div class="card complete-card" aria-live="polite"><div class="cm-mascot">' + axolotl("cheer", 110) + '</div><span class="state ok">' + ic("check") + esc(t("card.end")) + '</span><p class="muted" style="margin:10px 0 14px">' + esc(t("card.end.b", { n: Q.length })) + "</p>" + nextStepBtn() + '<button class="btn ghost wide" style="margin-top:10px" onclick="renderLearn()">' + esc(t("card.back")) + "</button></div>";
+    $("#view").innerHTML = '<div class="card complete-card" aria-live="polite"><div class="cm-mascot">' + axolotl("cheer", 110) + '</div><span class="state ok">' + ic("check") + esc(t("card.end")) + '</span><p class="muted" style="margin:10px 0 14px">' + esc(t("card.end.b", { n: Q.length })) + "</p>" + (QMODE === "new" && QLESSON && moreCardsList().length && day().nw < 15 ? '<button class="btn wide" style="margin-bottom:10px" onclick="moreCards()">' + esc(t("card.more")) + ic("arrow") + '</button><p class="muted" style="margin:0 0 12px">' + esc(t("card.more.b")) + "</p>" : "") + nextStepBtn() + '<button class="btn ghost wide" style="margin-top:10px" onclick="renderLearn()">' + esc(t("card.back")) + "</button></div>";
     if (Math.random() < 0.5) buddy(pick(AN.win));
     renderHeader();
     return;
@@ -6402,8 +6481,12 @@ function renderPanel() {
   h += '<h2 class="sect2">' + esc(t("home.plan")) + '</h2><ol class="plan">' + planStep(1, t("plan.review"), due ? t("plan.review.n", { n: due }) : t("plan.review.0"), 7, due === 0, due ? "startReview()" : "go('learn')") + planStep(2, L ? t("plan.lesson", { n, title: L.title }) : t("home.alldone"), t("plan.lesson.d"), 18, !L, L ? "openLesson('" + L.id + "')" : "startLessons()") + planStep(3, t("plan.speak"), t("plan.speak.d"), 5, !L, L ? "openLesson('" + L.id + "')" : "startLessons()") + "</ol>";
   h += '<section class="how"><h3>' + esc(t("home.how")) + "</h3><ol><li><span>1</span>" + esc(t("how.1")) + "</li><li><span>2</span>" + esc(t("how.2")) + "</li><li><span>3</span>" + esc(t("how.3")) + "</li></ol></section>";
   const l = lvlOf(S.xp), lo = LV[l - 1], hi = LV[l] || LV[11] + 3e3, pc = Math.min(100, Math.round((S.xp - lo) / (hi - lo) * 100));
-  h += '<h2 class="sect2">' + esc(t("home.more")) + '</h2><div class="card"><div class="spread"><b>' + esc(t("hdr.level", { n: l, rank: rankName(l) })) + '</b><span class="muted">' + S.xp + " XP \xB7 $" + S.pesos + '</span></div><div class="bar" style="margin-top:8px"><i style="width:' + pc + '%"></i></div><div class="statrow"><div><span class="n">' + known + '</span><span class="l">' + esc(t("home.words")) + '</span></div><div><span class="n">' + mast + '</span><span class="l">' + esc(t("home.mastered")) + '</span></div><div><span class="n">' + hrs.toFixed(1) + 'h</span><span class="l">' + esc(t("home.total")) + "</span></div></div></div>";
-  h += '<div class="card"><h3>' + esc(t("quest.title")) + "</h3>" + quests().map((x) => '<div class="quest' + (x.done ? " done" : "") + '"><div class="chk" aria-hidden="true">' + (x.done ? ic("check") : "") + '</div><div class="qt">' + esc(x.t) + ' <span class="muted">(' + x.p + ')</span></div><div class="qxp">+' + x.xp + "</div></div>").join("") + '<p class="muted" style="margin-top:8px">' + esc(t("quest.hint")) + "</p></div>";
+  const lab = (k, v) => {
+    const f = (g) => String(TXT[g][k]).replace(/{([^}]+)}/g, (m, n2) => v && n2 in v ? v[n2] : m);
+    return '<span class="rw-en">' + esc(f("en")) + '</span><small class="rw-es" lang="es">' + esc(f("es")) + "</small>";
+  };
+  h += '<details class="rewards"' + (dayNum() > 7 ? " open" : "") + '><summary><span class="rw-sum">' + lab("home.rewards") + '</span></summary><div class="card" data-rw="rw-level"><div class="spread"><b class="rw-lab">' + lab("rw.level") + "</b><span>" + esc(t("hdr.level", { n: l, rank: rankName(l) })) + '</span></div><div class="bar" style="margin-top:8px"><i style="width:' + pc + '%"></i></div></div><div class="card" data-rw="rw-xp"><div class="spread"><b class="rw-lab">' + lab("rw.xp") + "</b><span>" + S.xp + " XP \xB7 $" + S.pesos + '</span></div></div><div class="card" data-rw="chest"><div class="spread"><b class="rw-lab">' + lab("rw.chest") + '</b><span class="state ' + (d.chest ? "ok" : "todo") + '">' + ic(d.chest ? "check" : "clock") + esc(t(d.chest ? "rw.chest.open" : "rw.chest.shut")) + '</span></div></div><div class="card" data-rw="quest"><h3 class="rw-lab">' + lab("quest.title") + "</h3>" + quests().map((x) => '<div class="quest' + (x.done ? " done" : "") + '"><div class="chk" aria-hidden="true">' + (x.done ? ic("check") : "") + '</div><div class="qt">' + esc(x.t) + ' <span class="muted">(' + x.p + ')</span></div><div class="qxp">+' + x.xp + "</div></div>").join("") + '<p class="muted" style="margin-top:8px">' + esc(t("quest.hint")) + '</p></div><div class="card" data-rw="ach-chips"><h3 class="rw-lab">' + lab("ach.title", { n: S.ach.length, m: ACH.length }) + "</h3>" + ACH.map((a) => '<span class="chip' + (S.ach.includes(a[0]) ? " got" : "") + '" title="' + esc(a[2]) + '">' + (S.ach.includes(a[0]) ? ic("check") : "") + esc(a[1]) + "</span>").join("") + "</div></details>";
+  h += '<h2 class="sect2">' + esc(t("home.more")) + '</h2><div class="card"><div class="statrow"><div><span class="n">' + known + '</span><span class="l">' + esc(t("home.words")) + '</span></div><div><span class="n">' + mast + '</span><span class="l">' + esc(t("home.mastered")) + '</span></div><div><span class="n">' + hrs.toFixed(1) + 'h</span><span class="l">' + esc(t("home.total")) + "</span></div></div></div>";
   h += '<div class="grid2" style="margin-bottom:12px"><button class="btn ghost wide" onclick="startReview()">' + esc(t("rev.srs.btn", { n: due })) + '</button><button class="btn ghost wide" onclick="startNew()">' + esc(t("rev.new.btn", { n: Math.min(nw, 15) })) + "</button></div>";
   h += '<div class="card"><h3>' + esc(t("chart.days")) + '</h3><canvas class="chart" id="ch-days"></canvas></div>';
   h += '<div class="card"><h3>' + esc(t("an.title")) + '</h3><p class="muted">' + esc(t("an.body")) + '</p><button class="btn ghost wide" style="margin-top:10px" onclick="ADEMO=null;renderAnalytics()">' + esc(t("an.btn")) + "</button></div>";
@@ -6413,7 +6496,6 @@ function renderPanel() {
     const c = BYID[w[0]];
     return c ? '<div class="spread" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="es">' + esc(c.es) + '</span><span class="muted">' + esc(c.en) + " \xB7 " + esc(t("weak.miss", { n: w[1] })) + "</span></div>" : "";
   }).join("") + '<button class="btn sm ghost" style="margin-top:10px" onclick="startRepair()">' + esc(t("weak.fix")) + "</button>" : '<p class="muted">' + esc(t("weak.none")) + "</p>") + "</div>";
-  h += '<div class="card"><h3>' + esc(t("ach.title", { n: S.ach.length, m: ACH.length })) + "</h3>" + ACH.map((a) => '<span class="chip' + (S.ach.includes(a[0]) ? " got" : "") + '" title="' + esc(a[2]) + '">' + (S.ach.includes(a[0]) ? ic("check") : "") + esc(a[1]) + "</span>").join("") + "</div>";
   $("#view").innerHTML = h;
   drawDays();
   questCheck();
@@ -7561,7 +7643,7 @@ function persistStorage() {
   }
   return false;
 }
-const APP_VERSION = "2.3.0";
+const APP_VERSION = "2.4.0";
 const TUT_N = 9;
 function tutPages() {
   return Array.from({ length: TUT_N }, (_, i) => [t("tut." + (i + 1) + ".t"), t("tut." + (i + 1) + ".b")]);
@@ -7688,7 +7770,7 @@ function renderLessonComplete(id) {
   if (!L) return renderLessonList();
   const cards = ATLAS_ALL.filter((c) => c.lesson === id && !S.cards[c.id]).length, nx = nextLesson();
   let next;
-  if (cards > 0) next = ['<button class="btn big wide" onclick="startNew()">' + esc(t("lsn.next.cards", { n: cards })) + ic("arrow") + "</button>"];
+  if (cards > 0) next = [`<button class="btn big wide" onclick="startNew('` + id + `')">` + esc(t("lsn.next.cards", { n: cards })) + ic("arrow") + "</button>"];
   else if (nx) next = [`<button class="btn big wide" onclick="openLesson('` + nx.id + `')">` + esc(t("lsn.next.lesson", { n: lessonNum(nx.id) })) + ic("arrow") + "</button>"];
   else next = [`<button class="btn big wide" onclick="go('panel')">` + esc(t("lsn.next.home")) + ic("arrow") + "</button>"];
   $("#view").innerHTML = '<section class="complete" aria-live="polite"><div class="cm-mascot">' + axolotl("cheer", 150) + '</div><span class="state ok">' + ic("check") + esc(t("lsn.complete")) + "</span><h1>" + esc(t("lsn.complete.b", { title: L.title })) + "</h1>" + (cards ? '<p class="muted">' + esc(t("lsn.cards", { n: cards })) + "</p>" : "") + '<p class="kick next-k">' + esc(t("lsn.next")) + "</p>" + next.join("") + `<button class="btn ghost wide" onclick="go('panel')">` + esc(t("lsn.next.home")) + "</button></section>";

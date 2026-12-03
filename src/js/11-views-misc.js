@@ -40,7 +40,7 @@ function introCard(){const last=INTROI===2,k="intro."+(INTROI+1);
 function introSkip(){introGo()}
 function introGo(){introSeen();closeModal();const L=lessonById("L01");if(L)openLesson(L.id)}
 function persistStorage(){try{if(typeof navigator!=="undefined"&&navigator.storage&&navigator.storage.persist){const p=navigator.storage.persist();if(p&&p.catch)p.catch(()=>{});return true}}catch(e){}return false}
-const APP_VERSION="2.3.0";
+const APP_VERSION="2.4.0";
 /* ================= TOUR (in-app tutorial; text lives in TXT as tut.N.t / tut.N.b, en + es) ================= */
 const TUT_N=9;
 function tutPages(){return Array.from({length:TUT_N},(_,i)=>[t("tut."+(i+1)+".t"),t("tut."+(i+1)+".b")])}

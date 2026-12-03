@@ -121,7 +121,7 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  S.week=26;var l1n=ATLAS_ALL.filter(function(c){return c.lesson==="L01"}).length;
  lessonFinish("L01");h=V_();
  if(!lessonDone("L01")||h.indexOf(esc(t("lsn.complete")))<0||h.indexOf('<svg class="axolotl cheer')<0)throw new Error("lesson completion screen broken");
- if(h.indexOf(l1n?"startNew()":"openLesson(\x27L02\x27)")<0||h.indexOf(esc(t("lsn.next")))<0)throw new Error("completion must give a next step");
+ if(h.indexOf(l1n?"startNew('L01')":"openLesson(\x27L02\x27)")<0||h.indexOf(esc(t("lsn.next")))<0)throw new Error("completion must give a next step");
  S.cards={};renderPanel();if(V_().indexOf("Continue Lesson 2")<0||V_().indexOf("openLesson(\x27L02\x27)")<0)throw new Error("after L01 the home button must say Continue Lesson 2");
  /* review session end also gives a next step */
  Q=[];QI=0;showCard();if(V_().indexOf("Continue Lesson 2")<0)throw new Error("end of a review session must offer the next step");
@@ -253,6 +253,61 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  if(ATLAS_ALL.some(function(c){return !LESSONS.some(function(L){return L.recall.some(function(r){return r.id===c.id&&r.es===c.es})})}))throw new Error("Atlas card ids must be the data's recall ids");
  if(ATLAS_ALL.some(function(c){return "pos" in c})||typeof atlasReconcile!=="undefined")throw new Error("position-id fallback must be gone");
  S.week=sv.w;S.cards=sv.c;S.miss=sv.m;S.lessonsDone=sv.d;S.atlasText=sv.t;S.atlasRetired=sv.r;S.days=sv.days;Q=[];
+})();
+/* --- Post-lesson sessions start with that lesson's own recall cards (Atlas), never an older-deck card first --- */
+(function(){
+ var sv={w:S.week,c:S.cards,m:S.miss,d:S.lessonsDone,t:S.atlasText,days:S.days,cr:S.created};
+ function reset(){S.week=26;S.cards={};S.miss={};S.lessonsDone=[];S.atlasText={};S.days={}}
+ function view(){return document.querySelector("#view").innerHTML}
+ function fail(m){throw new Error("post-lesson session: "+m)}
+ /* every session that starts after a lesson is done must open on, and consist of, that lesson's cards; run many times because the old code shuffled */
+ function mustStartWithLesson(lid,label){
+  var own=ATLAS_ALL.filter(function(c){return c.lesson===lid&&!S.cards[c.id]}).map(function(c){return c.id}).sort();
+  if(!own.length)fail(label+": "+lid+" has no recall cards to test with");
+  if(!newCards().some(function(c){return !c.atlas}))fail(label+": the test needs older-deck new cards to be available");
+  for(var i=0;i<30;i++){
+   S.days={};
+   if(label==="completion")startNew(lid);else startNew();
+   if(!Q.length)fail(label+": empty session");
+   if(!Q[0].atlas||Q[0].lesson!==lid)fail(label+": first card is "+Q[0].id+", not a "+lid+" recall card");
+   if(Q.some(function(c){return !c.atlas||c.lesson!==lid}))fail(label+": the session holds a non-"+lid+" card before More cards");
+   if(Q.map(function(c){return c.id}).sort().join()!==own.slice(0,15).join())fail(label+": the session must be exactly "+lid+"'s unlearned recall cards")}
+ }
+ reset();lessonToggleDone("L01");lessonToggleDone("L02");
+ /* the lesson-complete button, the Review button and the Today button all go through startNew; the newest done lesson comes first */
+ renderLessonComplete("L02");if(view().indexOf("startNew(\x27L02\x27)")<0)fail("the lesson-complete button must call startNew('L02')");
+ mustStartWithLesson("L02","completion");
+ mustStartWithLesson("L02","review/today");
+ /* finish L02's cards: the end screen offers More cards; nothing from the older deck was shown before that */
+ S.days={};startNew("L02");var n2=Q.length,ids=Q.map(function(c){return c.id});
+ for(var k=0;k<n2;k++){if(!Q[QI].atlas||Q[QI].lesson!=="L02")fail("card "+(k+1)+" is not an L02 card");ans(2)}
+ if(view().indexOf("moreCards()")<0)fail("the end of a lesson session must offer a More cards button");
+ if(S.cards[ids[0]]===undefined)fail("graded lesson cards must be saved");
+ /* More cards, and only then, adds older-deck cards (never L02's own, already learned) */
+ moreCards();if(!Q.length||Q.some(function(c){return c.atlas&&c.lesson==="L02"}))fail("More cards must add older cards");
+ if(Q.length>Math.max(0,15-n2))fail("More cards must respect the 15 a day limit");
+ /* L02 learned: the next lesson's cards (L01) come first, then the old deck */
+ S.days={};startNew();if(!Q[0].atlas||Q[0].lesson!=="L01")fail("with L02 learned, L01's cards come next");
+ /* a recall id never changes */
+ if(ids.some(function(id){return !/^sa:L02:r[0-9][0-9]$/.test(id)||!BYID[id]}))fail("recall ids must stay sa:Lnn:rnn");
+ /* no lesson done: the old behaviour (no lesson cards, no More cards button) */
+ reset();S.days={};startNew();if(!Q.length||Q.some(function(c){return c.atlas}))fail("with no lesson done there are no Atlas cards");
+ if(view().indexOf("moreCards()")>=0)fail("no More cards button outside a lesson session");
+ /* --- Home: plan, ring and next step stay visible; rewards go in a collapsed section for the first 7 days --- */
+ reset();var d0=new Date();
+ function ago(n){var x=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
+ function rw(h){var a=h.indexOf('<details class="rewards"');if(a<0)return null;var b=h.indexOf("</details>",a),tag=h.slice(a,h.indexOf(">",a));return{all:h.slice(a,b+10),isOpen:(" "+tag.slice(8).split('"').filter(function(x,i){return i%2===0}).join("")+" ").indexOf(" open ")>=0}}
+ S.created=ago(0);renderPanel();var h1=view(),w1=rw(h1);
+ if(!w1)fail("Home needs a Progress and rewards <details class=rewards>");
+ if(w1.isOpen)fail("Progress and rewards must be collapsed on day 1");
+ if(w1.all.indexOf("Progress and rewards")<0||w1.all.indexOf("Progreso y recompensas")<0)fail("rewards section needs the English label and the Spanish name");
+ ["quest","chest","ach-chips","rw-level","rw-xp"].forEach(function(k){if(w1.all.indexOf('data-rw="'+k+'"')<0)fail("rewards section is missing "+k)});
+ ["next-card","daystrip",'plan"'].forEach(function(k){if(h1.indexOf(k)<0)fail("Home must keep "+k+" visible");if(w1.all.indexOf(k)>=0)fail(k+" must not be inside the rewards section")});
+ if(h1.replace(w1.all,"").indexOf('data-rw=')>=0)fail("rewards content must live only inside the collapsed section");
+ S.created=ago(6);renderPanel();if(rw(view()).isOpen)fail("still collapsed on day 7");
+ S.created=ago(7);renderPanel();if(!rw(view()).isOpen)fail("open from day 8");
+ UI.lang="es";S.created=ago(0);renderPanel();if(view().indexOf("Progreso y recompensas")<0)fail("Spanish interface lost the section");UI=Object.assign({},UI_DEFAULT);UI.intro=true;saveUI();
+ S.week=sv.w;S.cards=sv.c;S.miss=sv.m;S.lessonsDone=sv.d;S.atlasText=sv.t;S.days=sv.days;S.created=sv.cr;Q=[];
 })();
 /* --- S6 Story Mode --- */
 if(ST.length!==6)throw new Error("ST must have exactly 6 stories");
