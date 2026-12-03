@@ -57,3 +57,7 @@ const ACH=[
 ["b5","Señor del Albur","Defeat the Phase 5 boss (El Rey del Albur)",s=>(s.bossDone||[]).includes(5)],
 ["b6","Leyenda de Óralelandia","Defeat the final boss (La Duda)",s=>(s.bossDone||[]).includes(6)]
 ];
+/* English names for the achievements (the Spanish name stays in ACH, shown small beneath). Same ids as ACH. */
+const ACH_EN={r1:"First Words",r50:"Fifty Cards",r300:"Living Library",r1000:"The Archivist",s7:"Iron Week",s30:"Steel Month",g1:"Gladiator",g25:"Arena Champion",t1:"First Test",t13:"Halfway Campaign",t26:"The Final Exam",sh10:"Bronze Voice",l6:"Official Buddy",l12:"Legend",cj1:"Tamed Verb",cj200:"Verb Polyglot",dlg1:"Neighborhood Ear",dlg20:"Master of the Ear",st1:"First Chronicle",st6:"Chronicler of Óralelandia",b1:"Sound Tamer",b2:"Master of Routine",b3:"King of the Street",b4:"Voice of the Plaza",b5:"Lord of Wordplay",b6:"Legend of Óralelandia"};
+/* the English name of an achievement row [id, es, desc, fn] */
+function achEn(a){return ACH_EN[a[0]]||a[1]}

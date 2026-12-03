@@ -1,18 +1,20 @@
 /* ================= UI PREFERENCES, LANGUAGE, THEME, FEEDBACK EFFECTS =================
    Everything here is stored under its OWN localStorage key ("orale_ui"), never in the "orale_v1" save: the progress schema,
    its version and the recall card ids (sa:Lnn:rnn) are untouched, and an export/import of progress does not carry these.
-   Shape: {lang:"en"|"es", theme:"auto"|"light"|"dark", game:bool (daily ring + streak), fx:bool (animation + haptics), sound:bool, intro:bool}.
+   Shape: {lang:"en"|"es", theme:"auto"|"light"|"dark", game:bool (daily ring + streak), fx:bool (animation + haptics), sound:bool, intro:bool, iosTip:bool (install tip dismissed), rateHint:bool (rating hint shown), buddyDay:"YYYY-MM-DD" (Anselmo last spoke)}.
    Every browser/DOM call is guarded so the headless smoke test (a fake DOM) and file:// both work. */
 const UI_KEY="orale_ui";
-const UI_DEFAULT={lang:"en",theme:"auto",game:true,fx:true,sound:false,intro:false};
+const UI_DEFAULT={lang:"en",theme:"auto",game:true,fx:true,sound:false,intro:false,iosTip:false,rateHint:false,buddyDay:""};
 function loadUI(){let o={};try{const r=localStorage.getItem(UI_KEY);if(r)o=JSON.parse(r)||{}}catch(e){}
  const u=Object.assign({},UI_DEFAULT);
  if(o.lang==="en"||o.lang==="es")u.lang=o.lang;
  if(o.theme==="auto"||o.theme==="light"||o.theme==="dark")u.theme=o.theme;
- ["game","fx","sound","intro"].forEach(k=>{if(typeof o[k]==="boolean")u[k]=o[k]});return u}
+ ["game","fx","sound","intro","iosTip","rateHint"].forEach(k=>{if(typeof o[k]==="boolean")u[k]=o[k]});if(typeof o.buddyDay==="string")u.buddyDay=o.buddyDay;return u}
 let UI=loadUI();
 function saveUI(){try{localStorage.setItem(UI_KEY,JSON.stringify(UI))}catch(e){}}
 /* t("key", {n:3}): current language -> English -> the key itself. */
+/* t() in a fixed language ("en"|"es"), for pairs that always show both */
+function t0(l,k,v){let s=(TXT[l]||{})[k];if(s===undefined)s=TXT.en[k];if(s===undefined)s=k;return v?String(s).replace(/\{(\w+)\}/g,(m,n)=>n in v?v[n]:m):s}
 function t(k,v){let s=(TXT[UI.lang]||{})[k];if(s===undefined)s=TXT.en[k];if(s===undefined)s=k;
  return v?String(s).replace(/\{(\w+)\}/g,(m,n)=>n in v?v[n]:m):s}
 /* the saved default name "Escudero" is NOT a name the user chose, so it is never used in greetings or shown in Settings */
@@ -36,6 +38,11 @@ function ic(name,cls){return '<svg class="ic'+(cls?" "+cls:"")+'" aria-hidden="t
 /* words in the interface language, with the OTHER language's word small beneath (Correct / Correcto, Not quite / Todavía no) */
 function fbBadge(kind){const k=kind==="ok"?"fb.ok":"fb.bad",o=UI.lang==="en"?"es":"en";
  return '<span class="fb '+(kind==="ok"?"ok":"bad")+'" role="status">'+ic(kind==="ok"?"check":"x")+'<span class="fb-w"><span>'+esc(t(k))+'</span><small lang="'+o+'">'+esc(TXT[o][k])+'</small></span></span>'}
+/* iPhone/iPad Safari (not Chrome, Firefox or Edge on iOS) that is not opened from the Home Screen: Safari may clear such a site's saved data, so we suggest installing */
+function iosSafariBrowser(ua){return /iPhone|iPad|iPod/.test(ua||"")&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua||"")}
+function installedApp(){try{if(typeof navigator!=="undefined"&&navigator.standalone)return true;return !!(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)}catch(e){return false}}
+function showIosTip(){try{return !UI.iosTip&&iosSafariBrowser(navigator.userAgent)&&!installedApp()}catch(e){return false}}
+function dismissIosTip(){UI.iosTip=true;saveUI();const e=document.getElementById("ios-tip");if(e&&e.remove)e.remove()}
 /* a [English, Spanish] pair from one string key, for Anselmo's bubble */
 function bi(k,v){const f=l=>String(TXT[l][k]).replace(/{(w+)}/g,(m,n)=>v&&n in v?v[n]:m);return [f("en"),f("es")]}
 /* mark a quiz option as right or wrong with icon + word, plus the haptic/sound/animation */
