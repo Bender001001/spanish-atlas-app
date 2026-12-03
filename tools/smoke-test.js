@@ -307,6 +307,46 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  S.created=ago(6);renderPanel();if(rw(view()).isOpen)fail("still collapsed on day 7");
  S.created=ago(7);renderPanel();if(!rw(view()).isOpen)fail("open from day 8");
  UI.lang="es";S.created=ago(0);renderPanel();if(view().indexOf("Progreso y recompensas")<0)fail("Spanish interface lost the section");UI=Object.assign({},UI_DEFAULT);UI.intro=true;saveUI();
+ /* --- 2.5.0: day-1 warm-up is a neutral skip, never a green Done --- */
+ function step1(h){var a=h.indexOf('<li class="plan-step'),b=h.indexOf("</li>",a);return h.slice(a,b)}
+ reset();S.created=ago(0);S.stats.reviews=0;renderPanel();var s1=step1(view());
+ if(s1.indexOf("is-skip")<0||s1.indexOf("Nothing due today, skip")<0)fail("day 1 with no cards due must show the neutral skip state");
+ if(s1.indexOf("is-done")>=0||s1.indexOf("state ok")>=0||s1.indexOf("Done")>=0)fail("the skip state must not look like Done");
+ S.stats.reviews=5;renderPanel();if(step1(view()).indexOf("is-done")<0)fail("after real reviews, nothing due is a genuine Done");
+ S.stats.reviews=0;UI.lang="es";renderPanel();if(step1(view()).indexOf("Nada pendiente hoy, omítelo")<0)fail("Spanish skip text missing");UI.lang="en";
+ /* --- 2.5.0: Progress and rewards: English names, the Spanish name small beneath (achievements, level, chest, missions) --- */
+ reset();S.created=ago(0);S.xp=0;renderPanel();var rw2=rw(view()).all;
+ ACH.forEach(function(a){if(rw2.indexOf(esc(ACH_EN[a[0]]))<0)fail("achievement "+a[0]+" has no English name");if(rw2.indexOf(esc(a[1]))<0)fail("achievement "+a[0]+" lost its Spanish name");if(ACH_EN[a[0]]===a[1])fail("achievement "+a[0]+" English name equals Spanish")});
+ if(rw2.indexOf('<span class="rw-en">First Words</span><small class="rw-es" lang="es">Primeras Palabras</small>')<0)fail("achievement chip must be English with the Spanish name small beneath");
+ if(rw2.indexOf("Level 1 · Pilgrim")<0||rw2.indexOf("Nivel 1 · Peregrino")<0)fail("level must show the English rank with the Spanish one beneath");
+ ["Daily chest","Cofre del día","Today's missions","Misiones de hoy"].forEach(function(k){if(rw2.indexOf(k)<0)fail("rewards section lost "+k)});
+ /* --- 2.5.0: iPhone Safari install tip: only on iPhone/iPad Safari, not installed, until dismissed --- */
+ var UA_SAFARI="Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
+ if(!iosSafariBrowser(UA_SAFARI)||iosSafariBrowser(UA_SAFARI+" CriOS/120")||iosSafariBrowser("Mozilla/5.0 (Linux; Android 14) Chrome/120")||iosSafariBrowser("Mozilla/5.0 (Windows NT 10.0) Chrome/120"))fail("iosSafariBrowser must be true for iPhone Safari only");
+ var nav0=global.navigator;function setNav(o){Object.defineProperty(global,"navigator",{value:o,configurable:true,writable:true})}setNav({userAgent:UA_SAFARI});UI.iosTip=false;reset();S.created=ago(0);renderPanel();
+ if(view().indexOf('id="ios-tip"')<0||view().indexOf("Add to Home Screen so your progress is kept safe")<0)fail("iPhone Safari, not installed: the tip must show "+showIosTip()+" "+UI.iosTip+" "+navigator.userAgent+" "+installedApp()+view().slice(0,200));
+ setNav({userAgent:UA_SAFARI,standalone:true});renderPanel();if(view().indexOf("ios-tip")>=0)fail("no tip when launched from the Home Screen");
+ setNav({userAgent:UA_SAFARI});dismissIosTip();if(!UI.iosTip||JSON.parse(localStorage.getItem(UI_KEY)).iosTip!==true)fail("dismissing the tip must be remembered in orale_ui");renderPanel();if(view().indexOf("ios-tip")>=0)fail("dismissed tip must not come back");
+ setNav({userAgent:"Mozilla/5.0 (Windows NT 10.0) Chrome/120"});UI.iosTip=false;renderPanel();if(view().indexOf("ios-tip")>=0)fail("no tip off iOS");setNav(nav0);UI.iosTip=true;
+ /* --- 2.5.0: the rating hint is shown in the first session that has rating buttons, once --- */
+ reset();UI.rateHint=false;var c0=DECK[0];Q=[c0,DECK[1]];QI=0;QMODE="rev";showCard();
+ if(view().indexOf('id="rate-hint"')<0||view().indexOf("Again: I forgot it.")<0)fail("first session must show the rating hint");
+ if(view().indexOf("rate-hint")>view().indexOf("srs-btns"))fail("the hint goes above the rating buttons");
+ if(JSON.parse(localStorage.getItem(UI_KEY)).rateHint!==true)fail("rating hint seen flag must be stored in orale_ui");
+ QI=1;showCard();if(view().indexOf('id="rate-hint"')<0)fail("the hint stays for the rest of the first session");
+ closeRateHint();QI=0;showCard();if(view().indexOf("rate-hint")>=0)fail("a closed hint must not come back in the same session");
+ Q=[c0];QI=0;showCard();if(view().indexOf("rate-hint")>=0)fail("the hint must not show in a later session");
+ UI.rateHint=false;Q=[c0];QI=0;showCard();Q=[c0];QI=0;showCard();UI.rateHint=true;
+ /* --- 2.5.0: Anselmo speaks at most once a day, in the page flow (never over the plan or the main button) --- */
+ var shown=0,bd=document.querySelector("#buddy");bd.classList={add(){shown++},remove(){}};
+ UI.buddyDay="";buddy(["First","Primero"]);buddy(["Second","Segundo"]);buddy(pick(AN.win));
+ if(shown!==1)fail("Anselmo must show once per day at most, showed "+shown);if(UI.buddyDay!==today()||JSON.parse(localStorage.getItem(UI_KEY)).buddyDay!==today())fail("the day Anselmo spoke must be stored in orale_ui");
+ UI.buddyDay=ago(1);buddy(["Next day","Otro día"]);if(shown!==2)fail("Anselmo may speak again on a new day");
+ bd.classList={add(){},remove(){},toggle(){}};UI.buddyDay=today();
+ (function(){var css=require("fs").readFileSync(require("path").join(__dirname,"..","src","style.css"),"utf8"),idx=require("fs").readFileSync(require("path").join(__dirname,"..","src","index.html"),"utf8");
+  var rule=/#buddy\\{[^}]*\\}/.exec(css)[0];if(/position:\\s*fixed|position:\\s*absolute/.test(rule))fail("the bubble must not float over the page");
+  var bx=/#buddy \\.bx\\{[^}]*\\}/.exec(css)[0],wh=/width:(\\d+)px;height:(\\d+)px/.exec(bx);if(!wh||+wh[1]<44||+wh[2]<44)fail("Anselmo's close button must be at least 44x44");
+  if(idx.indexOf('id="buddy"')>idx.indexOf('id="view"'))fail("the bubble sits above the page content, not below it")})();
  S.week=sv.w;S.cards=sv.c;S.miss=sv.m;S.lessonsDone=sv.d;S.atlasText=sv.t;S.days=sv.days;S.created=sv.cr;Q=[];
 })();
 /* --- S6 Story Mode --- */
@@ -361,9 +401,42 @@ var _pc=0;navigator.storage={persist:()=>{_pc++;return Promise.resolve(true)}};
 if(persistStorage()!==true||_pc!==1)throw new Error("persistStorage must call navigator.storage.persist()");
 var _dl=null;URL.createObjectURL=function(b){_dl=b;return "blob:mock"};exportData();
 if(!_dl||_dl.type!=="application/json")throw new Error("exportData must build a JSON Blob download");
-var _loc=global.location;global.location={reload(){global.__reloaded=1}};var _before=S.xp;importText(JSON.stringify({xp:777}));
-if(S.xp!==777||!global.__reloaded)throw new Error("importText (paste/file shared path) must load exported JSON");
-global.__reloaded=0;importText("not json");if(global.__reloaded)throw new Error("importText must reject invalid data");global.location=_loc;S.xp=_before;
+/* --- export / import round trip (2.5.0): the file is an envelope round the unchanged orale_v1 save; import = check, confirm, then replace --- */
+(function(){var eq=require("assert").deepStrictEqual,RB=global.Blob,text=null,loc=global.location,keep=JSON.parse(JSON.stringify(S));
+ global.Blob=function(parts,o){text=parts.join("");return new RB(parts,o)};global.location={reload(){global.__reloaded=(global.__reloaded|0)+1}};
+ try{
+ S=migrate({xp:4242,pesos:77,streak:3,cards:{"voc.hola":{e:2.6,iv:9,reps:4,lapses:1,due:1700000000000}},miss:{"voc.hola":2},lessonsDone:["L01","L02"],days:{"2026-01-02":{min:12,rev:3,game:0,shadow:0,nw:1,chest:false,conj:0,dlg:0,story:0}},stats:{reviews:12,games:0,shadow:0,tests:0,conj:0,dlg:0,story:0},name:"Ana"});
+ var orig=JSON.parse(JSON.stringify(S));
+ URL.createObjectURL=function(){return "blob:mock"};exportData();
+ var file=JSON.parse(text);
+ if(file.format!=="orale-progress"||file.exportVersion!==1||file.schema!==SCHEMA||file.app!==APP_VERSION||!file.exportedAt)throw new Error("export envelope must carry format, exportVersion, schema, app and date");
+ eq(file.data,orig);if(file.data.schema!==3)throw new Error("orale_v1 schema number must not change");
+ eq(Object.keys(file.data).sort(),Object.keys(fresh()).sort());
+ /* change progress on the device, then import the file */
+ S.xp=1;S.cards={};S.lessonsDone=[];saveNow();var before=localStorage.getItem(KEY);global.__reloaded=0;
+ importText(text);
+ if(!PENDING_IMPORT||S.xp!==1||global.__reloaded)throw new Error("import must stop at a confirm step and change nothing yet");
+ var mh=document.querySelector("#modal-root").innerHTML;if(mh.indexOf("importApply()")<0||mh.indexOf("importCancel()")<0||mh.indexOf("4242")<0)throw new Error("confirm step needs Replace and Cancel buttons and the file's summary");
+ importCancel();if(PENDING_IMPORT||S.xp!==1||global.__reloaded)throw new Error("Cancel must leave progress alone");
+ importText(text);importApply();
+ if(!global.__reloaded)throw new Error("a confirmed import reloads the app");
+ eq(S,orig);eq(JSON.parse(localStorage.getItem(KEY)),orig);
+ if(localStorage.getItem(PREIMPORT_KEY)!==before)throw new Error("the progress being replaced must be kept as a safety copy");
+ /* the checks */
+ function rejects(txt,why){global.__reloaded=0;PENDING_IMPORT=null;S.xp=orig.xp;var r=parseImport(txt);if(r.ok||r.why!==why)throw new Error("parseImport must reject with "+why+": "+txt.slice(0,50)+" got "+JSON.stringify(r).slice(0,60));importText(txt);if(PENDING_IMPORT||global.__reloaded)throw new Error("a rejected file must not reach the confirm step")}
+ rejects("not json","bad");rejects("[1,2]","bad");rejects("123","bad");
+ rejects(JSON.stringify({format:"orale-progress",exportVersion:99,data:orig}),"newer");
+ rejects(JSON.stringify({format:"orale-progress",exportVersion:1,data:Object.assign({},orig,{schema:SCHEMA+1})}),"newer");
+ rejects(JSON.stringify(Object.assign({},orig,{schema:SCHEMA+1})),"newer");
+ rejects(JSON.stringify({format:"something-else",exportVersion:1,data:orig}),"foreign");
+ rejects(JSON.stringify({hello:"world"}),"foreign");
+ rejects(JSON.stringify({format:"orale-progress",exportVersion:1,data:Object.assign({},orig,{cards:[1]})}),"bad");
+ /* an old bare backup (the save object alone, even from before schema 1) still imports */
+ var bare=parseImport(JSON.stringify(orig));if(!bare.ok)throw new Error("an old bare backup must still import");
+ var legacy=parseImport(JSON.stringify({xp:777}));if(!legacy.ok||migrate(legacy.data).xp!==777)throw new Error("a minimal old save must still import");
+ importText(JSON.stringify({xp:777}));importApply();if(S.xp!==777||!global.__reloaded)throw new Error("bare import must load after confirm");
+ }finally{global.Blob=RB;global.location=loc;PENDING_IMPORT=null;S=migrate(keep)}
+})();
 /* --- Slow toggle: default off, round-trips through Ajustes save --- */
 if(S.slow!==false)throw new Error("S.slow must default to false");
 var _sv=VOICES;var _els={"#st-name":{value:"X"},"#st-voice":{value:""},"#st-week":{value:"1"},"#st-slow":{checked:true}};var _q=document.querySelector;document.querySelector=function(s){return _els[s]||_q.call(document,s)};

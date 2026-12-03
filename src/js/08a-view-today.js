@@ -10,7 +10,11 @@ function ringSVG(min){const r=26,c=2*Math.PI*r,p=Math.max(0,Math.min(1,min/DAY_G
  return '<svg class="ring'+(full?" full":"")+'" width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="'+esc(t("plan.ring",{m:Math.round(min)}))+'"><circle cx="34" cy="34" r="'+r+'" class="ring-bg"/>'
   +'<circle cx="34" cy="34" r="'+r+'" class="ring-fg" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 34 34)"/>'
   +'<text x="34" y="39.5" text-anchor="middle" class="ring-n">'+Math.round(min)+'</text></svg>'}
-function planStep(n,title,desc,mins,done,onclick){
+/* skip=true: nothing to do here yet (e.g. no review cards exist on day 1). A neutral grey state, never the green Done tick. */
+function planStep(n,title,desc,mins,done,onclick,skip){
+ if(skip)return '<li class="plan-step is-skip"><button onclick="'+onclick+'"><span class="ps-mark" aria-hidden="true">'+n+'</span>'
+  +'<span class="ps-body"><b>'+esc(title)+'</b><span class="muted">'+esc(desc)+'</span></span>'
+  +'<span class="ps-side"><span class="ps-min">'+esc(t("plan.min",{n:mins}))+'</span><span class="state skip">'+esc(t("plan.skip"))+'</span></span></button></li>';
  return '<li class="plan-step'+(done?" is-done":"")+'"><button onclick="'+onclick+'"><span class="ps-mark" aria-hidden="true">'+(done?ic("check"):n)+'</span>'
   +'<span class="ps-body"><b>'+esc(title)+'</b><span class="muted">'+esc(desc)+'</span></span>'
   +'<span class="ps-side"><span class="ps-min">'+esc(t("plan.min",{n:mins}))+'</span><span class="state '+(done?"ok":"todo")+'">'+ic(done?"check":"clock")+esc(t(done?"plan.done":"plan.todo"))+'</span></span></button></li>'}
@@ -23,7 +27,10 @@ function renderPanel(){const d=day(),due=dueCards().length,nw=newCards().length,
  const hrs=Object.values(S.days).reduce((a,x)=>a+x.min,0)/60,min=d.min||0;
  const gh=new Date().getHours(),greet=t(gh<12?"greet.morning":gh<19?"greet.afternoon":"greet.evening");
  const L=nextLesson(),n=L?lessonNum(L.id):0,started=(S.lessonsDone||[]).length>0;
+ /* no cards due and the learner has never reviewed one (day 1): the warm-up is "nothing due, skip", not a green Done */
+ const skipRev=due===0&&!(S.stats&&S.stats.reviews>0);
  let h='<div class="t-top"><h1 class="t-h">'+esc(userName()?t("home.hello",{greet:greet,name:userName()}):t("home.hello0",{greet:greet}))+'</h1><p class="muted">'+esc(homeSub(due,started))+'</p></div>';
+ if(showIosTip())h+='<section class="ios-tip card" id="ios-tip" role="note"><div><b>'+esc(t("ios.tip"))+'</b><p class="muted">'+esc(t("ios.tip.b"))+'</p></div><button class="btn sm" onclick="dismissIosTip()">'+esc(t("ios.tip.ok"))+'</button></section>';
  /* up-next card: one big button */
  h+='<section class="next-card"><svg class="tile-strip" aria-hidden="true" focusable="false"><rect width="100%" height="14" fill="url(#pat-tile)"/></svg><div class="nx-row"><div class="nx-txt">';
  if(L){h+='<span class="kick">'+esc(t("lsn.kicker",{n:n}))+'</span><h2>'+esc(L.title)+'</h2><p>'+esc(L.goal)+'</p>'}
@@ -37,7 +44,7 @@ function renderPanel(){const d=day(),due=dueCards().length,nw=newCards().length,
  if(min>=DAY_GOAL)h+='<section class="rest-banner gm" role="status"><span class="state rest">'+ic("moon")+esc(t("home.rest"))+'</span><span>'+esc(t("home.rest.d"))+'</span></section>';
  /* today's plan */
  h+='<h2 class="sect2">'+esc(t("home.plan"))+'</h2><ol class="plan">'
-  +planStep(1,t("plan.review"),due?t("plan.review.n",{n:due}):t("plan.review.0"),7,due===0,due?"startReview()":"go(\'learn\')")
+  +planStep(1,t("plan.review"),due?t("plan.review.n",{n:due}):skipRev?t("plan.review.skip.d"):t("plan.review.0"),7,due===0&&!skipRev,due?"startReview()":"go(\'learn\')",skipRev)
   +planStep(2,L?t("plan.lesson",{n:n,title:L.title}):t("home.alldone"),t("plan.lesson.d"),18,!L,L?"openLesson(\'"+L.id+"\')":"startLessons()")
   +planStep(3,t("plan.speak"),t("plan.speak.d"),5,!L,L?"openLesson(\'"+L.id+"\')":"startLessons()")+'</ol>';
  /* how a session works */
@@ -47,12 +54,14 @@ function renderPanel(){const d=day(),due=dueCards().length,nw=newCards().length,
  /* "Progress and rewards": level, XP and money, the daily chest, today's missions and achievements. English label, the Spanish name small beneath.
     Collapsed by default for the first 7 days of use (dayNum() 1 to 7), open from day 8; the plan, the ring and the next-step card above never move. */
  const lab=(k,v)=>{const f=g=>String(TXT[g][k]).replace(/{([^}]+)}/g,(m,n)=>v&&n in v?v[n]:m);return '<span class="rw-en">'+esc(f("en"))+'</span><small class="rw-es" lang="es">'+esc(f("es"))+'</small>'};
+ const pair=(en,es)=>'<span class="rw-en">'+esc(en)+'</span><small class="rw-es" lang="es">'+esc(es)+'</small>';
+ const lvl=l_=>'<span class="rw-pair"><b>'+esc(t0("en","hdr.level",{n:l_,rank:RANKS_EN[l_-1]}))+'</b><small lang="es">'+esc(t0("es","hdr.level",{n:l_,rank:RANKS[l_-1]}))+'</small></span>';
  h+='<details class="rewards"'+(dayNum()>7?" open":"")+'><summary><span class="rw-sum">'+lab("home.rewards")+'</span></summary>'
-  +'<div class="card" data-rw="rw-level"><div class="spread"><b class="rw-lab">'+lab("rw.level")+'</b><span>'+esc(t("hdr.level",{n:l,rank:rankName(l)}))+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+pc+'%"></i></div></div>'
+  +'<div class="card" data-rw="rw-level"><div class="spread"><b class="rw-lab">'+lab("rw.level")+'</b>'+lvl(l)+'</div><div class="bar" style="margin-top:8px"><i style="width:'+pc+'%"></i></div></div>'
   +'<div class="card" data-rw="rw-xp"><div class="spread"><b class="rw-lab">'+lab("rw.xp")+'</b><span>'+S.xp+' XP · $'+S.pesos+'</span></div></div>'
   +'<div class="card" data-rw="chest"><div class="spread"><b class="rw-lab">'+lab("rw.chest")+'</b><span class="state '+(d.chest?"ok":"todo")+'">'+ic(d.chest?"check":"clock")+esc(t(d.chest?"rw.chest.open":"rw.chest.shut"))+'</span></div></div>'
  +'<div class="card" data-rw="quest"><h3 class="rw-lab">'+lab("quest.title")+'</h3>'+quests().map(x=>'<div class="quest'+(x.done?" done":"")+'"><div class="chk" aria-hidden="true">'+(x.done?ic("check"):"")+'</div><div class="qt">'+esc(x.t)+' <span class="muted">('+x.p+')</span></div><div class="qxp">+'+x.xp+'</div></div>').join("")+'<p class="muted" style="margin-top:8px">'+esc(t("quest.hint"))+'</p></div>'
- +'<div class="card" data-rw="ach-chips"><h3 class="rw-lab">'+lab("ach.title",{n:S.ach.length,m:ACH.length})+'</h3>'+ACH.map(a=>'<span class="chip'+(S.ach.includes(a[0])?" got":"")+'" title="'+esc(a[2])+'">'+(S.ach.includes(a[0])?ic("check"):"")+esc(a[1])+'</span>').join("")+'</div></details>';
+ +'<div class="card" data-rw="ach-chips"><h3 class="rw-lab">'+lab("ach.title",{n:S.ach.length,m:ACH.length})+'</h3>'+ACH.map(a=>'<span class="chip'+(S.ach.includes(a[0])?" got":"")+'" title="'+esc(a[2])+'">'+(S.ach.includes(a[0])?ic("check"):"")+pair(achEn(a),a[1])+'</span>').join("")+'</div></details>';
  h+='<h2 class="sect2">'+esc(t("home.more"))+'</h2>'
   +'<div class="card">'
   +'<div class="statrow"><div><span class="n">'+known+'</span><span class="l">'+esc(t("home.words"))+'</span></div><div><span class="n">'+mast+'</span><span class="l">'+esc(t("home.mastered"))+'</span></div><div><span class="n">'+hrs.toFixed(1)+'h</span><span class="l">'+esc(t("home.total"))+'</span></div></div></div>';

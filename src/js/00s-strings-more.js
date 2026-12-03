@@ -22,7 +22,7 @@ Object.assign(TXT.en,{
  "tut.5.t":"More practice, also in Review","tut.5.b":"<b>Repair</b> drills the cards you miss most. The <b>Shadowing booth</b> has you copy a phrase out loud right after hearing it. <b>Conjugation</b> trains 12 key verbs. <b>Dialogues</b> and <b>Stories</b> are listening practice with comprehension questions.",
  "tut.6.t":"More: Arena, Codex, Cantina","tut.6.b":"<b>Arena</b>: quick games of 2 to 4 minutes, phase bosses and your skill tree. <b>Codex</b>: the 26-week plan and the method. <b>Cantina</b>: slang, sayings, false friends and media to watch and hear.",
  "tut.7.t":"Settings","tut.7.b":"In <b>More → Settings</b>: interface language, theme (light, dark or follow your phone), hide the daily ring and streak, turn animations and sounds off, choose your Spanish voice, slow speech, a backup of your progress, and <b>Replay intro</b>.",
- "tut.8.t":"Install it, use it offline","tut.8.b":"¡ÓRALE! is an installable web app. Opened from a web address, Chrome and Edge show an <b>install</b> icon, and once loaded it works offline. Your progress lives on this device only, so use <b>Settings → Export data</b> to make a backup before you clear browser data.",
+ "tut.8.t":"Install it, use it offline","tut.8.b":"¡ÓRALE! is an installable web app. Opened from a web address, Chrome and Edge show an <b>install</b> icon, and once loaded it works offline. Your progress lives on this device only, so use <b>Settings → Export my progress</b> to make a backup before you clear browser data.",
  "tut.9.t":"Your first week","tut.9.b":"Day 1: tap <b>Start Lesson 1</b>. Every day after: warm up with your review cards, do the next lesson, and say the speaking task out loud. About 30 minutes. Skipping a day is fine; the plan is there when you come back."
 });
 Object.assign(TXT.es,{
@@ -47,6 +47,25 @@ Object.assign(TXT.es,{
  "tut.5.t":"Más práctica, también en Repaso","tut.5.b":"<b>Reparación</b> practica las tarjetas que más fallas. La <b>cabina de sombra</b> te hace imitar una frase en voz alta justo después de oírla. <b>Conjugación</b> entrena 12 verbos clave. <b>Diálogos</b> e <b>Historias</b> son práctica de escucha con preguntas de comprensión.",
  "tut.6.t":"Más: Arena, Códice, Cantina","tut.6.b":"<b>Arena</b>: juegos rápidos de 2 a 4 minutos, jefes de fase y tu árbol de habilidades. <b>Códice</b>: el plan de 26 semanas y el método. <b>Cantina</b>: jerga, dichos, falsos amigos y medios para ver y escuchar.",
  "tut.7.t":"Ajustes","tut.7.b":"En <b>Más → Ajustes</b>: idioma de la interfaz, tema (claro, oscuro o el de tu teléfono), ocultar el anillo y la racha, quitar animaciones y sonidos, elegir tu voz en español, habla lenta, un respaldo de tu progreso y <b>Ver la introducción</b>.",
- "tut.8.t":"Instálala y úsala sin conexión","tut.8.b":"¡ÓRALE! es una app web instalable. Abierta desde una dirección web, Chrome y Edge muestran un icono de <b>instalar</b>, y una vez cargada funciona sin conexión. Tu progreso vive solo en este dispositivo; usa <b>Ajustes → Exportar datos</b> para hacer un respaldo antes de borrar los datos del navegador.",
+ "tut.8.t":"Instálala y úsala sin conexión","tut.8.b":"¡ÓRALE! es una app web instalable. Abierta desde una dirección web, Chrome y Edge muestran un icono de <b>instalar</b>, y una vez cargada funciona sin conexión. Tu progreso vive solo en este dispositivo; usa <b>Ajustes → Exportar mi progreso</b> para hacer un respaldo antes de borrar los datos del navegador.",
  "tut.9.t":"Tu primera semana","tut.9.b":"Día 1: toca <b>Empezar la Lección 1</b>. Cada día después: calienta con tus tarjetas de repaso, haz la siguiente lección y di en voz alta la tarea de hablar. Unos 30 minutos. Saltarte un día no pasa nada; el plan te espera cuando vuelvas."
+});
+/* ---- 2.5.0: skip state, progress export/import, iPhone install tip, rating hint, bubble close ---- */
+Object.assign(TXT.en,{
+ "plan.skip":"Nothing due today, skip","plan.review.skip.d":"Your first review cards appear after Lesson 1.",
+ "set.export":"Export my progress","set.import":"Import progress","set.backup.note":"Your progress lives only on this device. Export it now and then to keep a safe copy.",
+ "imp.title":"Replace your progress?","imp.file":"In the file: {l} lessons done, {c} cards, {xp} XP{d}","imp.now":"On this device now: {l} lessons done, {c} cards, {xp} XP",
+ "imp.warn":"Importing replaces the progress on this device. A safety copy of it is kept on this device.","imp.go":"Replace my progress","imp.cancel":"Cancel",
+ "imp.newer":"This file was made by a newer version of the app. Reload the app to update it, then try again.","imp.foreign":"This is not an ¡ÓRALE! progress file.","imp.saved":", saved {d}",
+ "ios.tip":"Add to Home Screen so your progress is kept safe","ios.tip.b":"Tap the Share button in Safari, then Add to Home Screen. Safari can clear a website's saved data after a while; an installed app is kept.","ios.tip.ok":"Got it",
+ "rate.hint":"Again: I forgot it. Hard: I barely knew it. Good: I knew it. Easy: no effort at all.","rate.hint.x":"Close hint","buddy.close":"Close Anselmo's message"
+});
+Object.assign(TXT.es,{
+ "plan.skip":"Nada pendiente hoy, omítelo","plan.review.skip.d":"Tus primeras tarjetas de repaso aparecen después de la Lección 1.",
+ "set.export":"Exportar mi progreso","set.import":"Importar progreso","set.backup.note":"Tu progreso vive solo en este dispositivo. Expórtalo de vez en cuando para tener una copia segura.",
+ "imp.title":"¿Reemplazar tu progreso?","imp.file":"En el archivo: {l} lecciones hechas, {c} tarjetas, {xp} XP{d}","imp.now":"En este dispositivo ahora: {l} lecciones hechas, {c} tarjetas, {xp} XP",
+ "imp.warn":"Importar reemplaza el progreso de este dispositivo. Se guarda una copia de seguridad del actual en este dispositivo.","imp.go":"Reemplazar mi progreso","imp.cancel":"Cancelar",
+ "imp.newer":"Este archivo lo creó una versión más nueva de la app. Recarga la app para actualizarla e inténtalo de nuevo.","imp.foreign":"Este no es un archivo de progreso de ¡ÓRALE!.","imp.saved":", guardado el {d}",
+ "ios.tip":"Añade a la pantalla de inicio para que tu progreso esté a salvo","ios.tip.b":"Toca el botón Compartir de Safari y luego Añadir a pantalla de inicio. Safari puede borrar los datos de un sitio web pasado un tiempo; una app instalada se conserva.","ios.tip.ok":"Entendido",
+ "rate.hint":"Otra vez: la olvidé. Difícil: casi no la sabía. Bien: la sabía. Fácil: sin esfuerzo.","rate.hint.x":"Cerrar la ayuda","buddy.close":"Cerrar el mensaje de Anselmo"
 });

@@ -21,6 +21,10 @@ function renderLearn(){const due=dueCards().length,nw=Math.min(newCards().length
  +card("story",t("rev.story.btn"),"startStories()","ghost")
  +card("lessons",t("rev.lessons.btn"),"startLessons()","ghost")}
 let Q=[],QI=0,QMODE="rev";
+/* One-line hint above Again / Hard / Good / Easy, for the FIRST session that shows those buttons only (UI.rateHint, orale_ui). It stays for the rest of that session unless closed. */
+let HINTQ=null,HINTOFF=false;
+function rateHintOn(){if(!UI.rateHint){UI.rateHint=true;saveUI();HINTQ=Q;HINTOFF=false}return HINTQ===Q&&!HINTOFF}
+function closeRateHint(){HINTOFF=true;const e=document.getElementById("rate-hint");if(e&&e.remove)e.remove()}
 function startReview(){go("learn");Q=shuffle(dueCards());QMODE="rev";QI=0;if(!Q.length)return toast(t("rev.none"));showCard()}
 /* New cards. After a lesson is marked done its own recall cards (Atlas, sa:Lnn:rnn) come FIRST and ALONE, in lesson order: the lesson in the argument
    (the lesson-complete button), else the most recently marked done lesson that still has unseen recall cards. Older-deck cards are added only when the user
@@ -43,6 +47,7 @@ function showCard(){if(QI>=Q.length){$("#view").innerHTML='<div class="card comp
  const c=Q[QI];if(QMODE==="new"&&!S.cards[c.id])day().nw++;
  $("#view").innerHTML='<div class="q-meta"><span>'+(QI+1)+' / '+Q.length+'</span><span>'+esc(t("cat."+c.cat))+' · '+(c.atlas?esc(c.lesson):esc(t("card.week",{n:c.wk})))+'</span></div>'
  +'<div class="fc-stage"><div class="fc" id="fc" onclick="this.classList.toggle(\'flip\')"><div class="fc-face"><div class="fc-word es">'+esc(c.es)+'</div>'+(c.ex?'<div class="fc-sub">'+esc(c.ex)+'</div>':"")+'<button class="speak-ico" aria-label="'+esc(t("card.hear"))+'" onclick="event.stopPropagation();speak(BYID[\''+c.id+'\'].es)">'+ic("sound")+'</button><div class="fc-hint">'+esc(t("card.say"))+'</div></div><div class="fc-face back"><div class="fc-word">'+esc(c.en)+'</div><div class="fc-sub es">'+esc(c.es)+'</div></div></div></div>'
+ +(rateHintOn()?'<div class="rate-hint" id="rate-hint" role="note"><span>'+esc(t("rate.hint"))+'</span><button class="hint-x" onclick="closeRateHint()" aria-label="'+esc(t("rate.hint.x"))+'">×</button></div>':"")
  +'<div class="srs-btns"><button class="b0" onclick="ans(0)">'+ic("x")+esc(t("card.again"))+'<small>'+esc(t("card.again.i"))+'</small></button><button class="b1" onclick="ans(1)">'+ic("check")+esc(t("card.hard"))+'<small>'+esc(t("card.hard.i"))+'</small></button><button class="b2" onclick="ans(2)">'+ic("check")+esc(t("card.good"))+'<small>'+ivPreview(c.id,2)+'</small></button><button class="b3" onclick="ans(3)">'+ic("check")+esc(t("card.easy"))+'<small>'+ivPreview(c.id,3)+'</small></button></div>';
  speak(c.es)}
 function ivPreview(id,g){const st=S.cards[id];if(!st||st.iv===0)return t("card.days",{n:g===2?2:4});const iv=g===2?Math.round(st.iv*st.e):Math.round(st.iv*st.e*1.35);return t("card.days",{n:iv})}

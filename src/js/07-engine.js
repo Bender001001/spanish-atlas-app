@@ -105,8 +105,10 @@ let buddyT=null;
 /* Anselmo's bubble: English line, then a small Spanish line. Each argument is a [en,es] pair (AN.*, bi()) or a plain English string; they are joined in order. */
 function buddy(){const en=[],es=[];[].slice.call(arguments).forEach(a=>{if(Array.isArray(a)){en.push(a[0]);if(a[1])es.push(a[1])}else if(a)en.push(String(a))});
  $("#buddy-txt").innerHTML='<span class="bd-en">'+esc(en.join(" "))+'</span>'+(es.length?'<span class="bd-es" lang="es">'+esc(es.join(" "))+'</span>':"");
- $("#buddy").classList.add("show");clearTimeout(buddyT);buddyT=setTimeout(hideBuddy,9000)}
-function hideBuddy(){$("#buddy").classList.remove("show")}
+ /* at most once a day (UI.buddyDay, orale_ui); the bubble sits in the page flow above the content, so it never covers the plan or the main button */
+ if(UI.buddyDay===today())return;UI.buddyDay=today();saveUI();
+ $("#buddy").classList.add("show");clearTimeout(buddyT);buddyT=setTimeout(hideBuddy,12000)}
+function hideBuddy(){clearTimeout(buddyT);$("#buddy").classList.remove("show")}
 function modal(html){const r=$("#modal-root");r.innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+html+'</div></div>'}
 function closeModal(){$("#modal-root").innerHTML=""}
 /* Header = brand + streak pill + help + settings. The streak and (on Today) the daily ring are hidden by Settings -> "Show daily ring and streak".
@@ -114,8 +116,9 @@ function closeModal(){$("#modal-root").innerHTML=""}
 function renderHeader(){const st=$("#pill-streak");if(st)st.innerHTML=ic("flame")+"<span><b>"+S.streak+"</b><small class=\"pill-lbl\"> "+esc(t("hdr.streak.s"))+"</small></span>";
  if(st&&st.setAttribute)st.setAttribute("title",t("hdr.streak"));
  const hb=$("#btn-help");if(hb){hb.innerHTML=ic("help");if(hb.setAttribute)hb.setAttribute("aria-label",t("hdr.help"))}
+ const bx=document.querySelector("#buddy .bx");if(bx&&bx.setAttribute)bx.setAttribute("aria-label",t("buddy.close"));
  const sb=$("#btn-settings");if(sb){sb.innerHTML=ic("sliders");if(sb.setAttribute)sb.setAttribute("aria-label",t("hdr.settings"))}}
-function checkAch(){ACH.forEach(a=>{if(!S.ach.includes(a[0])&&a[3](S)){S.ach.push(a[0]);toast(t("ach.toast",{name:a[1]}));addPesos(25)}})}
+function checkAch(){ACH.forEach(a=>{if(!S.ach.includes(a[0])&&a[3](S)){S.ach.push(a[0]);toast(t("ach.toast",{name:achEn(a)+" ("+a[1]+")"}));addPesos(25)}})}
 /* ================= QUESTS & CHEST ================= */
 function quests(){const d=day();return[
  {t:t("quest.rev"),xp:25,done:d.rev>=15,p:Math.min(d.rev,15)+"/15"},
@@ -139,7 +142,7 @@ function renderNav(){const n=$("#nav");if(!n)return;const other=UI.lang==="en"?"
  n.innerHTML=NAV.map(x=>{const a=t("nav."+x[1]),b=TXT[other]["nav."+x[1]];
   return '<button data-v="'+x[0]+'" class="'+(navOn(x[0],VIEW)?"on":"")+'" aria-label="'+esc(TXT.en["nav."+x[1]]+" / "+TXT.es["nav."+x[1]])+'" onclick="go(\x27'+x[0]+'\x27)">'+ic(x[1])+'<span class="nl">'+esc(a)+"<i>"+esc(b)+"</i></span></button>"}).join("");
  if(n.setAttribute)n.setAttribute("aria-label",t("nav.aria"))}
-function go(v){recReset();VIEW=v;document.body.dataset.zone=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",navOn(b.dataset.v,v)));
+function go(v){recReset();hideBuddy();VIEW=v;document.body.dataset.zone=v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",navOn(b.dataset.v,v)));
  ({panel:renderPanel,lessons:renderLessonList,learn:renderLearn,more:renderMore,arena:renderArena,codex:renderCodex,cantina:renderCantina,audiocheck:renderAudioCheck})[v]();
  const vw=$("#view");vw.classList.remove("fade");void vw.offsetWidth;vw.classList.add("fade");
  if(Math.random()<0.18)buddy(pick(AN.greet));window.scrollTo(0,0)}
