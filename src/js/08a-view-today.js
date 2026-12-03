@@ -44,17 +44,24 @@ function renderPanel(){const d=day(),due=dueCards().length,nw=newCards().length,
  h+='<section class="how"><h3>'+esc(t("home.how"))+'</h3><ol><li><span>1</span>'+esc(t("how.1"))+'</li><li><span>2</span>'+esc(t("how.2"))+'</li><li><span>3</span>'+esc(t("how.3"))+'</li></ol></section>';
  /* the older dashboard, below the fold */
  const l=lvlOf(S.xp),lo=LV[l-1],hi=LV[l]||LV[11]+3000,pc=Math.min(100,Math.round((S.xp-lo)/(hi-lo)*100));
+ /* "Progress and rewards": level, XP and money, the daily chest, today's missions and achievements. English label, the Spanish name small beneath.
+    Collapsed by default for the first 7 days of use (dayNum() 1 to 7), open from day 8; the plan, the ring and the next-step card above never move. */
+ const lab=(k,v)=>{const f=g=>String(TXT[g][k]).replace(/{([^}]+)}/g,(m,n)=>v&&n in v?v[n]:m);return '<span class="rw-en">'+esc(f("en"))+'</span><small class="rw-es" lang="es">'+esc(f("es"))+'</small>'};
+ h+='<details class="rewards"'+(dayNum()>7?" open":"")+'><summary><span class="rw-sum">'+lab("home.rewards")+'</span></summary>'
+  +'<div class="card" data-rw="rw-level"><div class="spread"><b class="rw-lab">'+lab("rw.level")+'</b><span>'+esc(t("hdr.level",{n:l,rank:rankName(l)}))+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+pc+'%"></i></div></div>'
+  +'<div class="card" data-rw="rw-xp"><div class="spread"><b class="rw-lab">'+lab("rw.xp")+'</b><span>'+S.xp+' XP · $'+S.pesos+'</span></div></div>'
+  +'<div class="card" data-rw="chest"><div class="spread"><b class="rw-lab">'+lab("rw.chest")+'</b><span class="state '+(d.chest?"ok":"todo")+'">'+ic(d.chest?"check":"clock")+esc(t(d.chest?"rw.chest.open":"rw.chest.shut"))+'</span></div></div>'
+ +'<div class="card" data-rw="quest"><h3 class="rw-lab">'+lab("quest.title")+'</h3>'+quests().map(x=>'<div class="quest'+(x.done?" done":"")+'"><div class="chk" aria-hidden="true">'+(x.done?ic("check"):"")+'</div><div class="qt">'+esc(x.t)+' <span class="muted">('+x.p+')</span></div><div class="qxp">+'+x.xp+'</div></div>').join("")+'<p class="muted" style="margin-top:8px">'+esc(t("quest.hint"))+'</p></div>'
+ +'<div class="card" data-rw="ach-chips"><h3 class="rw-lab">'+lab("ach.title",{n:S.ach.length,m:ACH.length})+'</h3>'+ACH.map(a=>'<span class="chip'+(S.ach.includes(a[0])?" got":"")+'" title="'+esc(a[2])+'">'+(S.ach.includes(a[0])?ic("check"):"")+esc(a[1])+'</span>').join("")+'</div></details>';
  h+='<h2 class="sect2">'+esc(t("home.more"))+'</h2>'
-  +'<div class="card"><div class="spread"><b>'+esc(t("hdr.level",{n:l,rank:rankName(l)}))+'</b><span class="muted">'+S.xp+' XP · $'+S.pesos+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+pc+'%"></i></div>'
+  +'<div class="card">'
   +'<div class="statrow"><div><span class="n">'+known+'</span><span class="l">'+esc(t("home.words"))+'</span></div><div><span class="n">'+mast+'</span><span class="l">'+esc(t("home.mastered"))+'</span></div><div><span class="n">'+hrs.toFixed(1)+'h</span><span class="l">'+esc(t("home.total"))+'</span></div></div></div>';
- h+='<div class="card"><h3>'+esc(t("quest.title"))+'</h3>'+quests().map(x=>'<div class="quest'+(x.done?" done":"")+'"><div class="chk" aria-hidden="true">'+(x.done?ic("check"):"")+'</div><div class="qt">'+esc(x.t)+' <span class="muted">('+x.p+')</span></div><div class="qxp">+'+x.xp+'</div></div>').join("")+'<p class="muted" style="margin-top:8px">'+esc(t("quest.hint"))+'</p></div>';
  h+='<div class="grid2" style="margin-bottom:12px"><button class="btn ghost wide" onclick="startReview()">'+esc(t("rev.srs.btn",{n:due}))+'</button><button class="btn ghost wide" onclick="startNew()">'+esc(t("rev.new.btn",{n:Math.min(nw,15)}))+'</button></div>';
  h+='<div class="card"><h3>'+esc(t("chart.days"))+'</h3><canvas class="chart" id="ch-days"></canvas></div>';
  h+='<div class="card"><h3>'+esc(t("an.title"))+'</h3><p class="muted">'+esc(t("an.body"))+'</p><button class="btn ghost wide" style="margin-top:10px" onclick="ADEMO=null;renderAnalytics()">'+esc(t("an.btn"))+'</button></div>';
  h+='<div class="card"><h3>'+esc(t("cat.title"))+'</h3>'+catBars()+'</div>';
  const weak=Object.entries(S.miss).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
  h+='<div class="card"><h3>'+esc(t("weak.title"))+'</h3>'+(weak.length?weak.map(w=>{const c=BYID[w[0]];return c?'<div class="spread" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="es">'+esc(c.es)+'</span><span class="muted">'+esc(c.en)+' · '+esc(t("weak.miss",{n:w[1]}))+'</span></div>':""}).join("")+'<button class="btn sm ghost" style="margin-top:10px" onclick="startRepair()">'+esc(t("weak.fix"))+'</button>':'<p class="muted">'+esc(t("weak.none"))+'</p>')+'</div>';
- h+='<div class="card"><h3>'+esc(t("ach.title",{n:S.ach.length,m:ACH.length}))+'</h3>'+ACH.map(a=>'<span class="chip'+(S.ach.includes(a[0])?" got":"")+'" title="'+esc(a[2])+'">'+(S.ach.includes(a[0])?ic("check"):"")+esc(a[1])+'</span>').join("")+'</div>';
  $("#view").innerHTML=h;drawDays();questCheck()}
 /* ================= VIEW: MORE (Arena, Codex, Cantina, then Settings, Help, Replay intro) ================= */
 function moreBack(){return '<button class="btn sm ghost more-back" onclick="go(\'more\')">'+ic("back")+esc(t("more.back"))+'</button>'}

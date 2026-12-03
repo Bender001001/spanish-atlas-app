@@ -1,6 +1,8 @@
 /* ================= UI STRINGS, part 2 (More, tutorial, Settings extras) =================
    Same TXT object as 00-strings.js (en + es, same keys, checked by the smoke test). Split only to keep files readable. */
 Object.assign(TXT.en,{
+ "card.more":"More cards","card.more.b":"Older cards from the main deck, still inside today's limit of 15 new.",
+ "home.rewards":"Progress and rewards","rw.level":"Level","rw.xp":"XP and money","rw.chest":"Daily chest","rw.chest.open":"Opened today","rw.chest.shut":"Finish today's missions to open it",
  "nav.more":"More","home.hello0":"{greet}.",
  "more.kicker":"More","more.title":"Everything else",
  "more.arena":"Arena","more.arena.d":"Quick games for days with little time","more.codex":"Codex","more.codex.d":"The 26-week plan and how the method works","more.cantina":"Cantina","more.cantina.d":"Slang, sayings, false friends, and things to watch and hear",
@@ -24,6 +26,8 @@ Object.assign(TXT.en,{
  "tut.9.t":"Your first week","tut.9.b":"Day 1: tap <b>Start Lesson 1</b>. Every day after: warm up with your review cards, do the next lesson, and say the speaking task out loud. About 30 minutes. Skipping a day is fine; the plan is there when you come back."
 });
 Object.assign(TXT.es,{
+ "card.more":"Más tarjetas","card.more.b":"Tarjetas del mazo principal, dentro del límite de 15 nuevas de hoy.",
+ "home.rewards":"Progreso y recompensas","rw.level":"Nivel","rw.xp":"XP y dinero","rw.chest":"Cofre del día","rw.chest.open":"Abierto hoy","rw.chest.shut":"Completa las misiones de hoy para abrirlo",
  "nav.more":"Más","home.hello0":"{greet}.",
  "more.kicker":"Más","more.title":"Todo lo demás",
  "more.arena":"Arena","more.arena.d":"Juegos rápidos para días con poco tiempo","more.codex":"Códice","more.codex.d":"El plan de 26 semanas y cómo funciona el método","more.cantina":"Cantina","more.cantina.d":"Jerga, dichos, falsos amigos y cosas para ver y escuchar",

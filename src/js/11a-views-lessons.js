@@ -62,7 +62,7 @@ function renderLesson(id){const L=lessonById(id);if(!L)return renderLessonList()
 function renderLessonComplete(id){const L=lessonById(id);if(!L)return renderLessonList();
  const cards=ATLAS_ALL.filter(c=>c.lesson===id&&!S.cards[c.id]).length,nx=nextLesson();
  let next;
- if(cards>0)next=['<button class="btn big wide" onclick="startNew()">'+esc(t("lsn.next.cards",{n:cards}))+ic("arrow")+'</button>'];
+ if(cards>0)next=['<button class="btn big wide" onclick="startNew(\''+id+'\')">'+esc(t("lsn.next.cards",{n:cards}))+ic("arrow")+'</button>'];
  else if(nx)next=['<button class="btn big wide" onclick="openLesson(\''+nx.id+'\')">'+esc(t("lsn.next.lesson",{n:lessonNum(nx.id)}))+ic("arrow")+'</button>'];
  else next=['<button class="btn big wide" onclick="go(\'panel\')">'+esc(t("lsn.next.home"))+ic("arrow")+'</button>'];
  $("#view").innerHTML='<section class="complete" aria-live="polite"><div class="cm-mascot">'+axolotl("cheer",150)+'</div><span class="state ok">'+ic("check")+esc(t("lsn.complete"))+'</span><h1>'+esc(t("lsn.complete.b",{title:L.title}))+'</h1>'

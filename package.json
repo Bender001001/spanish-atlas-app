@@ -1,6 +1,6 @@
 {
   "name": "orale",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "description": "ÓRALE — build + test tooling. The shipped app is the single self-contained app/orale.html.",
   "scripts": {
