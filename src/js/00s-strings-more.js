@@ -69,3 +69,25 @@ Object.assign(TXT.es,{
  "ios.tip":"Añade a la pantalla de inicio para que tu progreso esté a salvo","ios.tip.b":"Toca el botón Compartir de Safari y luego Añadir a pantalla de inicio. Safari puede borrar los datos de un sitio web pasado un tiempo; una app instalada se conserva.","ios.tip.ok":"Entendido",
  "rate.hint":"Otra vez: la olvidé. Difícil: casi no la sabía. Bien: la sabía. Fácil: sin esfuerzo.","rate.hint.x":"Cerrar la ayuda","buddy.close":"Cerrar el mensaje de Anselmo"
 });
+
+/* ---- 2.6.0: Listen quiz, dialogue practice with speech checking ---- */
+Object.assign(TXT.en,{
+ "lq.n":"Question {i} of {n}","lq.asked":"Asked again","lq.right":"Right answer: {a}","lq.right.chip":"Right answer","lq.next":"Next","lq.result":"See result","lq.done":"Listening quiz finished",
+ "lq.sum":"{r} of {n}","lq.sum.m":"{r} of {n}, {m} retried","lq.redo":"Do it again",
+ "rp.btn":"Practice the dialogue","rp.h":"You play {name}. Listen to the other voice, then say your line.","rp.you":"Your line","rp.mic":"Tap, then speak","rp.listening":"Listening… speak now",
+ "rp.heard":"I heard:","rp.expected":"Expected:","rp.nothing":"nothing","rp.notq":"Not quite, try again","rp.retry":"Try again","rp.said":"I said it right","rp.said.chip":"Said","rp.skipped":"Skipped","rp.skip":"Skip this line",
+ "rp.cont":"Continue","rp.model":"Hear the model","rp.mine":"Hear my recording","rp.rec":"Record myself","rp.stop":"Stop recording","rp.done":"Dialogue finished","rp.again":"Practice again",
+ "rp.fb":"Record yourself, play it back next to the model, then judge it yourself.","rp.norec":"Recording is not available here either. Say your line out loud, listen to the model, then judge it yourself.",
+ "rpw.nosr":"This browser cannot check speech.","rpw.offline":"There is no internet connection, and speech checking needs one.","rpw.ios":"Speech checking does not work from the iPhone Home Screen.","rpw.denied":"Microphone or speech permission was refused.","rpw.err":"Speech checking did not work this time.",
+ "set.speech":"Speech checking","set.speech.note":"Checking your spoken lines needs an internet connection. Your phone's maker may process the audio with its own speech service. This app stores nothing: no audio and no transcript."
+});
+Object.assign(TXT.es,{
+ "lq.n":"Pregunta {i} de {n}","lq.asked":"Otra vez","lq.right":"Respuesta correcta: {a}","lq.right.chip":"Respuesta correcta","lq.next":"Siguiente","lq.result":"Ver resultado","lq.done":"Quiz de escucha terminado",
+ "lq.sum":"{r} de {n}","lq.sum.m":"{r} de {n}, {m} repetidas","lq.redo":"Hacerlo otra vez",
+ "rp.btn":"Practicar el diálogo","rp.h":"Tú haces de {name}. Escucha la otra voz y di tu frase.","rp.you":"Tu frase","rp.mic":"Toca y habla","rp.listening":"Escuchando… habla ahora",
+ "rp.heard":"Escuché:","rp.expected":"Esperado:","rp.nothing":"nada","rp.notq":"Todavía no, inténtalo otra vez","rp.retry":"Intentar otra vez","rp.said":"Lo dije bien","rp.said.chip":"Dicha","rp.skipped":"Omitida","rp.skip":"Omitir esta frase",
+ "rp.cont":"Continuar","rp.model":"Oír el modelo","rp.mine":"Oír mi grabación","rp.rec":"Grabarme","rp.stop":"Detener grabación","rp.done":"Diálogo terminado","rp.again":"Practicar otra vez",
+ "rp.fb":"Grábate, escúchate junto al modelo y júzgate tú mismo.","rp.norec":"Aquí tampoco se puede grabar. Di tu frase en voz alta, escucha el modelo y júzgate tú mismo.",
+ "rpw.nosr":"Este navegador no puede revisar tu voz.","rpw.offline":"No hay conexión a internet, y revisar la voz la necesita.","rpw.ios":"Revisar la voz no funciona desde la pantalla de inicio del iPhone.","rpw.denied":"Se rechazó el permiso del micrófono o de voz.","rpw.err":"Esta vez no funcionó la revisión de voz.",
+ "set.speech":"Revisión de voz","set.speech.note":"Revisar tus frases habladas necesita conexión a internet. El fabricante de tu teléfono puede procesar el audio con su propio servicio de voz. Esta app no guarda nada: ni audio ni transcripción."
+});

@@ -124,17 +124,32 @@
     {
       "script": "Buenas tardes.",
       "question": "Is this a morning, afternoon, or night greeting?",
-      "answer": "Afternoon."
+      "answer": "Afternoon.",
+      "choices": [
+        "Morning.",
+        "Afternoon.",
+        "Night."
+      ]
     },
     {
       "script": "¿Cómo estás? ... Más o menos.",
       "question": "How is the second speaker feeling?",
-      "answer": "So-so."
+      "answer": "So-so.",
+      "choices": [
+        "Great.",
+        "So-so.",
+        "Sad."
+      ]
     },
     {
       "script": "Hasta mañana, Ana.",
       "question": "When will they see each other again?",
-      "answer": "Tomorrow."
+      "answer": "Tomorrow.",
+      "choices": [
+        "Tomorrow.",
+        "Tonight.",
+        "Next week."
+      ]
     }
   ],
   "speaking": "Record yourself greeting someone for morning, afternoon, and night. Then answer '¿Cómo estás?' three ways: bien, más o menos, and one you choose. Play it back and listen for pure vowels and a silent h.",
@@ -146,5 +161,8 @@
     "Buenas (as a casual greeting)",
     "Más o menos",
     "Hasta luego"
-  ]
+  ],
+  "roleplay": {
+    "user": "Ana"
+  }
 }

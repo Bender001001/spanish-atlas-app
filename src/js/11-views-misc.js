@@ -6,6 +6,7 @@ function openSettings(){const vops=VOICES.map(v=>'<option value="'+esc(v.name)+'
   +'<fieldset class="fs"><legend class="fl">'+esc(t("set.lang"))+'</legend><div class="segs">'+radio("st-lang","en",t("set.lang.en"),UI.lang)+radio("st-lang","es",t("set.lang.es"),UI.lang)+'</div></fieldset>'
   +'<fieldset class="fs"><legend class="fl">'+esc(t("set.theme"))+'</legend><div class="segs">'+radio("st-theme","auto",t("set.theme.auto"),UI.theme)+radio("st-theme","light",t("set.theme.light"),UI.theme)+radio("st-theme","dark",t("set.theme.dark"),UI.theme)+'</div></fieldset>'
   +chk("st-game",t("set.game"),UI.game)+chk("st-fx",t("set.fx"),UI.fx)+chk("st-sound",t("set.sound"),UI.sound)+'<p class="muted" style="margin:2px 0 4px">'+esc(t("set.fx.note"))+'</p>'
+  +'<fieldset class="fs"><legend class="fl">'+esc(t("set.speech"))+'</legend><p class="muted" style="margin:0 0 4px">'+esc(t("set.speech.note"))+'</p></fieldset>'
   +'<label class="fl" for="st-name">'+esc(t("set.name"))+'</label><input type="text" id="st-name" value="'+esc(userName())+'" placeholder="'+esc(t("set.name.ph"))+'" autocomplete="off"><p class="muted" style="margin:4px 0 0">'+esc(t("set.name.note"))+'</p>'
   +'<label class="fl" for="st-voice">'+esc(t("set.voice"))+'</label><select id="st-voice"><option value="">'+esc(t("set.voice.auto"))+'</option>'+vops+'</select>'
   +chk("st-slow",t("set.slow"),S.slow)
@@ -65,7 +66,7 @@ function introCard(){const last=INTROI===2,k="intro."+(INTROI+1);
 function introSkip(){introGo()}
 function introGo(){introSeen();closeModal();const L=lessonById("L01");if(L)openLesson(L.id)}
 function persistStorage(){try{if(typeof navigator!=="undefined"&&navigator.storage&&navigator.storage.persist){const p=navigator.storage.persist();if(p&&p.catch)p.catch(()=>{});return true}}catch(e){}return false}
-const APP_VERSION="2.5.0";
+const APP_VERSION="2.6.0";
 /* ================= TOUR (in-app tutorial; text lives in TXT as tut.N.t / tut.N.b, en + es) ================= */
 const TUT_N=9;
 function tutPages(){return Array.from({length:TUT_N},(_,i)=>[t("tut."+(i+1)+".t"),t("tut."+(i+1)+".b")])}
