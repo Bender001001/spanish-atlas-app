@@ -66,10 +66,10 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
   if(h.indexOf("AI-drafted, not yet checked by a native speaker.")<0)throw new Error(L.id+": banner missing");
   if(L.think&&L.think.length&&!(h.indexOf(esc(t("lsn.think")))>=0&&h.indexOf(esc(t("lsn.think")))<h.indexOf(esc(t("lsn.new")))))throw new Error(L.id+": the think prompt must come first");
   if(h.indexOf(esc(L.title))<0||h.indexOf(esc(L.goal))<0||h.indexOf(esc(L.speaking))<0)throw new Error(L.id+": title/goal/speaking missing");
-  ["new_language","dialogue","listening","recall"].forEach(function(sec){if(h.split("lessonSay('"+L.id+"','"+sec+"',").length-1!==L[sec].length)throw new Error(L.id+": every "+sec+" item must be tap-to-hear")});
+  ["new_language","dialogue","listening","recall"].forEach(function(sec){if(h.split("lessonSay('"+L.id+"','"+sec+"',").length-1!==L[sec].filter(function(x){return !(sec==="listening"&&x.choices)}).length)throw new Error(L.id+": every "+sec+" item must be tap-to-hear")});
   L.dialogue.forEach(function(x){if(h.indexOf(esc(x.speaker))<0)throw new Error(L.id+": dialogue speaker missing");if(x.voice!=="male_mx"&&x.voice!=="female_mx")throw new Error(L.id+": unresolved dialogue voice")});
   L.recall.forEach(function(x){if(h.indexOf(esc(x.en))<0)throw new Error(L.id+": recall item missing")});
-  L.listening.forEach(function(x){if(h.indexOf(esc(x.question))<0)throw new Error(L.id+": listening item missing")});
+  L.listening.forEach(function(x){if(!x.choices&&h.indexOf(esc(x.question))<0)throw new Error(L.id+": listening item missing")});
  });
 /* a lesson dialogue line plays a recording only when its voice matches, else device TTS */
  var mk=Object.keys(AUDIO_MAP).find(function(k){return AUDIO_VOICE[AUDIO_MAP[k]]==="male"}),oA=global.Audio,oSp=speechSynthesis.speak,au=[],tts=0,L0=LESSONS[0],o0=L0.dialogue[0],oSlow=S.slow;
@@ -77,6 +77,52 @@ if(!(S.dlgDone||[]).includes(0))throw new Error("dlgDone not tracked");
  L0.dialogue[0]={speaker:"X",es:mk,en:"",voice:"male_mx"};lessonSay("L01","dialogue",0);if(au.join()!==AUDIO_MAP[mk]||tts!==0)throw new Error("lesson line, male voice + male recording must play the recording");
  au.length=0;tts=0;L0.dialogue[0]={speaker:"X",es:mk,en:"",voice:"female_mx"};lessonSay("L01","dialogue",0);if(au.length!==0||tts!==1)throw new Error("lesson line, female voice + male recording must fall back to device TTS");
  L0.dialogue[0]=o0;global.Audio=oA;speechSynthesis.speak=oSp;S.slow=oSlow;
+ /* --- 2.6.0: Listen quiz (choices) and dialogue practice (roleplay): on for L01 only; other lessons keep Show answer --- */
+ (function(){
+  function bad(m){throw new Error("listen/speak: "+m)}
+  var host={innerHTML:"",classList:{add(){},remove(){}},focus(){}},oGet=document.getElementById;document.getElementById=function(id){return id==="lq"||id==="rp"?host:oGet.call(document,id)};
+  function H(){return host.innerHTML}
+  renderLesson("L01");var v1=document.querySelector("#view").innerHTML;
+  if(v1.indexOf('id="lq"')<0||v1.indexOf('id="rp"')<0||v1.indexOf("rpStart('L01')")<0)bad("L01 must show the quiz host and Practice the dialogue");
+  renderLesson("L02");var v2=document.querySelector("#view").innerHTML;
+  if(v2.indexOf('id="lq"')>=0||v2.indexOf("rpStart")>=0||v2.indexOf("<summary>"+esc(t("lsn.answer"))+"</summary>")<0)bad("L02 must keep today's Show answer mode and no role-play");
+  /* quiz: right answer, wrong answer, retry, summary */
+  renderLesson("L01");var it=lessonById("L01").listening;
+  function pickRight(){var o=LQ.opts.indexOf(it[LQ.items[lqCurrent(LQ.st)]].answer);lqPick(o)}
+  function pickWrong(){var o=LQ.opts.findIndex(function(x){return x!==it[LQ.items[lqCurrent(LQ.st)]].answer});lqPick(o)}
+  if(H().indexOf("lqPick(")<0||H().indexOf("Question 1 of 3")<0||(H().split('class="opt lq-opt"').length-1)!==3)bad("quiz must show question 1 of 3 with 3 options: "+H().slice(0,300));
+  pickRight();if(H().indexOf("fb ok")<0||H().indexOf("Correct")<0||H().indexOf("lqNext")<0)bad("a right answer shows Correct and Next");
+  lqPick(0);if(LQ.picked!==LQ.opts.indexOf(it[0].answer)&&LQ.picked<0)bad("picked");
+  lqNext();pickWrong();if(H().indexOf("fb bad")<0||H().indexOf("Not quite")<0||H().indexOf("Right answer:")<0)bad("a wrong answer shows Not quite and the right answer");
+  lqNext();pickRight();lqNext();
+  if(H().indexOf("Asked again")<0||H().indexOf("Question 3 of 3")<0&&H().indexOf("Question 2 of 3")<0)bad("the missed question must come back, marked Asked again: "+H().slice(0,400));
+  pickRight();lqNext();if(H().indexOf("3 of 3, 1 retried")<0)bad("summary must read 3 of 3, 1 retried: "+H());
+  lqStart("L01");var asks=0;while(!lqDone(LQ.st)){asks++;pickWrong();lqNext();if(asks>20)bad("quiz must end")}if(asks!==9||H().indexOf("0 of 3, 3 retried")<0)bad("always wrong: 9 asks then the summary, got "+asks+" "+H());
+  /* dialogue practice: partner plays, learner taps the mic; no speech API -> record fallback, never blocked */
+  var oSR=global.SpeechRecognition,oW=global.webkitSpeechRecognition,oNav=global.navigator,oA2=global.Audio,played=[];
+  global.Audio=function(u){played.push(u);this.play=function(){};this.pause=function(){}};
+  delete global.SpeechRecognition;delete global.webkitSpeechRecognition;
+  rpStart("L01");if(H().indexOf("rpMic()")<0||H().indexOf("rpSkip()")<0||H().indexOf("Buenos días, Ana.")<0)bad("practice: partner line shown, mic and Skip offered: "+H().slice(0,500));
+  rpMic();if(RP.phase!=="fb"||H().indexOf("This browser cannot check speech.")<0||H().indexOf("rpRecStart()")<0)bad("no SpeechRecognition -> fallback with a reason: "+H().slice(0,600));
+  rpRecStart();if(H().indexOf("rpSaid()")<0||H().indexOf("rpTry()")<0||H().indexOf("Recording is not available")<0)bad("no recorder either: still I said it right + Try again");
+  rpSaid();if(RP.k!==2&&RP.k!==3)bad("I said it right moves on, k="+RP.k);
+  /* a recogniser: pass, fail with both buttons, permission error -> fallback */
+  var made;global.webkitSpeechRecognition=function(){made=this;this.start=function(){};this.abort=function(){}};
+  rpStart("L01");rpMic();if(!made||made.lang!=="es-MX")bad("recogniser must be es-MX");
+  made.onresult({results:[[{transcript:"bien gracias y tu"}]]});if(H().indexOf("fb ok")<0||H().indexOf("Correct")<0||H().indexOf("rpFinishLine('ok')")<0)bad("pass shows Correct");
+  rpFinishLine("ok");if(RP.k<2)bad("after a pass the partner replies");
+  rpMic();made.onresult({results:[[{transcript:"hasta luego"}]]});
+  if(H().indexOf("Not quite, try again")<0||H().indexOf("rpTry()")<0||H().indexOf("rpSaid()")<0||H().indexOf("fb bad")>=0||H().indexOf("Hasta luego, Carlos.")<0)bad("fail is amber, shows expected, offers both buttons: "+H());
+  rpTry();rpMic();made.onerror({error:"not-allowed"});if(RP.phase!=="fb"||H().indexOf("permission was refused")<0)bad("permission denied -> fallback");
+  rpSkip();if(RP.k<4)bad("Skip this line moves on");if(H().indexOf("Dialogue finished")<0)bad("the practice ends");
+  /* offline and iPhone Home Screen go straight to the fallback */
+  function setNv(o){Object.defineProperty(global,"navigator",{value:o,configurable:true,writable:true})}setNv({onLine:false,userAgent:""});rpStart("L01");rpMic();if(H().indexOf("no internet")<0)bad("offline reason");
+  setNv({onLine:true,userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1",standalone:true});rpStart("L01");rpMic();if(H().indexOf("Home Screen")<0)bad("iOS Home Screen reason");
+  setNv(oNav);global.Audio=oA2;if(oSR)global.SpeechRecognition=oSR;if(oW)global.webkitSpeechRecognition=oW;else delete global.webkitSpeechRecognition;
+  document.getElementById=oGet;RP=null;LQ=null;
+  /* Settings note on speech checking */
+  openSettings();
+ })();
  /* done mark: toggles, is saved in state, shows on list + lesson, and survives a save/load round trip */
  if(lessonDone("L01"))throw new Error("L01 must start not done");
  renderLesson("L01");lessonToggleDone("L01");

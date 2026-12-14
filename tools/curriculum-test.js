@@ -32,7 +32,7 @@ assert.ok(!("LESSON_SPEAKER_VOICE" in build),"the speaker-name table must be gon
 assert.throws(()=>tryLoad(L=>{delete L.dialogue[0].voice}),/dialogue\[0\] voice .*must be one of/);
 assert.throws(()=>tryLoad(L=>{L.dialogue[1].voice=""}),/dialogue\[1\] voice/);
 assert.throws(()=>tryLoad(L=>{L.dialogue[0].voice="robot"}),/must be one of/);
-assert.strictEqual(tryLoad(L=>{L.dialogue[0].speaker="Nadie";L.dialogue[0].voice="female_mx"})[0].dialogue[0].voice,"female_mx","the speaker name plays no part");
+assert.strictEqual(tryLoad(L=>{delete L.roleplay;L.dialogue[0].speaker="Nadie";L.dialogue[0].voice="female_mx"})[0].dialogue[0].voice,"female_mx","the speaker name plays no part");
 /* recall ids come only from the item: missing / bad / foreign / duplicate ids fail; reordering keeps each id with its content */
 assert.throws(()=>tryLoad(L=>{delete L.recall[2].id}),/recall\[2\]\.id .*must look like sa:L01:rnn/);
 assert.throws(()=>tryLoad(L=>{L.recall[0].id="sa:L02:r01"}),/must look like sa:L01:rnn/);

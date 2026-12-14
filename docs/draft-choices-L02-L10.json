@@ -1,0 +1,266 @@
+{
+  "_note": "DRAFT ONLY. Not wired into curriculum/. To enable a lesson, copy each list into that lesson's listening[i].choices (3 options, exactly one equal to the answer text), then run npm test.",
+  "lessons": {
+    "L02": [
+      {
+        "index": 0,
+        "answer": "Sofía.",
+        "choices": [
+          "Sofía.",
+          "Sara.",
+          "Sonia."
+        ]
+      },
+      {
+        "index": 1,
+        "answer": "Yes.",
+        "choices": [
+          "Yes.",
+          "No.",
+          "Maybe."
+        ]
+      },
+      {
+        "index": 2,
+        "answer": "Your name.",
+        "choices": [
+          "Your name.",
+          "Your age.",
+          "Your job."
+        ]
+      }
+    ],
+    "L03": [
+      {
+        "index": 0,
+        "answer": "Veracruz.",
+        "choices": [
+          "Veracruz.",
+          "Vallarta.",
+          "Verónica."
+        ]
+      },
+      {
+        "index": 1,
+        "answer": "A woman.",
+        "choices": [
+          "A woman.",
+          "A man.",
+          "Both of them."
+        ]
+      },
+      {
+        "index": 2,
+        "answer": "Formal.",
+        "choices": [
+          "Formal.",
+          "Informal.",
+          "Neither."
+        ]
+      }
+    ],
+    "L04": [
+      {
+        "index": 0,
+        "answer": "7, 12, 15.",
+        "choices": [
+          "7, 12, 15.",
+          "7, 15, 12.",
+          "6, 12, 50."
+        ]
+      },
+      {
+        "index": 1,
+        "answer": "35.",
+        "choices": [
+          "35.",
+          "33.",
+          "25."
+        ]
+      },
+      {
+        "index": 2,
+        "answer": "5530891234.",
+        "choices": [
+          "5530891234.",
+          "5530891243.",
+          "5503891234."
+        ]
+      }
+    ],
+    "L05": [
+      {
+        "index": 0,
+        "answer": "You're welcome / with pleasure.",
+        "choices": [
+          "You're welcome / with pleasure.",
+          "Thank you very much.",
+          "See you later."
+        ]
+      },
+      {
+        "index": 1,
+        "answer": "To be understood again; they didn't understand.",
+        "choices": [
+          "To be understood again; they didn't understand.",
+          "To say goodbye.",
+          "To order food."
+        ]
+      },
+      {
+        "index": 2,
+        "answer": "To repeat what was said.",
+        "choices": [
+          "To repeat what was said.",
+          "To speak louder.",
+          "To write it down."
+        ]
+      }
+    ],
+    "L06": [
+      {
+        "index": 0,
+        "answer": "Onion.",
+        "choices": [
+          "Onion.",
+          "Cheese.",
+          "Chili."
+        ]
+      },
+      {
+        "index": 1,
+        "answer": "No.",
+        "choices": [
+          "No.",
+          "Yes.",
+          "Maybe."
+        ]
+      },
+      {
+        "index": 2,
+        "answer": "40 pesos.",
+        "choices": [
+          "40 pesos.",
+          "14 pesos.",
+          "50 pesos."
+        ]
+      }
+    ],
+    "L07": [
+      {
+        "index": 0,
+        "answer": "Three.",
+        "choices": [
+          "Three.",
+          "Two.",
+          "Four."
+        ]
+      },
+      {
+        "index": 1,
+        "answer": "Ana.",
+        "choices": [
+          "Ana.",
+          "Anita.",
+          "Carla."
+        ]
+      },
+      {
+        "index": 2,
+        "answer": "12.",
+        "choices": [
+          "12.",
+          "2.",
+          "20."
+        ]
+      }
+    ],
+    "L08": [
+      {
+        "index": 0,
+        "answer": "3:15.",
+        "choices": [
+          "3:15.",
+          "3:45.",
+          "4:15."
+        ]
+      },
+      {
+        "index": 1,
+        "answer": "Friday at nine.",
+        "choices": [
+          "Friday at nine.",
+          "Thursday at nine.",
+          "Friday at five."
+        ]
+      },
+      {
+        "index": 2,
+        "answer": "Tuesday.",
+        "choices": [
+          "Tuesday.",
+          "Monday.",
+          "Wednesday."
+        ]
+      }
+    ],
+    "L09": [
+      {
+        "index": 0,
+        "answer": "The boss, every day.",
+        "choices": [
+          "The boss, every day.",
+          "A friend, on weekends.",
+          "A client, once a week."
+        ]
+      },
+      {
+        "index": 1,
+        "answer": "Downtown.",
+        "choices": [
+          "Downtown.",
+          "Near the beach.",
+          "In the suburbs."
+        ]
+      },
+      {
+        "index": 2,
+        "answer": "A little.",
+        "choices": [
+          "A little.",
+          "A lot.",
+          "None."
+        ]
+      }
+    ],
+    "L10": [
+      {
+        "index": 0,
+        "answer": "Left.",
+        "choices": [
+          "Left.",
+          "Right.",
+          "Straight ahead."
+        ]
+      },
+      {
+        "index": 1,
+        "answer": "Straight ahead.",
+        "choices": [
+          "Straight ahead.",
+          "Turn left.",
+          "Turn right."
+        ]
+      },
+      {
+        "index": 2,
+        "answer": "Over there.",
+        "choices": [
+          "Over there.",
+          "Right here.",
+          "Upstairs."
+        ]
+      }
+    ]
+  }
+}

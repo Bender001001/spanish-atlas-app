@@ -101,7 +101,15 @@ function loadLessons(o){
     L.recall.forEach((r,i)=>{
       if(typeof r.id!=="string"||!new RegExp("^sa:"+L.id+":r[0-9][0-9]$").test(r.id))throw new Error(f+": recall["+i+'].id "'+r.id+'" must look like sa:'+L.id+":rnn");
       if(rid.has(r.id))throw new Error(f+": recall["+i+'] id "'+r.id+'" is already used by another recall item');rid.add(r.id)});
+    /* optional multiple-choice Listen items: exactly 3 distinct non-empty options, exactly one equal to the answer text. Items without "choices" keep the Show-answer mode. */
+    L.listening.forEach((it,i)=>{if(!("choices" in it))return;const c=it.choices,w=f+": listening["+i+"].choices";
+      if(!(Array.isArray(c)&&c.length===3&&c.every(nes)))throw new Error(w+" must be an array of exactly 3 non-empty strings");
+      if(new Set(c.map(x=>x.trim().toLowerCase())).size!==3)throw new Error(w+" must be 3 different options");
+      if(c.filter(x=>x===it.answer).length!==1)throw new Error(w+' must contain the answer "'+it.answer+'" exactly once')});
     L.dialogue.forEach((ln,i)=>{if(!LESSON_VOICES.includes(ln.voice))throw new Error(f+": dialogue["+i+'] voice "'+ln.voice+'" must be one of '+LESSON_VOICES.join(", "))});
+    /* optional role-play for the Speak section: the learner plays one of exactly two speakers of the dialogue */
+    if("roleplay" in L){const u=L.roleplay&&L.roleplay.user,sp=new Set(L.dialogue.map(x=>x.speaker));
+      if(!nes(u)||!sp.has(u)||sp.size!==2)throw new Error(f+': roleplay.user must name one of exactly two speakers in the dialogue')}
     return L});
 }
 /* JSON for an inline <script>: keep "<" and line separators from ending the script or breaking parsing */

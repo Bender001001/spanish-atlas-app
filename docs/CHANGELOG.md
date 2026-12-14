@@ -2,6 +2,16 @@
 
 All notable changes to ¡ÓRALE! are documented here. Format: [version] - date - model(s). Every merged session MUST append an entry: version bump (minor for features, patch for fixes), bullet list of changes, deck size, and test status.
 
+## [2.6.0] - 2026-12-11 - Claude Sonnet 5.5 (Listen quiz, dialogue practice with speech checking)
+### Added
+- **Listen quiz** (engine for every lesson, on for Lesson 1): a Listen item with a `choices` array (3 options, exactly one equal to the answer) is asked one at a time with a Play button, instant Correct / Not quite feedback and Next. A missed question goes to the end of the queue and is asked at most 2 more times; the section ends with a summary such as "3 of 3, 1 retried". Items without `choices` keep Show answer.
+- **Practice the dialogue** (Speak, on for Lesson 1 via `"roleplay":{"user":"Ana"}`): the learner plays the second speaker; partner lines use the existing recordings. Checking uses SpeechRecognition (es-MX, started from a tap) with a word-by-word match (accents/punctuation ignored, small typo tolerance, pass at 80%). A miss is amber "Not quite, try again" with Try again and I said it right; Skip this line is always there. Where recognition is missing or fails (iPhone Home Screen, offline, permission refused) the learner records with MediaRecorder and compares with the model, never blocked.
+- Settings note: speech checking needs internet, the phone maker may process the audio, this app stores nothing.
+- `docs/draft-choices-L02-L10.json`: drafted choices for L02 to L10, NOT enabled. Screenshots in `docs/listen-speak/`.
+- `tools/listen-speak-test.js`; loader validation of `choices` and `roleplay` in `tools/build.js`.
+### Unchanged
+- orale_v1 schema, every recall id and every existing answer. Nothing new is saved.
+
 ## [2.2.0] - 2026-12-02 - Claude Sonnet 5.5 (design refresh: Phase 1 Today + Lessons, Phase 2 everything else)
 ### Added
 - **English interface by default.** One `TXT` object (`src/js/00-strings.js`) holds every interface string in `en` and `es`; Settings has an interface-language toggle. Interface preferences (language, theme, ring and streak, effects, sound, intro seen) are saved under their own key `orale_ui`. The `orale_v1` key, schema 3 and every recall id (`sa:Lnn:rnn`) are unchanged. Spanish lesson content stays Spanish.
